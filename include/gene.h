@@ -34,11 +34,11 @@
 #include <stdint.h>
 #include <stdlib.h>
 
-#define GENE_DEFINITION_PARAM       \
-    X(GENE_BOOL, bool, b, %d)       \
-    X(GENE_INT, int64_t , i, %ld)   \
-    X(GENE_UINT, uint64_t, u, %zu)  \
-    X(GENE_DOUBLE, double, d, %f)  
+#define GENE_DEFINITION_PARAM           \
+    X(GENE_BOOL, bool, b, "%d")         \
+    X(GENE_INT, int64_t , i, "%ld")     \
+    X(GENE_UINT, uint64_t, u, "%zu")    \
+    X(GENE_DOUBLE, double, d, "%f")  
 
 typedef enum GENE_TYPE  {
     #define X(id, type, prefix, format) id,
@@ -58,6 +58,7 @@ typedef struct gene_specs_t {
     gene_t min;
     gene_t max; 
     gene_t step;
+    // add pointer to prng function
 } gene_specs_t;
 
 typedef void (*prng_f)(size_t *seed, gene_t *out, gene_t min, gene_t max);
@@ -76,5 +77,6 @@ prng_f prng_family_default(GENE_TYPE type);
 
 int gene_init(size_t *seed, gene_specs_t *specs, prng_family_f prng_family, gene_t *out);
 void print_gene(const gene_t gene, gene_specs_t* spec);
+double gene_to_double(gene_t gene, GENE_TYPE type);
 
 #endif // __GENE_H__
