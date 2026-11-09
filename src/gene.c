@@ -30,6 +30,7 @@
 #include"gene.h"
 #include"prng.h"
 
+
 void prng_b(size_t *seed, gene_t *out, gene_t min, gene_t max){
     (void)min; (void)max;
     out->next_b  = prng_default_b(*seed);
@@ -67,7 +68,12 @@ void prng_d(size_t *seed, gene_t *out, gene_t min, gene_t max){
     (*seed)++;
 }
 
-static const prng_f PRNG_FAMILY_DEFAULT[] = {prng_b, prng_i, prng_u, prng_d};
+static const prng_f PRNG_FAMILY_DEFAULT[] = {
+    #define X(id, type, prefix, format) \
+    prng_##prefix,
+    GENE_DEFINITION_PARAM
+    #undef X
+};
 
 prng_f prng_family_default(GENE_TYPE type){
     if(0 <= type && type < GENE_TYPE_COUNT){
@@ -82,13 +88,33 @@ int gene_init(size_t *seed, gene_specs_t *specs, prng_family_f prng_family, gene
     prng_gene(seed, out, specs->min, specs->max);
     return 0;
 }
-
-void print_gene(const gene_t gene, gene_specs_t* spec){
-    switch(spec->type){
-        case GENE_BOOL: printf("%d", gene.next_b); break;
-        case GENE_INT: printf("%ld", gene.next_i); break;
-        case GENE_UINT: printf("%zu", gene.next_u); break;
-        case GENE_DOUBLE: printf("%f", gene.next_d); break;
-        default : printf("?"); break;
+void print_gene(const gene_t gene, gene_specs_t *spec) {
+    if (spec == NULL) {
+        printf("?");
+        return;
     }
+  
+  switch (spec->type) {
+#define X(id, type, prefix, format) \
+  case id:                          \
+    printf(format, gene.next_##prefix); \
+    break;
+    GENE_DEFINITION_PARAM
+#undef X
+    default:
+      printf("?");
+      break;
+  }
+}
+
+double gene_to_double(gene_t gene, GENE_TYPE type) {
+  switch (type) {
+#define X(id, type, prefix, format) \
+  case id:                          \
+    return (double)gene.next_##prefix;
+    GENE_DEFINITION_PARAM
+#undef X
+    default:
+      return 0.0;
+  }
 }
