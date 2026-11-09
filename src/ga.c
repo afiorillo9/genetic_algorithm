@@ -27,6 +27,7 @@
 
 #include <stdio.h>
 #include <string.h>
+#include<float.h>
 #include "ga.h"
 
 bool rate_is_valid(rate_t rate){
@@ -62,7 +63,7 @@ int ga_create(size_t population_size,
 
     ga->ch_config.specs = NULL;
     ga->pop.fitness_scores = NULL;
-    ga->pop.individuals = NULL;
+    ga->pop.chromosomes = NULL;
     ga->history.min = NULL;
     ga->history.max = NULL;
     ga->history.mean = NULL;
@@ -86,8 +87,8 @@ int ga_create(size_t population_size,
         goto ERROR_CLEANUP;
     }
 
-    ga->pop.individuals = (gene_t*) calloc(population_size * ch_config->length, sizeof(gene_t));
-    if (ga->pop.individuals == NULL) {
+    ga->pop.chromosomes= (gene_t*) calloc(population_size * ch_config->length, sizeof(gene_t));
+    if (ga->pop.chromosomes == NULL) {
         error_code = __LINE__;
         goto ERROR_CLEANUP;
     }
@@ -115,9 +116,9 @@ void ga_config_destroy(ch_config_t* ch_config) {
 void ga_population_destroy(ga_population_t* pop) {
     if (pop != NULL) {
         free(pop->fitness_scores);
-        free(pop->individuals);
+        free(pop->chromosomes);
         pop->fitness_scores = NULL;
-        pop->individuals = NULL;
+        pop->chromosomes = NULL;
     }
 }
 
@@ -187,4 +188,47 @@ void ga_info(const ga_t* ga) {
     printf("]\n");
   }
   printf("========================================\n\n");
+}
+
+gene_t *ga_get_chromosome(ga_t* ga, size_t index){
+    if(ga == NULL || index >= ga->pop.size) return NULL;
+    size_t pos = index * ga->ch_config.length; // check overflow
+    return &ga->pop.chromosomes[pos];
+}
+
+int ga_fitness(ga_t* ga, void* user_data) {
+    if (ga == NULL || ga->methods.fitness == NULL) {
+        return __LINE__;
+    }
+
+    double max_score = -DBL_MAX; 
+    ga->history.best_fitness_index = GA_INDEX_NOT_VALID;
+
+    for (size_t i = 0; i < ga->pop.size; i++) {
+        gene_t* individual = ga_get_chromosome(ga, i);
+        if (individual == NULL) {
+            return __LINE__;
+        }
+
+        double score = ga->methods.fitness(individual, &ga->ch_config, user_data);
+        ga->pop.fitness_scores[i] = score;
+
+        if (score > max_score) {
+            max_score = score;
+            ga->history.best_fitness_index = i;
+        }
+    }
+    return 0;
+}
+
+int ga_init(ga_t* ga, size_t *seed, prng_family_f prng_family){
+    if(ga ==  NULL || seed == NULL || prng_family == NULL)
+        return __LINE__;
+    size_t size = ga->pop.size * ga->ch_config.length;
+    size_t pos = 0;
+    for(size_t i = 0; i < size; i++){
+        pos = i % ga->ch_config.length;
+        gene_init(seed, &ga->ch_config.specs[pos], prng_family, &ga->pop.chromosomes[i]);
+    }
+    return 0;
 }
