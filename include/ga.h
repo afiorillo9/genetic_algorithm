@@ -30,9 +30,10 @@
 typedef double rate_t;
 bool rate_is_valid(rate_t rate);
 
-typedef int (*fitness_f)(void* user_data);
-typedef int (*crossover_f)(void* user_data);
-typedef int (*mutation_f)(void* user_data);
+
+typedef double (*fitness_f)(gene_t* chromosome, ch_config_t* ch_config, void* user_data);
+typedef int (*crossover_f)(gene_t* parent_a, gene_t parent_b, gene_t* child_a, gene_t* child_b, void* user_data);
+typedef int (*mutation_f)(gene_t *gene, gene_specs_t* specs, rate_t mutation_rate, void* user_data);
 typedef int (*parent_selection_f)(void* user_data);
 typedef int (*survivor_selection_f)(void* user_data);
 
@@ -53,7 +54,7 @@ typedef struct ga_params_t {
 
 typedef struct ga_population_t{
     size_t size;
-    gene_t *individuals;
+    gene_t *chromosomes;
     double *fitness_scores;
 }ga_population_t;
 
@@ -84,5 +85,6 @@ int ga_create(size_t population_size,
     ga_t **ga_out);
 void ga_destroy(ga_t *ga);
 void ga_info(const ga_t* ga);
+int ga_init(ga_t* ga, size_t *seed, prng_family_f prng_family);
 
  #endif // __GA_H__
