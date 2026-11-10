@@ -86,5 +86,6 @@ int ga_create(size_t population_size,
 void ga_destroy(ga_t *ga);
 void ga_info(const ga_t* ga);
 int ga_init(ga_t* ga, size_t *seed, prng_family_f prng_family);
+int ga_fitness(ga_t*ga, void* user_data);
 
  #endif // __GA_H__
