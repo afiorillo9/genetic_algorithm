@@ -33,6 +33,7 @@
 #include<stdlib.h>
 #include"gene.h"
 #include"chromosome.h"
+#include"ga_error.h"
 
 #define GA_INDEX_NOT_VALID SIZE_MAX
 
@@ -41,10 +42,10 @@ bool rate_is_valid(rate_t rate);
 
 
 typedef double (*fitness_f)(gene_t* chromosome, ch_config_t* ch_config, void* user_data);
-typedef int (*crossover_f)(gene_t* parent_a, gene_t *parent_b, gene_t* child_a, gene_t* child_b, void* user_data);
-typedef int (*mutation_f)(gene_t *gene, gene_specs_t* specs, rate_t mutation_rate, void* user_data);
-typedef int (*parent_selection_f)(double *fitness_scores, size_t size, size_t count_ret, void* user_data);
-typedef int (*survivor_selection_f)(gene_t* pop, double* fitness_scores, size_t size,gene_t* new_gen, size_t new_gen_size, void* user_data);
+typedef ga_status_t (*crossover_f)(gene_t* parent_a, gene_t *parent_b, gene_t* child_a, gene_t* child_b, void* user_data);
+typedef ga_status_t (*mutation_f)(gene_t *gene, gene_specs_t* specs, rate_t mutation_rate, void* user_data);
+typedef ga_status_t (*parent_selection_f)(double *fitness_scores, size_t size, size_t count_ret, void* user_data);
+typedef ga_status_t (*survivor_selection_f)(gene_t* pop, double* fitness_scores, size_t size,gene_t* new_gen, size_t new_gen_size, void* user_data);
 
 typedef struct ga_methods_t{
     fitness_f fitness;
@@ -106,12 +107,12 @@ int ga_create(size_t population_size,
     ga_t **ga_out);
 void ga_destroy(ga_t *ga);
 void ga_info(const ga_t* ga);
-int ga_init(ga_t* ga, size_t *seed, prng_family_f prng_family);
-int ga_fitness(ga_t*ga, void* user_data);
-int ga_parent_selection(ga_t* ga, void* user_data);
-int ga_crossover(ga_t*ga, void* user_data);
-int ga_mutation(ga_t* ga, void* user_data);
-int ga_survivor_selection(ga_t* ga, void* user_data);
-int ga_update_history(ga_t *ga, void* user_data);
-int ga_run(ga_t* ga, step_f* pipeline, size_t generations, void* user_data);
+ga_status_t ga_init(ga_t* ga, size_t *seed, prng_family_f prng_family);
+ga_status_t ga_fitness(ga_t*ga, void* user_data);
+ga_status_t ga_parent_selection(ga_t* ga, void* user_data);
+ga_status_t ga_crossover(ga_t*ga, void* user_data);
+ga_status_t ga_mutation(ga_t* ga, void* user_data);
+ga_status_t ga_survivor_selection(ga_t* ga, void* user_data);
+ga_status_t ga_update_history(ga_t *ga, void* user_data);
+ga_status_t ga_run(ga_t* ga, step_f* pipeline, size_t generations, void* user_data);
  #endif // __GA_H__
