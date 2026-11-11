@@ -38,6 +38,10 @@ bool prng_default_b(size_t seed);
 int64_t prng_default_i(size_t seed);
 uint64_t prng_default_u(size_t seed);
 double prng_default_d(size_t seed);
+
+int64_t prng_default_range_i(size_t *seed, int64_t min, int64_t max);
+uint64_t prng_default_range_u(size_t *seed, uint64_t min, uint64_t max);
+double prng_default_range_d(size_t *seed, double min, double max);
  
 
 #endif // __PRNG_H__ 

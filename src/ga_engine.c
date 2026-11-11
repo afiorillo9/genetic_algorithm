@@ -79,24 +79,18 @@ void ga_history_destroy(ga_history_t* history) {
 }
 // ===============================================================================
 
-int ga_create(size_t population_size, 
-              const ga_methods_t *methods, 
-              const ch_config_t *ch_config,
-              const ga_params_t *params,
-              ga_t **ga_out) {
-    
-    int error_code = GA_OK;
-    
-    if (methods == NULL || 
-        ch_config == NULL || 
-        ch_config->specs == NULL ||
-        params == NULL || 
-        population_size == 0 || 
+ga_status_t ga_create(size_t population_size, const ga_methods_t *methods, 
+              const ch_config_t *ch_config, const ga_params_t *params,
+              const seed_pool_t *seed_pool, ga_t **ga_out) 
+{    
+    int error_code = GA_OK;   
+    if (methods == NULL || ch_config == NULL || ch_config->specs == NULL ||
+        params == NULL || population_size == 0 || seed_pool == NULL ||
         ga_out == NULL) 
     {
         return GA_ERR_NULL_POINTER;
     }
-    ga_t *ga = (ga_t*) malloc(sizeof(ga_t));
+    ga_t *ga = (ga_t*) calloc(1, sizeof(ga_t));
     if (ga == NULL) {
         return GA_ERR_ALLOCATION_FAILED;
     }
@@ -139,6 +133,14 @@ int ga_create(size_t population_size,
     ga->history.capacity = 0;
     ga->history.mutation_count = 0;
 
+    ga->seed_pool.capacity = seed_pool->capacity;
+    ga->seed_pool.seeds = malloc(sizeof(seed_t) * seed_pool->capacity);
+    if(ga->seed_pool.seeds == NULL){
+        error_code = GA_ERR_ALLOCATION_FAILED;
+        goto ERROR_CLEANUP;
+    }
+    memcpy(ga->seed_pool.seeds, seed_pool->seeds, sizeof(seed_t) * seed_pool->capacity);
+
     *ga_out = ga;
     return GA_OK;
 
@@ -153,6 +155,8 @@ void ga_destroy(ga_t *ga) {
         ga_population_destroy(&ga->pop);
         ga_config_destroy(&ga->ch_config);
         ga_history_destroy(&ga->history);
+        free(ga->params.parent_selection_indices);
+        free(ga->seed_pool.seeds);
         free(ga);
     }
 }
@@ -166,22 +170,22 @@ void ga_info(const ga_t *ga) {
     printf("\n========================================\n");
     printf("         GENETIC ALGORITHM INFO         \n");
     printf("========================================\n");
-    printf("Current Generation   : %zu\n", ga->history.count);
-    printf("History Capacity     : %zu\n", ga->history.capacity);
-    printf("Population Size      : %zu\n", ga->pop.size);
-    printf("Chromosome Length    : %zu\n", ga->ch_config.length);
-    printf("Mutation Rate        : %.4f\n", ga->params.mutation_rate);
-    printf("Parent Selection Size: %zu\n", ga->params.parent_selection_size);
-    printf("Total Mutations      : %zu\n", ga->history.mutation_count);
+    printf("Current Generation   \t: %zu\n", ga->history.count);
+    printf("History Capacity     \t: %zu\n", ga->history.capacity);
+    printf("Population Size      \t: %zu\n", ga->pop.size);
+    printf("Chromosome Length    \t: %zu\n", ga->ch_config.length);
+    printf("Mutation Rate        \t: %.4f\n", ga->params.mutation_rate);
+    printf("Parent Selection Size\t: %zu\n", ga->params.parent_selection_size);
+    printf("Total Mutations      \t: %zu\n", ga->history.mutation_count);
 
     if (ga->history.count > 0) {
         size_t last = ga->history.count - 1;
         printf("----------------------------------------\n");
         printf("FITNESS STATISTICS (Generation %zu):\n", last + 1);
-        printf("  Mean Fitness       : %.4f\n", ga->history.mean[last]);
-        printf("  Std. Deviation     : %.4f\n", ga->history.std_dev[last]);
-        printf("  Min Fitness        : %.4f\n", ga->history.min[last]);
-        printf("  Max Fitness        : %.4f\n", ga->history.max[last]);
+        printf("  Mean Fitness       \t: %.4f\n", ga->history.mean[last]);
+        printf("  Std. Deviation     \t: %.4f\n", ga->history.std_dev[last]);
+        printf("  Min Fitness        \t: %.4f\n", ga->history.min[last]);
+        printf("  Max Fitness        \t: %.4f\n", ga->history.max[last]);
 
         if (ga->history.best_fitness_index != GA_INDEX_NOT_VALID) { 
             printf("  Best Fitness Val   : %.4f (at individual index %zu)\n",
@@ -191,6 +195,8 @@ void ga_info(const ga_t *ga) {
     }
     printf("========================================\n\n");
 }
+
+
 
 ga_status_t ga_init(ga_t* ga, size_t *seed, prng_family_f prng_family){
     if(ga ==  NULL || seed == NULL || prng_family == NULL)
@@ -242,12 +248,13 @@ ga_status_t ga_parent_selection(ga_t *ga, void *user_data) {
     if (count == 0 && ga->pop.size > 0) {
         count = 2;
     }
-    ga->params.parent_selection_indices = ga->methods.parent_selection(
-        ga->pop.fitness_scores, 
-        ga->pop.size, 
-        count, 
-        user_data
-    );
+    if(ga->params.parent_selection_indices != NULL) free(ga->params.parent_selection_indices);
+    ga->params.parent_selection_indices = malloc(sizeof(size_t) * count);
+    if(ga->params.parent_selection_indices == NULL){
+        return GA_ERR_ALLOCATION_FAILED;
+    }
+    ga->methods.parent_selection(ga->pop.fitness_scores, ga->pop.size, 
+        ga->params.parent_selection_indices, &count, user_data);
     if (ga->params.parent_selection_indices == NULL) {
         ga->params.parent_selection_size = 0;
         return GA_ERR_NULL_POINTER;
@@ -255,6 +262,8 @@ ga_status_t ga_parent_selection(ga_t *ga, void *user_data) {
     ga->params.parent_selection_size = count;
     return GA_OK;
 }
+
+
 
 ga_status_t ga_crossover(ga_t *ga, void *user_data) {
     if (ga == NULL || ga->params.parent_selection_indices == NULL || ga->params.parent_selection_size == 0 || ga->methods.crossover == NULL || ga->methods.fitness == NULL) {
@@ -296,7 +305,9 @@ ga_status_t ga_crossover(ga_t *ga, void *user_data) {
         gene_t *child_a = ga_get_chromosome(ga->pop.new_gen, ga->pop.size, ga->ch_config.length, childs_count++);
         gene_t *child_b = ga_get_chromosome(ga->pop.new_gen, ga->pop.size, ga->ch_config.length, childs_count++);
         
-        ga->methods.crossover(parent_a, parent_b, child_a, child_b, user_data);
+        prng_env_t prng_env = {.seed = &ga->seed_pool.seeds[GA_SEED_CROSSOVER], .prng_factory = prng_family_default};
+        crossover_ctx_t crossover_ctx = {.prng_env = &prng_env, .user_data = user_data};
+        ga->methods.crossover(parent_a, parent_b, child_a, child_b, &ga->ch_config, (void*)&crossover_ctx);
         
         ga->pop.new_fitness_scores[childs_count - 2] = ga->methods.fitness(child_a, &ga->ch_config, user_data);
         ga->pop.new_fitness_scores[childs_count - 1] = ga->methods.fitness(child_b, &ga->ch_config, user_data);
@@ -304,14 +315,21 @@ ga_status_t ga_crossover(ga_t *ga, void *user_data) {
     return GA_OK;
 }
 
+
 ga_status_t ga_mutation(ga_t *ga, void* user_data){
     if(ga == NULL || ga->methods.mutation == NULL || ga->params.mutation_rate < 0) 
         return GA_ERR_NULL_POINTER;
-    if(ga->params.parent_selection_size > 0 && ga->pop.new_gen == NULL) 
-        return GA_ERR_INVALID_PARAM;
+    //if(ga->params.parent_selection_size > 0 && ga->pop.new_gen == NULL) 
+    //    return GA_ERR_INVALID_PARAM;
+    ga->pop.new_gen = ga->pop.chromosomes;/////test
+    //encapsulation user_data in mutation_env
+    prng_env_t prng_env = {.seed = &ga->seed_pool.seeds[GA_SEED_MUTATION], .prng_factory = prng_family_default};
+    mutation_ctx_t mutation_ctx = {.prng_env = &prng_env, .user_data = user_data};
+    printf("\nparent size %zu", ga->params.parent_selection_size);
     for(size_t i = 0; i < ga->params.parent_selection_size; i++){
-        gene_t* ch = ga_get_chromosome(ga->pop.new_gen, ga->pop.size, ga->ch_config.length, i);
-        ga->history.mutation_count += ga->methods.mutation(ch, ga->ch_config.specs, ga->params.mutation_rate, user_data);
+        size_t ch_idx = ga->params.parent_selection_indices[i];
+        gene_t* ch = ga_get_chromosome(ga->pop.new_gen, ga->pop.size, ga->ch_config.length, ch_idx);
+        ga->history.mutation_count += ga->methods.mutation(ch, &ga->ch_config, ga->params.mutation_rate, &mutation_ctx);    
     }
     return GA_OK;
 }
@@ -364,6 +382,7 @@ ga_status_t ga_history_grow(ga_t* ga, size_t additional_generations) {
 }
 
 ga_status_t ga_update_history(ga_t *ga, void* user_data) {
+    (void)user_data;
     if (ga == NULL || ga->pop.fitness_scores == NULL || ga->pop.size == 0) {
         return GA_ERR_NULL_POINTER;
     }
@@ -401,6 +420,8 @@ ga_status_t ga_update_history(ga_t *ga, void* user_data) {
     return GA_OK;
 }
 
+
+
 ga_status_t ga_run(ga_t *ga, step_f *pipeline, size_t generations, void *user_data) {
     if (ga == NULL || 
         ga->methods.fitness == NULL ||
@@ -412,7 +433,7 @@ ga_status_t ga_run(ga_t *ga, step_f *pipeline, size_t generations, void *user_da
     }
 
     int status = 0;
-    step_f *pipe = PIPELINE_DEFAULT;
+    const step_f *pipe = PIPELINE_DEFAULT;
     if (pipeline != NULL) {
         pipe = pipeline;
     }
@@ -422,13 +443,13 @@ ga_status_t ga_run(ga_t *ga, step_f *pipeline, size_t generations, void *user_da
         return status;
     }
     for (size_t i = 0; i < generations; i++) {
-        const step_f *cursor = pipe;
-        while (*cursor != NULL) {
-            status = (*cursor)(ga, user_data);
+        const step_f *exec_function = pipe;
+        while (*exec_function != NULL) {
+            status = (*exec_function)(ga, user_data);
             if (status != 0) {
                 return status;
             }
-            cursor++;
+            exec_function++;
         }
         status = ga_update_history(ga, user_data);
         if (status != 0) {
