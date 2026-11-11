@@ -26,23 +26,22 @@
  * @note Designed as a primary smoke test to verify core engine memory allocation and startup flow.
  */
 
-#include"ga.h"
+#include"ga_engine.h"
+#include"ga_mutation.h"
+#include"ga_crossover.h"
 #include<stdio.h>
+#include<assert.h>
 
 
-int fitness_default(void* user_data);
-int crossover_default(void* user_data);
-int mutation_default(void* user_data);
-int parent_selection_default(void* user_data);
-int survivor_selection_default(void* user_data);
+double fitness(gene_t* chromosome, ch_config_t* ch_config, void* user_data);
 
 
 static const ga_methods_t METHODS_DEFAULT = {
-    .fitness = fitness_default,
-    .crossover = crossover_default,
-    .mutation = mutation_default,
-    .parent_selection = parent_selection_default,
-    .survivor_selection = survivor_selection_default
+    .fitness = fitness,
+    .crossover = crossover_single_point,
+    .mutation = mutation_URR,
+    .parent_selection = NULL,
+    .survivor_selection = NULL
 };
 
 static gene_specs_t GENE_SPECS_DEFAULT[] = {
@@ -68,10 +67,14 @@ static const ga_params_t PARAMS_DEFAULT = {
     .parent_selection_size = 0
 };
 
+static seed_t seeds[] = {12345, 34567,45678, 6789, };
+static const seed_pool_t seed_pool = {.capacity = sizeof(seeds) / sizeof(seeds[0]), .seeds = seeds};
+
 int main(void){
+    printf("\n ==================== TEST %s ================\n", __FILE__);
     ga_t *ga = NULL;
     
-    int status = ga_create(100, &METHODS_DEFAULT, &CONFIG_DEFAULT, &PARAMS_DEFAULT, &ga);
+    int status = ga_create(100, &METHODS_DEFAULT, &CONFIG_DEFAULT, &PARAMS_DEFAULT, &seed_pool, &ga);
     if (status != 0) {
         fprintf(stderr, "Errore durante la creazione del GA (codice: %d)\n", status);
         return 1;
@@ -86,32 +89,12 @@ int main(void){
     return 0;
 }
 
-int fitness_default(void* user_data){
+double fitness(gene_t* ch, ch_config_t* ch_config, void* user_data){
     (void)user_data;
-    printf("\nuse fitness function");
-    return 0;
-}
-
-int crossover_default(void* user_data){
-    (void)user_data;
-    printf("\nuse crossover function");
-    return 0;
-}
-
-int mutation_default(void* user_data){
-    (void)user_data;
-    printf("\nuse mutation function");
-    return 0;
-}
-
-int parent_selection_default(void* user_data){
-    (void)user_data;
-    printf("\nuse parent selection function");
-    return 0;
-}
-
-int survivor_selection_default(void* user_data){
-    (void)user_data;
-    printf("\nuse survivor selection function");
-    return 0;
+    int weigth[sizeof(GENE_SPECS_DEFAULT) / sizeof(GENE_SPECS_DEFAULT[0])] = {3,1,-2,7,2,9,5,-6};
+    double fitness_score = 0.0;
+    for(size_t i = 0; i < ch_config->length; i++){
+        fitness_score += weigth[i] * gene_to_double(ch[i], ch_config[i].specs->type);
+    }
+    return fitness_score;
 }

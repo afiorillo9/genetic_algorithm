@@ -58,15 +58,14 @@ typedef struct gene_specs_t {
     gene_t min;
     gene_t max; 
     gene_t step;
-    // add pointer to prng function
 } gene_specs_t;
 
 typedef void (*prng_f)(size_t *seed, gene_t *out, gene_t min, gene_t max);
-typedef prng_f prng_family_f(GENE_TYPE type);
+typedef prng_f (*prng_family_f)(GENE_TYPE type);
 
 typedef struct prng_env_t{
-    size_t seed;
-    prng_f prng;
+    size_t *seed;
+    prng_family_f prng_factory;
 } prng_env_t;
 
 void prng_b(size_t *seed, gene_t *out, gene_t min, gene_t max);

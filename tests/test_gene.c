@@ -32,6 +32,7 @@ int test_prng_b_distribution(size_t *seed, gene_t *gene, gene_t min, gene_t max)
 
  int main(void){
     // setup
+    printf("\n ==================== TEST %s ================\n", __FILE__);
     size_t seed = 5391;
     gene_t gene;
     gene_specs_t specs[] = {

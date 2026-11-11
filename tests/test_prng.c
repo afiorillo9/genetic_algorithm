@@ -30,6 +30,7 @@
 #include<stdio.h>
 
 int main(void){
+    printf("\n ==================== TEST %s ================\n", __FILE__);
     size_t seed = 13579;
     printf("\n - BOOL PRNG : [");
     for(int i = 0; i < 10; i++){
