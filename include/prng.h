@@ -32,6 +32,37 @@
 #include <stdlib.h>
 #include <stdbool.h>
 
+
+/**
+ * @brief Universal X-Macro defining all primitive types supported 
+ *        by the PRNG dispatchers, type variants, and formatters.
+ * 
+ * Format: X(enum_filed, c_type, prefix, format_string)
+ */
+#define TYPE_DEFINITION_PARAM \
+    X(TYPE_BOOL,   bool,     b, "%d")  \
+    X(TYPE_INT,    int64_t,  i, "%ld") \
+    X(TYPE_UINT,   uint64_t, u, "%zu") \
+    X(TYPE_DOUBLE, double,   d, "%f")
+
+typedef enum type_t {
+#define X(id, type, prefix, format) id,
+    TYPE_DEFINITION_PARAM
+#undef X
+    TYPE_COUNT,
+} type_t;
+
+
+#define X(id, type, prefix, format) \
+typedef type (*prng_##prefix##_f)(size_t *seed);
+    TYPE_DEFINITION_PARAM
+#undef X
+
+#define X(id, type, prefix, format) \
+typedef type (*prng_range_##prefix##_f)(size_t *seed, type min, type max);
+    TYPE_DEFINITION_PARAM
+#undef X
+
 /**
  * @brief Advances the seed state and extracts a 64-bit raw value using SplitMix64.
  * @param seed Pointer to the PRNG generator state.

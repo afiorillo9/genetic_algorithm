@@ -14,9 +14,9 @@ TARGET = $(BINDIR)/$(TARGET_NAME)
 # Compilatore
 CC = gcc
 
-# Flag di compilazione e sanificazione
+# Flag di compilazione e sanificazione di base
 CFLAGS = -Wall -Wextra -g -O1 -I$(INCDIR) -fsanitize=address -fsanitize=undefined
-LDFLAGS = -fsanitize=address -fsanitize=undefined
+LDFLAGS = -fsanitize=address -fsanitize=undefined -lm
 
 # Individua automaticamente tutti i file .c nella cartella src/
 SRCS = $(wildcard $(SRCDIR)/*.c)
@@ -28,7 +28,7 @@ TEST_SRCS = $(wildcard $(TESTDIR)/*.c)
 # Genera i percorsi dei binari di test dentro bin/
 TEST_TARGETS = $(patsubst $(TESTDIR)/%.c, $(BINDIR)/%, $(TEST_SRCS))
 
-.PHONY: all clean run test
+.PHONY: all clean run test format coverage
 
 all: $(TARGET)
 
@@ -45,7 +45,7 @@ test: $(OBJS) $(TEST_TARGETS)
 $(BINDIR)/%: $(TESTDIR)/%.c $(OBJS) | $(BINDIR)
 	$(CC) $(CFLAGS) $< $(OBJS) -o $@ $(LDFLAGS)
 
-# Link dell'eseguibile finale dell'applicazione (attivo solo se c'è un main in src)
+# Link dell'eseguibile finale dell'applicazione
 $(TARGET): $(OBJS) | $(BINDIR)
 	@if nm $(OBJS) 2>/dev/null | grep -q " T main"; then \
 		$(CC) $(OBJS) -o $(TARGET) $(LDFLAGS); \
@@ -75,7 +75,26 @@ run: all
 		echo "Errore: Compila prima l'eseguibile con un main valido."; \
 	fi
 
+# Formattazione del codice con clang-format (Stile Google)
+format:
+	clang-format -style=google -i src/*.c include/*.h tests/*.c
+	@echo "-> Codice formattato secondo le linee guida Google."
+
+# Generazione del report di Code Coverage (Richiede lcov installato: sudo apt install lcov)
+coverage:
+	@echo "--- Pulizia e Ricompilazione per Code Coverage ---"
+	@$(MAKE) clean
+	@echo "--- Compilazione con flag di coverage (--coverage) ---"
+	@$(MAKE) CFLAGS="$(CFLAGS) --coverage" LDFLAGS="$(LDFLAGS) --coverage" test
+	@echo "--- Estrazione metriche e generazione report HTML ---"
+	@mkdir -p coverage_report
+	@lcov --capture --directory . --output-file coverage_report/coverage.info --rc lcov_branch_coverage=1 --quiet
+	@lcov --remove coverage_report/coverage.info '/usr/*' 'tests/*' --output-file coverage_report/coverage.info --quiet
+	@genhtml coverage_report/coverage.info --output-directory coverage_report/html --rc lcov_branch_coverage=1 --quiet
+	@echo "-> Report di Code Coverage generato con successo!"
+	@echo "-> Apri il file: coverage_report/html/index.html nel tuo browser."
+
 # Pulizia completa
 clean:
-	rm -rf $(OBJDIR) $(BINDIR) $(TARGET_NAME)
+	rm -rf $(OBJDIR) $(BINDIR) $(TARGET_NAME) coverage_report *.gcno *.gcda *.info
 	@echo "-> Pulizia completata."

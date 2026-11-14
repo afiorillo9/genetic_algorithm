@@ -124,7 +124,7 @@ ga_status_t ga_create(size_t population_size, const ga_methods_t *methods,
     ga->params.parent_selection_size = (size_t)((double)population_size * ga->params.parent_selection_rate);
     
     ga->ch_config.length = ch_config->length;
-    ga->ch_config.specs = (gene_specs_t *)malloc(sizeof(gene_specs_t) * ch_config->length);
+    ga->ch_config.specs = (gene_specs_t *)calloc(ch_config->length,  sizeof(gene_specs_t));
     if (ga->ch_config.specs == NULL) {
         error_code = GA_ERR_ALLOCATION_FAILED;
         goto ERROR_CLEANUP;
@@ -148,7 +148,7 @@ ga_status_t ga_create(size_t population_size, const ga_methods_t *methods,
 
 
     ga->seed_pool.capacity = seed_pool->capacity;
-    ga->seed_pool.seeds = malloc(sizeof(ga_seed_t) * seed_pool->capacity);
+    ga->seed_pool.seeds = calloc(seed_pool->capacity, sizeof(ga_seed_t));
     if (ga->seed_pool.seeds == NULL) {
         error_code = GA_ERR_ALLOCATION_FAILED;
         goto ERROR_CLEANUP;
@@ -428,6 +428,7 @@ ga_status_t ga_update_history(ga_t *ga, void *user_data) {
         if (f < min) min = f;
         if (f > max) max = f;
     }
+    printf("\n min %f max %f sum %f", min , max, sum);
     double mean = sum / (double)n;
     double sq_diff_sum = 0.0;
     for (size_t i = 0; i < n; i++) {
@@ -468,18 +469,17 @@ ga_status_t ga_run(ga_t *ga, const ga_step_f *pipeline, size_t generations, void
         ga->methods.survivor_selection == NULL) {
         return GA_ERR_NULL_POINTER;
     }
-
+    
     int status = 0;
     const ga_step_f *pipe = GA_PIPELINE_DEFAULT;
     if (pipeline != NULL) {
         pipe = pipeline;
     }
-
+    
     status = ga_history_grow(ga, generations);
     if (status != 0) {
         return status;
     }
-    
     for (size_t i = 0; i < generations; i++) {
         const ga_step_f *exec_function = pipe;
         while (*exec_function != NULL) {
@@ -489,7 +489,6 @@ ga_status_t ga_run(ga_t *ga, const ga_step_f *pipeline, size_t generations, void
             }
             exec_function++;
         }
-        status = ga_update_history(ga, user_data);
         if (status != 0) {
             return status;
         }

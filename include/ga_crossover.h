@@ -33,6 +33,7 @@
 #include "chromosome.h"
 #include "ga_error.h"
 
+
 /**
  * @brief Performs a standard single-point crossover at the midpoint of the chromosome.
  * @param parent_a Pointer to the first parent's chromosome buffer.

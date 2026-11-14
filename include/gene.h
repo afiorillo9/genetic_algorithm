@@ -32,26 +32,8 @@
 #include <stdlib.h>
 #include "prng.h"
 
-/**
- * @brief X-Macro definition table for polymorphic gene types.
- * @details Parameters: (ID, C Type, Union Field Suffix, Format Specifier)
- */
-#define GENE_DEFINITION_PARAM               \
-    X(GENE_BOOL,   bool,     b, "%d")       \
-    X(GENE_INT,    int64_t,  i, "%ld")      \
-    X(GENE_UINT,   uint64_t, u, "%zu")     \
-    X(GENE_DOUBLE, double,   d, "%f")
 
-/**
- * @enum gene_type_t
- * @brief Enumeration of supported gene data types generated via X-Macros.
- */
-typedef enum gene_type_t {
-    #define X(id, type, prefix, format) id,
-    GENE_DEFINITION_PARAM
-    #undef X
-    GENE_TYPE_COUNT
-} gene_type_t;
+
 
 /**
  * @union gene_t
@@ -59,7 +41,7 @@ typedef enum gene_type_t {
  */
 typedef union gene_t {
     #define X(id, type, prefix, format) type val_##prefix;
-    GENE_DEFINITION_PARAM
+    TYPE_DEFINITION_PARAM
     #undef X
 } gene_t;
 
@@ -68,16 +50,15 @@ typedef union gene_t {
  * @brief Configuration specifications and boundaries for a gene type.
  */
 typedef struct gene_specs_t {
-    gene_type_t type;
+    type_t type;
     gene_t min;
     gene_t max; 
     gene_t step;
 } gene_specs_t;
 
-/* --- PRNG Pipeline Interfaces --- */
 
 typedef void (*prng_gene_f)(size_t *seed, gene_t *out, gene_t min, gene_t max);
-typedef prng_gene_f (*prng_dispatcher_f)(gene_type_t type);
+typedef prng_gene_f (*prng_dispatcher_f)(type_t type);
 
 /**
  * @struct prng_env_t
@@ -97,9 +78,9 @@ void gene_prng_double(size_t *seed, gene_t *out, gene_t min, gene_t max);
 /**
  * @brief Default dispatcher resolving gene types to their respective PRNG functions.
  */
-prng_gene_f prng_dispatch_default(gene_type_t type);
+prng_gene_f prng_dispatch_default(type_t type);
 
-/* --- Utility Functions --- */
+/* --- Utility functions --- */
 
 /**
  * @brief Initializes a gene allele within its defined boundaries using the PRNG environment.
@@ -114,6 +95,6 @@ void gene_print(const gene_t gene, const gene_specs_t *specs);
 /**
  * @brief Converts any gene value to a normalized double-precision floating-point number.
  */
-double gene_to_double(gene_t gene, gene_type_t type);
+double gene_to_double(gene_t gene, type_t type);
 
 #endif // GENE_H

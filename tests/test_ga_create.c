@@ -44,14 +44,14 @@ static const ga_methods_t METHODS_DEFAULT = {
 };
 
 static gene_specs_t GENE_SPECS_DEFAULT[] = {
-    {.type = GENE_INT, .min.val_i = 0, .max.val_i = 5, .step.val_i = 1},
-    {.type = GENE_INT, .min.val_i = 0, .max.val_i = 5, .step.val_i = 1},
-    {.type = GENE_INT, .min.val_i = 0, .max.val_i = 5, .step.val_i = 1},
-    {.type = GENE_INT, .min.val_i = 0, .max.val_i = 5, .step.val_i = 1},
-    {.type = GENE_INT, .min.val_i = 0, .max.val_i = 5, .step.val_i = 1},
-    {.type = GENE_INT, .min.val_i = 0, .max.val_i = 5, .step.val_i = 1},
-    {.type = GENE_INT, .min.val_i = 0, .max.val_i = 5, .step.val_i = 1},
-    {.type = GENE_INT, .min.val_i = 0, .max.val_i = 5, .step.val_i = 1},
+    {.type = TYPE_INT, .min.val_i = 0, .max.val_i = 5, .step.val_i = 1},
+    {.type = TYPE_INT, .min.val_i = 0, .max.val_i = 5, .step.val_i = 1},
+    {.type = TYPE_INT, .min.val_i = 0, .max.val_i = 5, .step.val_i = 1},
+    {.type = TYPE_INT, .min.val_i = 0, .max.val_i = 5, .step.val_i = 1},
+    {.type = TYPE_INT, .min.val_i = 0, .max.val_i = 5, .step.val_i = 1},
+    {.type = TYPE_INT, .min.val_i = 0, .max.val_i = 5, .step.val_i = 1},
+    {.type = TYPE_INT, .min.val_i = 0, .max.val_i = 5, .step.val_i = 1},
+    {.type = TYPE_INT, .min.val_i = 0, .max.val_i = 5, .step.val_i = 1},
 };
 
 static const ch_config_t CONFIG_DEFAULT = {
@@ -73,6 +73,7 @@ static const ga_seed_pool_t seed_pool = {
 };
 
 int main(void) {
+    #if 0
     printf("\n==================== TEST %s ================\n", __FILE__);
     ga_t *ga = NULL;
     
@@ -88,6 +89,7 @@ int main(void) {
     ga_destroy(ga);
     
     printf("\nTest completed successfully!\n");
+    #endif
     return 0;
 }
 

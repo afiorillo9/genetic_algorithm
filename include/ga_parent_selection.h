@@ -29,13 +29,7 @@
 
 #include "ga_engine.h"
 
-/**
- * @brief Context structure required for parent selection strategies utilizing a PRNG.
- */
-typedef struct {
-    prng_range_u_f prng; /**< Pointer to the range-bounded PRNG function */
-    size_t *seed;        /**< Pointer to the PRNG seed state */
-} ga_parent_selection_ctx_t;
+
 
 /**
  * @brief Performs 2-tournament selection without replacement.

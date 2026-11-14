@@ -35,6 +35,7 @@
 #include "gene.h"
 #include "chromosome.h"
 #include "ga_error.h"
+#include "prng.h"
 
 #define GA_INDEX_NOT_VALID SIZE_MAX
 
@@ -90,6 +91,12 @@ typedef struct ga_seed_pool_t {
     ga_seed_t *seeds;
 } ga_seed_pool_t;
 
+typedef struct ga_parent_selection_ctx_t {
+    prng_range_u_f *prng;
+    size_t *seed;
+    void *user_data;
+} ga_parent_selection_ctx_t;
+
 typedef struct ga_crossover_ctx_t {
     prng_env_t *prng_env;
     void *user_data;
@@ -128,7 +135,7 @@ typedef struct ga_t {
 
 typedef ga_status_t (*ga_step_f)(ga_t *ga, void *user_data);
 
-/* --- Engine Lifecycle & Pipeline API --- */
+/* --- Main function --- */
 
 ga_status_t ga_create(size_t population_size, const ga_methods_t *methods, 
                       const ch_config_t *ch_config, const ga_params_t *params,
@@ -146,7 +153,7 @@ ga_status_t ga_survivor_selection(ga_t *ga, void *user_data);
 ga_status_t ga_update_history(ga_t *ga, void *user_data);
 ga_status_t ga_run(ga_t *ga, const ga_step_f *pipeline, size_t generations, void *user_data);
 
-// External declaration of default pipeline (defined in ga_engine.c)
+
 extern const ga_step_f GA_PIPELINE_DEFAULT[];
 
 #endif // GA_ENGINE_H
