@@ -14,7 +14,7 @@
  * --- HISTORY ---
  * @version 0.2.1
  * @date 2026-11-08
- * @last_modified 2026-11-11
+ * @last_modified 2026-11-17
  * @last_modifier Angelo Fiorillo
  *
  * --- MAIN FEATURES ---
