@@ -92,7 +92,7 @@ typedef struct ga_seed_pool_t {
 } ga_seed_pool_t;
 
 typedef struct ga_parent_selection_ctx_t {
-    prng_range_u_f *prng;
+    prng_range_u_f prng;
     size_t *seed;
     void *user_data;
 } ga_parent_selection_ctx_t;
@@ -114,6 +114,7 @@ typedef struct ga_run_ctx_t {
 
 typedef enum ga_seed_type_t {
     GA_SEED_INIT = 0,
+    GA_SEED_PARENT_SELECTION,
     GA_SEED_CROSSOVER,
     GA_SEED_MUTATION,
     GA_SEED_RUN,

@@ -1,21 +1,24 @@
-# Nome dell'eseguibile finale dell'applicazione (quando scriverai il main in src)
+# Nome dell'eseguibile finale dell'applicazione
 TARGET_NAME = ga_program
 
-# Directory del progetto
+# Directory del proyecto
 SRCDIR = src
 INCDIR = include
 OBJDIR = obj
 BINDIR = bin
 TESTDIR = tests
+UNITYDIR = $(TESTDIR)/unity/src
 
-# Percorso finale dell'eseguibile finale dentro bin/
+# Percorso finale dell'eseguibile dentro bin/
 TARGET = $(BINDIR)/$(TARGET_NAME)
 
 # Compilatore
 CC = gcc
 
-# Flag di compilazione e sanificazione di base
-CFLAGS = -Wall -Wextra -g -O1 -I$(INCDIR) -fsanitize=address -fsanitize=undefined
+# Flag di compilazione e sanificazione di base (include Unity headers)
+# CFLAGS = -Wall -Wextra -g -O1 -I$(INCDIR) -I$(UNITYDIR) -fsanitize=address -fsanitize=undefined
+# Flag di compilazione e sanificazione di base (con supporto float/double per Unity)
+CFLAGS = -Wall -Wextra -g -O1 -I$(INCDIR) -I$(UNITYDIR) -DUNITY_INCLUDE_FLOAT -DUNITY_INCLUDE_DOUBLE -fsanitize=address -fsanitize=undefined
 LDFLAGS = -fsanitize=address -fsanitize=undefined -lm
 
 # Individua automaticamente tutti i file .c nella cartella src/
@@ -23,8 +26,11 @@ SRCS = $(wildcard $(SRCDIR)/*.c)
 # Genera i percorsi dei file .o dentro la cartella obj/
 OBJS = $(patsubst $(SRCDIR)/%.c, $(OBJDIR)/%.o, $(SRCS))
 
-# Individua automaticamente tutti i file .c nella cartella tests/
-TEST_SRCS = $(wildcard $(TESTDIR)/*.c)
+# Oggetti specifici di Unity
+UNITY_OBJ = $(OBJDIR)/unity.o
+
+# Individua tutti i file di test (.c) in tests/ escludendo la cartella unity/
+TEST_SRCS = $(filter-out $(UNITYDIR)/%, $(wildcard $(TESTDIR)/*.c $(TESTDIR)/**/*.c))
 # Genera i percorsi dei binari di test dentro bin/
 TEST_TARGETS = $(patsubst $(TESTDIR)/%.c, $(BINDIR)/%, $(TEST_SRCS))
 
@@ -32,18 +38,23 @@ TEST_TARGETS = $(patsubst $(TESTDIR)/%.c, $(BINDIR)/%, $(TEST_SRCS))
 
 all: $(TARGET)
 
-# Compilazione ed esecuzione dei test unitari isolati
-test: $(OBJS) $(TEST_TARGETS)
-	@echo "--- Esecuzione di tutti i Test ---"
+# Compilazione ed esecuzione dei test unitari con Unity
+test: $(OBJS) $(UNITY_OBJ) $(TEST_TARGETS)
+	@echo "--- Esecuzione di tutti i Test con Unity ---"
 	@for test_exe in $(TEST_TARGETS); do \
 		echo "Esecuzione di $$test_exe..."; \
 		./$$test_exe || exit 1; \
 	done
 	@echo "-> Tutti i test sono passati con successo!"
 
-# Regola per compilare i singoli file di test linkandoli con le funzioni del progetto
-$(BINDIR)/%: $(TESTDIR)/%.c $(OBJS) | $(BINDIR)
-	$(CC) $(CFLAGS) $< $(OBJS) -o $@ $(LDFLAGS)
+# Regola per compilare i singoli file di test linkandoli con gli oggetti del progetto e Unity
+$(BINDIR)/%: $(TESTDIR)/%.c $(OBJS) $(UNITY_OBJ) | $(BINDIR)
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) $< $(OBJS) $(UNITY_OBJ) -o $@ $(LDFLAGS)
+
+# Compilazione del file sorgente di Unity in un oggetto (.o)
+$(UNITY_OBJ): $(UNITYDIR)/unity.c | $(OBJDIR)
+	$(CC) $(CFLAGS) -c $< -o $@
 
 # Link dell'eseguibile finale dell'applicazione
 $(TARGET): $(OBJS) | $(BINDIR)
@@ -77,7 +88,7 @@ run: all
 
 # Formattazione del codice con clang-format (Stile Google)
 format:
-	clang-format -style=google -i src/*.c include/*.h tests/*.c
+	clang-format -style=google -i src/*.c include/*.h tests/*.c tests/*/*.c
 	@echo "-> Codice formattato secondo le linee guida Google."
 
 # Generazione del report di Code Coverage (Richiede lcov installato: sudo apt install lcov)

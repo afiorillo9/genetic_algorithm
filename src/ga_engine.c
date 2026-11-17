@@ -268,9 +268,11 @@ ga_status_t ga_parent_selection(ga_t *ga, void *user_data) {
     if (ga->params.parent_selection_indices == NULL) {
         return GA_ERR_ALLOCATION_FAILED;
     }
-    
+    //if user_data == NULL set new ctx else cast user_data to parent_selection_ctx_t*
+    ga_parent_selection_ctx_t ctx = {.prng = prng_range_uint64, .seed = &ga->seed_pool.seeds[GA_SEED_PARENT_SELECTION], .user_data = user_data};
+
     ga_status_t status = ga->methods.parent_selection(ga->pop.fitness_scores, ga->pop.size, 
-        ga->params.parent_selection_indices, &count, user_data);
+        ga->params.parent_selection_indices, &count, &ctx);
     ga_strerror(status);
     if (status != GA_OK) {
         free(ga->params.parent_selection_indices);
@@ -366,6 +368,8 @@ ga_status_t ga_survivor_selection(ga_t *ga, void *user_data) {
         return GA_ERR_INVALID_PARAM;
     }
     
+    //TODO: create context for user_data
+
     int status = ga->methods.survivor_selection(
         ga->pop.chromosomes,              
         ga->pop.fitness_scores,           
