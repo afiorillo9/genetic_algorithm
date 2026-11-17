@@ -63,6 +63,7 @@ typedef type (*prng_range_##prefix##_f)(size_t *seed, type min, type max);
     TYPE_DEFINITION_PARAM
 #undef X
 
+
 /**
  * @brief Advances the seed state and extracts a 64-bit raw value using SplitMix64.
  * @param seed Pointer to the PRNG generator state.
