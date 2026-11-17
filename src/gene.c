@@ -108,3 +108,14 @@ double gene_to_double(gene_t gene, type_t type) {
             return 0.0;
     }
 }
+
+bool gene_is_equal(gene_t a, type_t type_a, gene_t b, type_t type_b){
+    if(type_a != type_b) return  false;
+    switch(type_a){
+        case TYPE_BOOL : return (a.val_b == b.val_b);
+        case TYPE_INT : return (a.val_i == b.val_i);
+        case TYPE_UINT : return (a.val_u == b.val_u);
+        case TYPE_DOUBLE : return (a.val_d - GENE_EPSILON <= b.val_d && b.val_d <= a.val_d + GENE_EPSILON);
+        default : return false;
+    }
+}
