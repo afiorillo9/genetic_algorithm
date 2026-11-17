@@ -14,7 +14,7 @@
  * --- HISTORY ---
  * @version 0.2.1
  * @date 2026-11-08
- * @last_modified 2026-11-11
+ * @last_modified 2026-11-17
  * @last_modifier Angelo Fiorillo
  *
  * --- MAIN FEATURES ---
@@ -33,9 +33,11 @@
 #include "prng.h"
 
 void gene_prng_bool(size_t *seed, gene_t *out, gene_t min, gene_t max) {
-    (void)min;
-    (void)max;
-    out->val_b = prng_next_bool(seed);
+    if(min.val_b != max.val_b)
+        out->val_b = prng_next_bool(seed);
+    else{
+        out->val_b = min.val_b;
+    }
 }
 
 void gene_prng_int64(size_t *seed, gene_t *out, gene_t min, gene_t max) {
@@ -49,8 +51,6 @@ void gene_prng_uint64(size_t *seed, gene_t *out, gene_t min, gene_t max) {
 void gene_prng_double(size_t *seed, gene_t *out, gene_t min, gene_t max) {
     out->val_d = prng_range_double(seed, min.val_d, max.val_d);
 }
-
-/* --- Dispatcher Table --- */
 
 static const prng_gene_f PRNG_DISPATCH_TABLE[TYPE_COUNT] = {
     [TYPE_BOOL]   = gene_prng_bool,
@@ -67,7 +67,7 @@ prng_gene_f prng_dispatch_default(type_t type) {
 }
 
 int gene_init(size_t *seed, gene_specs_t *specs, prng_dispatcher_f prng_dispatcher, gene_t *out) {
-    if (specs == NULL || prng_dispatcher == NULL || out == NULL) {
+    if (seed == NULL || specs == NULL || prng_dispatcher == NULL || out == NULL) {
         return 1;
     }
     prng_gene_f prng_gene_func = prng_dispatcher(specs->type);

@@ -19,8 +19,6 @@
  * @note Designed for the ThrowTheSwitch/Unity testing framework with floating-point assertions enabled.
  */
 
-#define UNITY_INCLUDE_FLOAT
-#define UNITY_INCLUDE_DOUBLE
 
 #include "unity.h"
 #include "prng.h"

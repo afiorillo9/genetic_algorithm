@@ -12,7 +12,7 @@
  * --- HISTORY ---
  * @version 0.1.0
  * @date 2026-11-08
- * @last_modified 2026-11-11
+ * @last_modified 2026-11-17
  * @last_modifier Angelo Fiorillo
  *
  * --- MAIN FEATURES ---
@@ -28,6 +28,7 @@
 #include <stdint.h>
 
 uint64_t prng_split_mix_64(size_t *seed) {
+    if(seed == NULL) return UINT64_MAX;
     // Textbook SplitMix64 state advancement using the golden ratio constant
     uint64_t z = (*seed += 0x9e3779b97f4a7c15ULL);
     z = (z ^ (z >> 30)) * 0xbf58476d1ce4e5b9ULL;
@@ -53,6 +54,11 @@ double prng_next_double(size_t *seed) {
 
 int64_t prng_range_int64(size_t *seed, int64_t min, int64_t max) {
     int64_t val = (int64_t)prng_split_mix_64(seed);
+    if(min > max){
+        int64_t tmp = min;
+        min = max; 
+        max = tmp;
+    }
     int64_t range = max - min + 1;
     if (range <= 0) {
         return min;
@@ -63,11 +69,21 @@ int64_t prng_range_int64(size_t *seed, int64_t min, int64_t max) {
 
 uint64_t prng_range_uint64(size_t *seed, uint64_t min, uint64_t max) {
     uint64_t val = prng_split_mix_64(seed);
+    if(min > max){
+        uint64_t tmp = min;
+        min = max; 
+        max = tmp;
+    }
     uint64_t range = max - min + 1;
     return (range == 0) ? val : (val % range) + min;
 }
 
 double prng_range_double(size_t *seed, double min, double max) {
+    if(min > max){
+        double tmp = min;
+        min = max; 
+        max = tmp;
+    }
     double range = max - min;
     double norm = (double)prng_split_mix_64(seed) / (double)UINT64_MAX;
     return range * norm + min;
