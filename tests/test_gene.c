@@ -28,7 +28,7 @@
 #include <stdint.h>
 #include <string.h>
 #include <stdbool.h>
-#include <limits.h>
+#include <float.h>
 #include "unity.h"
 #include "gene.h"
 #include "prng.h"
@@ -210,6 +210,16 @@ void test_gene_prng_double_standard_degenerate_range(void) {
     TEST_ASSERT_LESS_OR_EQUAL_DOUBLE(max.val_d, gene.val_d);
 }
 
+void test_gene_prng_double_max_range(void) {
+    size_t seed = 333444ULL;
+    gene_t gene = {.val_d = 0.0};
+    gene_t min = {.val_d = DBL_MIN};
+    gene_t max = {.val_d = DBL_MAX};
+    gene_prng_double(&seed, &gene, min, max);
+    TEST_ASSERT_GREATER_OR_EQUAL_DOUBLE(min.val_d, gene.val_d);
+    TEST_ASSERT_LESS_OR_EQUAL_DOUBLE(max.val_d, gene.val_d);
+}
+
 /**************************************************************************************
 ****************************** DISPATCHER PARTITION *********************************** 
 ***************************************************************************************/
@@ -368,7 +378,7 @@ void test_gene_to_double_type_double(void){
 
 void test_gene_to_double_type_double_max(void){
     gene_t gene;
-    double val = __DBL_MAX__;
+    double val = DBL_MAX;
     gene.val_d = val;
     double result = gene_to_double(gene, TYPE_DOUBLE);
     TEST_ASSERT_EQUAL_DOUBLE(val, result);
@@ -376,7 +386,7 @@ void test_gene_to_double_type_double_max(void){
 
 void test_gene_to_double_type_double_min(void){
     gene_t gene;
-    double val = __DBL_MIN__;
+    double val = DBL_MIN;
     gene.val_d = val;
     double result = gene_to_double(gene, TYPE_DOUBLE);
     TEST_ASSERT_EQUAL_DOUBLE(val, result);
@@ -390,6 +400,91 @@ void test_gene_to_double_type_unkown(void){
     TEST_ASSERT_GREATER_OR_EQUAL(-GENE_EPSILON, result);
 }
 
+/**************************************************************************************
+****************************** GENE IS EQUAL PARTITION ******************************** 
+***************************************************************************************/
+
+/**************************************************************************************
+****************************** GENE IS EQUAL PARTITION ******************************** 
+***************************************************************************************/
+
+void test_gene_is_equal_bool_true(void) {
+    gene_t a = {.val_b = true};
+    gene_t b = {.val_b = true};
+    gene_specs_t specs_a = {.type = TYPE_BOOL, .min.val_b = false, .max.val_b = true, .step.val_b = true};
+    gene_specs_t specs_b = {.type = TYPE_BOOL, .min.val_b = false, .max.val_b = true, .step.val_b = true};
+    TEST_ASSERT_TRUE(gene_is_equal(a, &specs_a, b, &specs_b));
+}
+
+void test_gene_is_equal_bool_false_value(void) {
+    gene_t a = {.val_b = true};
+    gene_t b = {.val_b = false};
+    gene_specs_t specs_a = {.type = TYPE_BOOL, .min.val_b = false, .max.val_b = true, .step.val_b = true};
+    gene_specs_t specs_b = {.type = TYPE_BOOL, .min.val_b = false, .max.val_b = true, .step.val_b = true};
+    TEST_ASSERT_FALSE(gene_is_equal(a, &specs_a, b, &specs_b));
+}
+
+void test_gene_is_equal_int64_true(void) {
+    gene_t a = {.val_i = 42};
+    gene_t b = {.val_i = 42};
+    gene_specs_t specs_a = {.type = TYPE_INT, .min.val_i = 0, .max.val_i = 100, .step.val_i = 1};
+    gene_specs_t specs_b = {.type = TYPE_INT, .min.val_i = 0, .max.val_i = 100, .step.val_i = 1};
+    TEST_ASSERT_TRUE(gene_is_equal(a, &specs_a, b, &specs_b));
+}
+
+void test_gene_is_equal_int64_false_specs(void) {
+    gene_t a = {.val_i = 42};
+    gene_t b = {.val_i = 42};
+    gene_specs_t specs_a = {.type = TYPE_INT, .min.val_i = 0, .max.val_i = 100, .step.val_i = 1};
+    gene_specs_t specs_b = {.type = TYPE_INT, .min.val_i = 0, .max.val_i = 50,  .step.val_i = 1}; // Max diverso!
+    TEST_ASSERT_FALSE(gene_is_equal(a, &specs_a, b, &specs_b));
+}
+
+void test_gene_is_equal_uint64_true(void) {
+    gene_t a = {.val_u = 100ULL};
+    gene_t b = {.val_u = 100ULL};
+    gene_specs_t specs_a = {.type = TYPE_UINT, .min.val_u = 0, .max.val_u = 1000, .step.val_u = 1};
+    gene_specs_t specs_b = {.type = TYPE_UINT, .min.val_u = 0, .max.val_u = 1000, .step.val_u = 1};
+    TEST_ASSERT_TRUE(gene_is_equal(a, &specs_a, b, &specs_b));
+}
+
+void test_gene_is_equal_double_true_within_epsilon(void) {
+    gene_t a = {.val_d = 10.0000001};
+    gene_t b = {.val_d = 10.0000002};
+    gene_specs_t specs_a = {.type = TYPE_DOUBLE, .min.val_d = 0.0, .max.val_d = 20.0, .step.val_d = 0.1};
+    gene_specs_t specs_b = {.type = TYPE_DOUBLE, .min.val_d = 0.0, .max.val_d = 20.0, .step.val_d = 0.1};
+    TEST_ASSERT_TRUE(gene_is_equal(a, &specs_a, b, &specs_b));
+}
+
+void test_gene_is_equal_double_false_value(void) {
+    gene_t a = {.val_d = 10.0};
+    gene_t b = {.val_d = 10.5};
+    gene_specs_t specs_a = {.type = TYPE_DOUBLE, .min.val_d = 0.0, .max.val_d = 20.0, .step.val_d = 0.1};
+    gene_specs_t specs_b = {.type = TYPE_DOUBLE, .min.val_d = 0.0, .max.val_d = 20.0, .step.val_d = 0.1};
+    TEST_ASSERT_FALSE(gene_is_equal(a, &specs_a, b, &specs_b));
+}
+
+void test_gene_is_equal_null_specs_guard(void) {
+    gene_t a = {.val_i = 10};
+    gene_t b = {.val_i = 10};
+    gene_specs_t specs_valid = {.type = TYPE_INT, .min.val_i = 0, .max.val_i = 20, .step.val_i = 1};
+    TEST_ASSERT_FALSE(gene_is_equal(a, NULL, b, &specs_valid));
+    TEST_ASSERT_FALSE(gene_is_equal(a, &specs_valid, b, NULL));
+    TEST_ASSERT_FALSE(gene_is_equal(a, NULL, b, NULL));
+}
+
+void test_gene_is_equal_mismatched_types(void) {
+    gene_t a = {.val_i = 10};
+    gene_t b = {.val_u = 10ULL};
+    gene_specs_t specs_a = {.type = TYPE_INT,  .min.val_i = 0, .max.val_i = 20, .step.val_i = 1};
+    gene_specs_t specs_b = {.type = TYPE_UINT, .min.val_u = 0, .max.val_u = 20, .step.val_u = 1};
+    TEST_ASSERT_FALSE(gene_is_equal(a, &specs_a, b, &specs_b));
+}
+
+
+
+
+//=========================================================================================
 
 static void print_title(const char* title) {
     printf("\n*****************************");
@@ -430,6 +525,7 @@ int main(void) {
     RUN_TEST(test_gene_prng_double_standard_half_negative_range);
     RUN_TEST(test_gene_prng_double_standard_fully_negative_range);
     RUN_TEST(test_gene_prng_double_standard_degenerate_range);
+    RUN_TEST(test_gene_prng_double_max_range);
 
     print_sub_title("TEST GENE PRNG DISPATCHER");
     RUN_TEST(test_gene_prng_dispatch_default_bool_type);
@@ -457,6 +553,17 @@ int main(void) {
     RUN_TEST(test_gene_to_double_type_uint_max);
     RUN_TEST(test_gene_to_double_type_double_min);
     RUN_TEST(test_gene_to_double_type_double_max);
+
+    print_sub_title("TEST GENE IN EQUAL");
+    RUN_TEST(test_gene_is_equal_bool_false_value);
+    RUN_TEST(test_gene_is_equal_bool_true);
+    RUN_TEST(test_gene_is_equal_double_false_value);
+    RUN_TEST(test_gene_is_equal_double_true_within_epsilon);
+    RUN_TEST(test_gene_is_equal_int64_false_specs);
+    RUN_TEST(test_gene_is_equal_int64_true);
+    RUN_TEST(test_gene_is_equal_mismatched_types);
+    RUN_TEST(test_gene_is_equal_null_specs_guard);
+    RUN_TEST(test_gene_is_equal_uint64_true);
 
     return UNITY_END();
 }

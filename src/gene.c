@@ -29,6 +29,7 @@
 #include <stdio.h>
 #include <stdbool.h>
 #include <stdint.h>
+#include <math.h>
 #include "gene.h"
 #include "prng.h"
 
@@ -109,13 +110,43 @@ double gene_to_double(gene_t gene, type_t type) {
     }
 }
 
-bool gene_is_equal(gene_t a, type_t type_a, gene_t b, type_t type_b){
-    if(type_a != type_b) return  false;
-    switch(type_a){
-        case TYPE_BOOL : return (a.val_b == b.val_b);
-        case TYPE_INT : return (a.val_i == b.val_i);
-        case TYPE_UINT : return (a.val_u == b.val_u);
-        case TYPE_DOUBLE : return (a.val_d - GENE_EPSILON <= b.val_d && b.val_d <= a.val_d + GENE_EPSILON);
-        default : return false;
+#define _gene_x_is_equal(prefix ,a, specs_a, b, specs_b)\
+    ((a).val_##prefix == (b).val_##prefix && \
+    ((specs_a)->min.val_##prefix == (specs_b)->min.val_##prefix) &&\
+    ((specs_a)->max.val_##prefix == (specs_b)->max.val_##prefix) &&\
+    ((specs_a)->step.val_##prefix ==  (specs_b)->step.val_##prefix)\
+)
+
+
+bool gene_b_is_equal(gene_t _a, gene_specs_t *specs_a, gene_t _b, gene_specs_t *specs_b){
+    return _gene_x_is_equal(b, _a, specs_a, _b, specs_b);
+}
+
+bool gene_u_is_equal(gene_t a, gene_specs_t *specs_a, gene_t b, gene_specs_t *specs_b){
+    return _gene_x_is_equal(u, a, specs_a, b, specs_b);
+}
+
+bool gene_i_is_equal(gene_t a, gene_specs_t *specs_a, gene_t b, gene_specs_t *specs_b){
+    return _gene_x_is_equal(i, a, specs_a, b, specs_b);
+}
+
+bool gene_d_is_equal(gene_t a, gene_specs_t *specs_a, gene_t b, gene_specs_t *specs_b){
+    bool values_equal = (fabs(a.val_d - b.val_d) <= GENE_EPSILON);
+    bool specs_equal = (
+        (fabs(specs_a->min.val_d - specs_b->min.val_d) <= GENE_EPSILON) &&
+        (fabs(specs_a->max.val_d - specs_b->max.val_d) <= GENE_EPSILON) &&
+        (fabs(specs_a->step.val_d - specs_b->step.val_d) <= GENE_EPSILON)
+    );
+
+    return values_equal && specs_equal;
+}
+
+bool gene_is_equal(gene_t a, gene_specs_t *specs_a, gene_t b, gene_specs_t *specs_b){
+    if(specs_a == NULL || specs_b == NULL || specs_a->type != specs_b->type) return false;
+    switch(specs_a->type){
+        #define X(id, type, prefix, format) case id: return gene_##prefix##_is_equal(a, specs_a, b, specs_b);
+        TYPE_DEFINITION_PARAM
+        #undef X
+        default: return false;
     }
 }

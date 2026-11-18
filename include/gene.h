@@ -33,7 +33,7 @@
 #include "prng.h"
 
 
-#define GENE_EPSILON 0.001
+#define GENE_EPSILON 1e-6
 
 /**
  * @union gene_t
@@ -97,6 +97,6 @@ void gene_print(const gene_t gene, const gene_specs_t *specs);
  */
 double gene_to_double(gene_t gene, type_t type);
 
-bool gene_is_equal(gene_t a, type_t type_a, gene_t b, type_t type_b);
+bool gene_is_equal(gene_t a, gene_specs_t *specs_a, gene_t b, gene_specs_t *specs_b);
 
 #endif // GENE_H
