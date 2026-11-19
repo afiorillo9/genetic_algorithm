@@ -1,0 +1,4 @@
+var searchData=
+[
+  ['x_0',['x',['../ga__error_8h.html#a1f09736ce2d0b353925675b9c17f9b58',1,'X:&#160;ga_error.h'],['../gene_8h.html#a2bf72b3c18d7517609219bbf7e6af270',1,'X:&#160;gene.h'],['../ga__error_8c.html#a88711ec95bb0dff305d6569935bd00c2',1,'X:&#160;ga_error.c'],['../gene_8c.html#a2bf72b3c18d7517609219bbf7e6af270',1,'X:&#160;gene.c'],['../gene_8c.html#a2bf72b3c18d7517609219bbf7e6af270',1,'X:&#160;gene.c'],['../gene_8c.html#a2bf72b3c18d7517609219bbf7e6af270',1,'X:&#160;gene.c']]]
+];

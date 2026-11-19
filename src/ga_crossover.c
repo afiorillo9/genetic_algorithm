@@ -2,8 +2,12 @@
  * @file ga_crossover.c
  * @brief Implementation of crossover operators for the Genetic Algorithm (GA) engine.
  * @details Provides concrete implementations of single-point, multi-point, and uniform-random
- *          crossover strategies for recombining parental chromosomes. Features internal 
+ *          crossover strategies for recombining parental chromosomes. Features internal
  *          helper functions to minimize code duplication and ensure linear-time chromosome slicing.
+ *
+ * @defgroup ga_crossover Crossover Operators
+ * @brief Chromosome recombination strategies (single-point, uniform-random, double-point, and triple-point).
+ * @{
  *
  * --- COPYRIGHT & LICENSE ---
  * @author Angelo Fiorillo <angelofiorillo@hotmail.com>
@@ -13,14 +17,14 @@
  * --- HISTORY ---
  * @version 0.2.0
  * @date 2026-11-08
- * @last_modified 2026-11-11
+ * @last_modified 2026-11-19
  * @last_modifier Angelo Fiorillo
  *
  * --- MAIN FEATURES ---
  * - Generic K-point crossover engine supporting arbitrary slice boundaries.
  * - Single-point crossover variants (mid-point split and uniform-random cut position).
  * - Fixed multi-point presets (double-point and triple-point crossover).
- * - Bounds-checked, zero-copy segment-based recombination logic using engine PRNG state.
+ * - Bounds-checked segment-based recombination logic using engine PRNG state.
  */
 
 #include "ga_engine.h"
@@ -29,6 +33,19 @@
 
 /* --- Internal Helper Functions --- */
 
+/**
+ * @brief Internal helper performing single-point crossover at an explicit cut index `point`.
+ * @details Genes at indices `< point` come from `parent_a` into `child_a` and `parent_b` into `child_b`;
+ *          genes at indices `>= point` are swapped between parents.
+ *
+ * @param[in]  parent_a  First parent chromosome.
+ * @param[in]  parent_b  Second parent chromosome.
+ * @param[out] child_a   First offspring chromosome buffer.
+ * @param[out] child_b   Second offspring chromosome buffer.
+ * @param[in]  ch_config Chromosome layout specification (`length`).
+ * @param[in]  point     Crossover split index in `[0, ch_config->length]`.
+ * @return `GA_OK` on success, or `GA_ERR_NULL_POINTER` if any pointer argument is `NULL`.
+ */
 static ga_status_t _ga_crossover_single_point(gene_t *parent_a, 
                                              gene_t *parent_b, 
                                              gene_t *child_a, 
@@ -51,6 +68,21 @@ static ga_status_t _ga_crossover_single_point(gene_t *parent_a,
     return GA_OK;
 }
 
+/**
+ * @brief Internal helper performing K-point crossover across sorted split indices `points`.
+ * @details Iterates through segments bounded by `points[0 .. points_size - 1]` up to `ch_config->length`,
+ *          alternating which parent supplies genes to `child_a` and `child_b` on each segment.
+ *
+ * @param[in]  parent_a    First parent chromosome.
+ * @param[in]  parent_b    Second parent chromosome.
+ * @param[out] child_a     First offspring chromosome buffer.
+ * @param[out] child_b     Second offspring chromosome buffer.
+ * @param[in]  ch_config   Chromosome layout specification (`length`).
+ * @param[in]  points      Array of ascending crossover cut positions (required when `points_size > 0`).
+ * @param[in]  points_size Number of cut points in `points`.
+ * @return `GA_OK` on success, `GA_ERR_NULL_POINTER` for missing pointers, or `GA_ERR_INVALID_PARAM`
+ *         if `points_size > ch_config->length` or the last cut index is out of bounds.
+ */
 static ga_status_t _ga_crossover_k_point(gene_t *parent_a, gene_t *parent_b, 
                                         gene_t *child_a, gene_t *child_b, 
                                         ch_config_t *ch_config, const size_t *points, 
@@ -79,6 +111,16 @@ static ga_status_t _ga_crossover_k_point(gene_t *parent_a, gene_t *parent_b,
     return GA_OK;
 }
 
+/**
+ * @brief Single-point crossover splitting chromosomes at `ch_config->length / 2`.
+ * @param[in]  parent_a  First parent chromosome.
+ * @param[in]  parent_b  Second parent chromosome.
+ * @param[out] child_a   First offspring chromosome buffer.
+ * @param[out] child_b   Second offspring chromosome buffer.
+ * @param[in]  ch_config Chromosome layout specification.
+ * @param[in]  user_data Unused.
+ * @return `GA_OK` on success, or `GA_ERR_NULL_POINTER` if any required pointer is `NULL`.
+ */
 ga_status_t ga_crossover_single_point(gene_t *parent_a, 
                                       gene_t *parent_b, 
                                       gene_t *child_a, 
@@ -94,6 +136,17 @@ ga_status_t ga_crossover_single_point(gene_t *parent_a,
     return _ga_crossover_single_point(parent_a, parent_b, child_a, child_b, ch_config, point);
 }
 
+/**
+ * @brief Single-point crossover with a uniformly sampled cut position in `[1, ch_config->length - 1]`.
+ * @param[in]  parent_a  First parent chromosome.
+ * @param[in]  parent_b  Second parent chromosome.
+ * @param[out] child_a   First offspring chromosome buffer.
+ * @param[out] child_b   Second offspring chromosome buffer.
+ * @param[in]  ch_config Chromosome layout specification (`length` must be greater than 1).
+ * @param[in]  user_data Pointer to a `ga_crossover_ctx_t` containing a valid `prng_env` and `seed`.
+ * @return `GA_OK` on success, `GA_ERR_NULL_POINTER` for missing pointers/context, or `GA_ERR_INVALID_PARAM`
+ *         if `ch_config->length <= 1`.
+ */
 ga_status_t ga_crossover_single_point_uniform_random(gene_t *parent_a, 
                                                      gene_t *parent_b, 
                                                      gene_t *child_a, 
@@ -116,6 +169,17 @@ ga_status_t ga_crossover_single_point_uniform_random(gene_t *parent_a,
     return _ga_crossover_single_point(parent_a, parent_b, child_a, child_b, ch_config, point);
 }
 
+/**
+ * @brief Two-point crossover splitting chromosomes at `1/3` and `2/3` of `ch_config->length`.
+ * @param[in]  parent_a  First parent chromosome.
+ * @param[in]  parent_b  Second parent chromosome.
+ * @param[out] child_a   First offspring chromosome buffer.
+ * @param[out] child_b   Second offspring chromosome buffer.
+ * @param[in]  ch_config Chromosome layout specification (`length` must be at least 3).
+ * @param[in]  user_data Unused.
+ * @return `GA_OK` on success, `GA_ERR_NULL_POINTER` for null pointers, or `GA_ERR_INVALID_PARAM`
+ *         if `ch_config->length < 3`.
+ */
 ga_status_t ga_crossover_double_point(gene_t *parent_a, gene_t *parent_b, 
                                       gene_t *child_a, gene_t *child_b, 
                                       ch_config_t *ch_config, void *user_data)
@@ -134,6 +198,17 @@ ga_status_t ga_crossover_double_point(gene_t *parent_a, gene_t *parent_b,
     return _ga_crossover_k_point(parent_a, parent_b, child_a, child_b, ch_config, points, 2);
 }
 
+/**
+ * @brief Three-point crossover splitting chromosomes at `1/4`, `2/4`, and `3/4` of `ch_config->length`.
+ * @param[in]  parent_a  First parent chromosome.
+ * @param[in]  parent_b  Second parent chromosome.
+ * @param[out] child_a   First offspring chromosome buffer.
+ * @param[out] child_b   Second offspring chromosome buffer.
+ * @param[in]  ch_config Chromosome layout specification (`length` must be at least 4).
+ * @param[in]  user_data Unused.
+ * @return `GA_OK` on success, `GA_ERR_NULL_POINTER` for null pointers, or `GA_ERR_INVALID_PARAM`
+ *         if `ch_config->length < 4`.
+ */
 ga_status_t ga_crossover_triple_point(gene_t *parent_a, gene_t *parent_b, 
                                       gene_t *child_a, gene_t *child_b, 
                                       ch_config_t *ch_config, void *user_data)
@@ -152,3 +227,5 @@ ga_status_t ga_crossover_triple_point(gene_t *parent_a, gene_t *parent_b,
     points[2] = points[0] * 3;
     return _ga_crossover_k_point(parent_a, parent_b, child_a, child_b, ch_config, points, 3);
 }
+
+/** @} */

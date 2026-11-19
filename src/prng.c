@@ -4,6 +4,10 @@
  * @details Implements the SplitMix64 algorithm and state-advancing primitive
  *          and range-bounded generation functions for booleans, integers, and doubles.
  *
+ * @defgroup prng PRNG Subsystem
+ * @brief SplitMix64-based pseudo-random number generation primitives and bounded range helpers.
+ * @{
+ *
  * --- COPYRIGHT & LICENSE ---
  * @author Angelo Fiorillo <angelofiorillo@hotmail.com>
  * @copyright 2026 Angelo Fiorillo
@@ -12,7 +16,7 @@
  * --- HISTORY ---
  * @version 0.1.0
  * @date 2026-11-08
- * @last_modified 2026-11-17
+ * @last_modified 2026-11-19
  * @last_modifier Angelo Fiorillo
  *
  * --- MAIN FEATURES ---
@@ -27,6 +31,11 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+/**
+ * @brief Advances the seed state using the SplitMix64 algorithm and returns a 64-bit pseudo-random value.
+ * @param[in,out] seed Pointer to the mutable PRNG state.
+ * @return A scrambled 64-bit unsigned integer, or `UINT64_MAX` if `seed` is `NULL`.
+ */
 uint64_t prng_split_mix_64(size_t *seed) {
     if(seed == NULL) return UINT64_MAX;
     // Textbook SplitMix64 state advancement using the golden ratio constant
@@ -36,22 +45,52 @@ uint64_t prng_split_mix_64(size_t *seed) {
     return z ^ (z >> 31);
 }
 
+/**
+ * @brief Generates a pseudo-random boolean value (`false` or `true`).
+ * @param[in,out] seed Pointer to the mutable PRNG state.
+ * @return Least significant bit of `prng_split_mix_64(seed)` cast to `bool`.
+ */
 bool prng_next_bool(size_t *seed) {
     return (bool)(prng_split_mix_64(seed) & 1ULL);
 }
 
+/**
+ * @brief Generates a pseudo-random 64-bit signed integer across the full `int64_t` range.
+ * @param[in,out] seed Pointer to the mutable PRNG state.
+ * @return Pseudo-random `int64_t` value derived from `prng_split_mix_64(seed)`.
+ */
 int64_t prng_next_int64(size_t *seed) {
     return (int64_t)prng_split_mix_64(seed);
 }
 
+/**
+ * @brief Generates a pseudo-random 64-bit unsigned integer across the full `uint64_t` range.
+ * @param[in,out] seed Pointer to the mutable PRNG state.
+ * @return Pseudo-random `uint64_t` value from `prng_split_mix_64(seed)`.
+ */
 uint64_t prng_next_uint64(size_t *seed) {
     return prng_split_mix_64(seed);
 }
 
+/**
+ * @brief Generates a pseudo-random floating-point number normalized in `[0.0, 1.0]`.
+ * @param[in,out] seed Pointer to the mutable PRNG state.
+ * @return Normalized `double` value obtained by dividing SplitMix64 output by `UINT64_MAX`.
+ */
 double prng_next_double(size_t *seed) {
     return (double)prng_split_mix_64(seed) / (double)UINT64_MAX;
 }
 
+/**
+ * @brief Generates a bounded pseudo-random 64-bit signed integer in `[min, max]`.
+ * @details Swaps `min` and `max` automatically if `min > max`. Returns `min` if the computed
+ *          span overflows or is non-positive.
+ *
+ * @param[in,out] seed Pointer to the mutable PRNG state.
+ * @param[in]     min  Lower bound of the target range.
+ * @param[in]     max  Upper bound of the target range.
+ * @return Pseudo-random `int64_t` value within `[min, max]`.
+ */
 int64_t prng_range_int64(size_t *seed, int64_t min, int64_t max) {
     int64_t val = (int64_t)prng_split_mix_64(seed);
     if(min > max){
@@ -67,6 +106,16 @@ int64_t prng_range_int64(size_t *seed, int64_t min, int64_t max) {
     return (res < 0 ? res + range : res) + min;
 }
 
+/**
+ * @brief Generates a bounded pseudo-random 64-bit unsigned integer in `[min, max]`.
+ * @details Swaps `min` and `max` automatically if `min > max`. When `max - min + 1` wraps to `0`
+ *          (full 64-bit span), returns the raw 64-bit value directly.
+ *
+ * @param[in,out] seed Pointer to the mutable PRNG state.
+ * @param[in]     min  Lower bound of the target range.
+ * @param[in]     max  Upper bound of the target range.
+ * @return Pseudo-random `uint64_t` value within `[min, max]`.
+ */
 uint64_t prng_range_uint64(size_t *seed, uint64_t min, uint64_t max) {
     uint64_t val = prng_split_mix_64(seed);
     if(min > max){
@@ -78,6 +127,16 @@ uint64_t prng_range_uint64(size_t *seed, uint64_t min, uint64_t max) {
     return (range == 0) ? val : (val % range) + min;
 }
 
+/**
+ * @brief Generates a bounded pseudo-random `double` value in `[min, max]`.
+ * @details Swaps `min` and `max` automatically if `min > max`, then scales a normalized `[0.0, 1.0]`
+ *          sample into `[min, max]`.
+ *
+ * @param[in,out] seed Pointer to the mutable PRNG state.
+ * @param[in]     min  Lower bound of the target range.
+ * @param[in]     max  Upper bound of the target range.
+ * @return Pseudo-random `double` value within `[min, max]`.
+ */
 double prng_range_double(size_t *seed, double min, double max) {
     if(min > max){
         double tmp = min;
@@ -88,3 +147,5 @@ double prng_range_double(size_t *seed, double min, double max) {
     double norm = (double)prng_split_mix_64(seed) / (double)UINT64_MAX;
     return range * norm + min;
 }
+
+/** @} */
