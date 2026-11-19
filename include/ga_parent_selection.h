@@ -29,7 +29,8 @@
 
 #include "ga_engine.h"
 
-
+void ga_shuffle_indices(size_t *indices, size_t size, prng_range_u_f prng, size_t *seed);
+size_t ga_find_tournament_winner_k(const double *fitness, const size_t *pool, size_t start_idx, size_t k);
 
 /**
  * @brief Performs 2-tournament selection without replacement.

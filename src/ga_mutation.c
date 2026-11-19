@@ -33,34 +33,41 @@
  */
 size_t ga_mutation_urr(gene_t *ch, ch_config_t *config, ga_rate_t mutation_rate, void *user_data) {
     if (ch == NULL || config == NULL || user_data == NULL) {
+        fprintf(stderr, "[%s - %d] ERROR on ga_mutation_urr, input null", __FILE__, __LINE__);
+        ga_strerror(GA_ERR_NULL_POINTER);
         return 0;
     }
 
     ga_mutation_ctx_t *ctx = (ga_mutation_ctx_t *)user_data;
     if (ctx == NULL || ctx->prng_env == NULL || ctx->prng_env->seed == NULL) {
+        fprintf(stderr, "[%s - %d] ERROR on ga_mutation_urr, user data null", __FILE__, __LINE__);
+        ga_strerror(GA_ERR_NULL_POINTER);
         return 0;
     }
 
     prng_env_t *prng_env = ctx->prng_env;
+    prng_range_d_f prng_double = ctx->prng_double;
+    if (prng_double == NULL) {
+        fprintf(stderr, "[%s - %d] ERROR on ga_mutation_urr, prng double null", __FILE__, __LINE__);
+        ga_strerror(GA_ERR_NULL_POINTER);
+        return 0;
+    }
+    if (prng_env->prng_dispatcher == NULL) {
+        fprintf(stderr, "[%s - %d] ERROR on ga_mutation_urr, prng dispatcher null", __FILE__, __LINE__);
+        ga_strerror(GA_ERR_NULL_POINTER);
+        return 0;
+    }
     size_t mutation_count = 0;
 
     for (size_t i = 0; i < config->length; i++) {
-        // Draw a random probability rate between 0.0 and 1.0
-        double rate = prng_range_double(prng_env->seed, 0.0, 1.0);
+        ga_rate_t rate = prng_double(prng_env->seed, 0.0, 1.0);
         
         if (rate <= mutation_rate) {
-            if (prng_env->prng_dispatcher == NULL) {
-                return 0;
-            }
-            
-            // Resolve the appropriate gene PRNG function via dispatcher
             prng_gene_f prng_func = prng_env->prng_dispatcher(config->specs[i].type);
             if (prng_func == NULL) {
                 fprintf(stderr, "ERROR: Failed to resolve PRNG function for gene type at [%s:%d]\n", __FILE__, __LINE__);
                 return 0;
             }
-            
-            // Re-initialize the allele within its boundary constraints
             prng_func(prng_env->seed, &ch[i], config->specs[i].min, config->specs[i].max);
             mutation_count++;
         }

@@ -79,8 +79,6 @@ static ga_status_t _ga_crossover_k_point(gene_t *parent_a, gene_t *parent_b,
     return GA_OK;
 }
 
-/* --- Public Crossover Operators --- */
-
 ga_status_t ga_crossover_single_point(gene_t *parent_a, 
                                       gene_t *parent_b, 
                                       gene_t *child_a, 
@@ -109,14 +107,11 @@ ga_status_t ga_crossover_single_point_uniform_random(gene_t *parent_a,
     if (ch_config->length <= 1) {
         return GA_ERR_INVALID_PARAM;
     }
-    
-    // Extract PRNG seed from the crossover context passed via user_data
     ga_crossover_ctx_t *ctx = (ga_crossover_ctx_t *)user_data;
     if (ctx == NULL || ctx->prng_env == NULL || ctx->prng_env->seed == NULL) {
         return GA_ERR_NULL_POINTER;
     }
-    
-    // Generate a random split point in the valid range [1, ch_config->length - 1]
+    //TODO : add prng_range_u_f in the crossover ctx for generate crossover point
     size_t point = 1 + (size_t)prng_range_uint64(ctx->prng_env->seed, 0, ch_config->length - 2); 
     return _ga_crossover_single_point(parent_a, parent_b, child_a, child_b, ch_config, point);
 }

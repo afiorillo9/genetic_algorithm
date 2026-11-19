@@ -29,9 +29,9 @@
 /**
  * @brief Fisher-Yates shuffle algorithm for population indices.
  */
-static void ga_shuffle_indices(size_t *indices, size_t size, prng_range_u_f prng, size_t *seed) {
+void ga_shuffle_indices(size_t *indices, size_t size, prng_range_u_f prng, size_t *seed) {
     for (size_t i = size - 1; i > 0; i--) {
-        size_t j = prng(seed, 0, i + 1);
+        size_t j = prng(seed, 0, i);
         size_t temp = indices[i];
         indices[i] = indices[j];
         indices[j] = temp;
@@ -41,7 +41,7 @@ static void ga_shuffle_indices(size_t *indices, size_t size, prng_range_u_f prng
 /**
  * @brief Finds the index of the individual with the highest fitness in a tournament group.
  */
-static size_t ga_find_tournament_winner_k(const double *fitness, const size_t *pool, size_t start_idx, size_t k) {
+size_t ga_find_tournament_winner_k(const double *fitness, const size_t *pool, size_t start_idx, size_t k) {
     size_t best_idx = pool[start_idx];
     double best_fitness = fitness[best_idx];
 

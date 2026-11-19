@@ -32,7 +32,7 @@
 #include "ga_engine.h"
 #include "prng.h"
 
-/* --- Helper Functions --- */
+
 
 bool ga_rate_is_valid(ga_rate_t rate) {
     return (0.0 <= rate && rate <= 1.0);
@@ -100,7 +100,9 @@ void ga_seed_pool_destroy(ga_seed_pool_t * seed_pool){
     }
 }
 
-/* --- Engine Lifecycle --- */
+/**********************************************************************************************/
+/**********************************************************************************************/
+/**********************************************************************************************/
 
 ga_status_t ga_create(size_t population_size, const ga_methods_t *methods, 
                       const ch_config_t *ch_config, const ga_params_t *params,
@@ -210,8 +212,6 @@ void ga_info(const ga_t *ga) {
     printf("========================================\n\n");
 }
 
-/* --- Evolutionary Operators --- */
-
 ga_status_t ga_init(ga_t *ga, size_t *seed, prng_dispatcher_f prng_dispatcher) {
     if (ga == NULL || seed == NULL || prng_dispatcher == NULL)
         return GA_ERR_NULL_POINTER;
@@ -268,16 +268,22 @@ ga_status_t ga_parent_selection(ga_t *ga, void *user_data) {
     if (ga->params.parent_selection_indices == NULL) {
         return GA_ERR_ALLOCATION_FAILED;
     }
-    //if user_data == NULL set new ctx else cast user_data to parent_selection_ctx_t*
+    
     ga_parent_selection_ctx_t ctx = {.prng = prng_range_uint64, .seed = &ga->seed_pool.seeds[GA_SEED_PARENT_SELECTION], .user_data = user_data};
+    if(user_data != NULL){
+        memcpy(&ctx, (ga_parent_selection_ctx_t*)user_data, sizeof(ga_parent_selection_ctx_t));
+        if(ctx.prng == NULL || ctx.seed == NULL){
+            return GA_ERR_INVALID_PARAM;
+        }
+    }
 
     ga_status_t status = ga->methods.parent_selection(ga->pop.fitness_scores, ga->pop.size, 
         ga->params.parent_selection_indices, &count, &ctx);
-    ga_strerror(status);
     if (status != GA_OK) {
         free(ga->params.parent_selection_indices);
         ga->params.parent_selection_indices = NULL;
         ga->params.parent_selection_size = 0;
+        ga_strerror(status);
         return status;
     }
     
@@ -318,6 +324,16 @@ ga_status_t ga_crossover(ga_t *ga, void *user_data) {
     ga->pop.new_gen = temp_gen;
     ga->pop.new_fitness_scores = temp_fit;
 
+    prng_env_t prng_env = {.seed = &ga->seed_pool.seeds[GA_SEED_CROSSOVER], .prng_dispatcher = prng_dispatch_default};
+    ga_crossover_ctx_t ctx = {.prng_env = &prng_env, .user_data = user_data};
+    if(user_data != NULL) {
+        memcpy(&ctx, (ga_crossover_ctx_t*)user_data, sizeof(ga_crossover_ctx_t));
+        memcpy(&prng_env, ctx.prng_env, sizeof(prng_env_t));
+        if(ctx.prng_env == NULL || ctx.prng_env->prng_dispatcher == NULL || ctx.prng_env->seed == NULL){
+            return GA_ERR_INVALID_PARAM;
+        }
+    }
+
     size_t childs_count = 0;
     for (size_t i = 0; i < ga->params.parent_selection_size; i += 2) {
         if (i + 1 >= ga->params.parent_selection_size) {
@@ -329,11 +345,8 @@ ga_status_t ga_crossover(ga_t *ga, void *user_data) {
         
         gene_t *child_a = ga_get_chromosome(ga->pop.new_gen, ga->pop.size, ga->ch_config.length, childs_count++);
         gene_t *child_b = ga_get_chromosome(ga->pop.new_gen, ga->pop.size, ga->ch_config.length, childs_count++);
-        
-        prng_env_t prng_env = {.seed = &ga->seed_pool.seeds[GA_SEED_CROSSOVER], .prng_dispatcher = prng_dispatch_default};
-        ga_crossover_ctx_t crossover_ctx = {.prng_env = &prng_env, .user_data = user_data};
-        
-        ga->methods.crossover(parent_a, parent_b, child_a, child_b, &ga->ch_config, (void *)&crossover_ctx);
+           
+        ga->methods.crossover(parent_a, parent_b, child_a, child_b, &ga->ch_config, (void *)&ctx);
         
         ga->pop.new_fitness_scores[childs_count - 2] = ga->methods.fitness(child_a, &ga->ch_config, user_data);
         ga->pop.new_fitness_scores[childs_count - 1] = ga->methods.fitness(child_b, &ga->ch_config, user_data);
@@ -346,15 +359,18 @@ ga_status_t ga_mutation(ga_t *ga, void *user_data) {
         return GA_ERR_NULL_POINTER;
     if (ga->params.parent_selection_size > 0 && ga->pop.new_gen == NULL) 
         return GA_ERR_INVALID_PARAM;
-        
-    prng_env_t prng_env = {.seed = &ga->seed_pool.seeds[GA_SEED_MUTATION], .prng_dispatcher = prng_dispatch_default};
-    ga_mutation_ctx_t mutation_ctx = {.prng_env = &prng_env, .user_data = user_data};
     
-    // Mutate the newly generated offspring sequentially in new_gen
+    prng_env_t prng_env = {.seed = &ga->seed_pool.seeds[GA_SEED_MUTATION], .prng_dispatcher = prng_dispatch_default};
+    ga_mutation_ctx_t ctx = {.prng_double = prng_range_double, .prng_env = &prng_env, .user_data = user_data};    
+    if(user_data != NULL) {
+        memcpy(&ctx, (ga_mutation_ctx_t*)user_data, sizeof(ga_mutation_ctx_t));
+        memcpy(&prng_env, ctx.prng_env, sizeof(prng_env_t));
+    }
+    
     for (size_t i = 0; i < ga->params.parent_selection_size; i++) {
         gene_t *ch = ga_get_chromosome(ga->pop.new_gen, ga->pop.size, ga->ch_config.length, i);
         if (ch != NULL) {
-            ga->history.mutation_count += ga->methods.mutation(ch, &ga->ch_config, ga->params.mutation_rate, &mutation_ctx);    
+            ga->history.mutation_count += ga->methods.mutation(ch, &ga->ch_config, ga->params.mutation_rate, &ctx);    
         }
     }
     return GA_OK;
@@ -376,6 +392,7 @@ ga_status_t ga_survivor_selection(ga_t *ga, void *user_data) {
         ga->pop.size,                     
         ga->pop.new_gen,                  
         ga->params.parent_selection_size, 
+        ga->ch_config.length, 
         user_data);
         
     if (status != 0) {
@@ -391,7 +408,6 @@ ga_status_t ga_survivor_selection(ga_t *ga, void *user_data) {
     return GA_OK;
 }
 
-/* --- History & Execution Engine --- */
 
 ga_status_t ga_history_grow(ga_t *ga, size_t additional_generations) {
     if (ga == NULL) return GA_ERR_NULL_POINTER;
@@ -417,11 +433,24 @@ ga_status_t ga_history_grow(ga_t *ga, size_t additional_generations) {
 
 ga_status_t ga_update_history(ga_t *ga, void *user_data) {
     (void)user_data;
-    if (ga == NULL || ga->pop.fitness_scores == NULL || ga->pop.size == 0) {
+    if (ga == NULL || ga->pop.fitness_scores == NULL) {
+        return GA_ERR_NULL_POINTER;
+    }
+    if (ga->pop.size == 0) {
+        return GA_ERR_INVALID_PARAM;
+    }
+    if (ga->history.mean == NULL || ga->history.std_dev == NULL ||
+        ga->history.min == NULL || ga->history.max == NULL) {
         return GA_ERR_NULL_POINTER;
     }
 
+    size_t idx = ga->history.count;
+    if (idx >= ga->history.capacity) {
+        return GA_ERR_OUT_OF_BOUNDS;
+    }
+
     size_t n = ga->pop.size;
+    size_t best_idx = 0;
     double sum = 0.0;
     double min = ga->pop.fitness_scores[0];
     double max = ga->pop.fitness_scores[0];
@@ -429,29 +458,31 @@ ga_status_t ga_update_history(ga_t *ga, void *user_data) {
     for (size_t i = 0; i < n; i++) {
         double f = ga->pop.fitness_scores[i];
         sum += f;
-        if (f < min) min = f;
-        if (f > max) max = f;
+        if (f < min) {
+            min = f;
+        }
+        if (f > max) {
+            max = f;
+            best_idx = i;
+        }
     }
-    printf("\n min %f max %f sum %f", min , max, sum);
+
     double mean = sum / (double)n;
     double sq_diff_sum = 0.0;
     for (size_t i = 0; i < n; i++) {
         double diff = ga->pop.fitness_scores[i] - mean;
         sq_diff_sum += diff * diff;
     }
-    double std_dev = sqrt(sq_diff_sum / (double)n);
 
-    size_t idx = ga->history.count; 
-    if (idx >= ga->history.capacity) {
-        return GA_ERR_OUT_OF_BOUNDS;
-    }
+    double std_dev = sqrt(sq_diff_sum / (double)n);
 
     ga->history.mean[idx] = mean;
     ga->history.std_dev[idx] = std_dev;
     ga->history.min[idx] = min;
     ga->history.max[idx] = max;
+    ga->history.best_fitness_index = best_idx;
+    ga->history.count++;
 
-    ga->history.count++; 
     return GA_OK;
 }
 
@@ -496,6 +527,7 @@ ga_status_t ga_run(ga_t *ga, const ga_step_f *pipeline, size_t generations, void
         if (status != 0) {
             return status;
         }
+        ga_update_history(ga, user_data);
     }
     return GA_OK;
 }

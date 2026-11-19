@@ -42,13 +42,13 @@
 typedef double ga_rate_t;
 bool ga_rate_is_valid(ga_rate_t rate);
 
-/* --- Evolutionary Operator Function Pointer Typedefs --- */
+gene_t *ga_get_chromosome(gene_t *pop, size_t pop_size, size_t ch_length, size_t index);
 
 typedef double (*ga_fitness_f)(gene_t *chromosome, ch_config_t *ch_config, void *user_data);
 typedef ga_status_t (*ga_crossover_f)(gene_t *parent_a, gene_t *parent_b, gene_t *child_a, gene_t *child_b, ch_config_t *ch_config, void *user_data);
 typedef size_t (*ga_mutation_f)(gene_t *ch, ch_config_t *config, ga_rate_t mutation_rate, void *user_data);
 typedef ga_status_t (*ga_parent_selection_f)(double *fitness_scores, size_t size, size_t *index_list, size_t *count_ret, void *user_data);
-typedef ga_status_t (*ga_survivor_selection_f)(gene_t *pop, double *fitness_scores, size_t size, gene_t *new_gen, size_t new_gen_size, void *user_data);
+typedef ga_status_t (*ga_survivor_selection_f)(gene_t *pop, double *fitness_scores, size_t pop_size, gene_t *new_gen, size_t new_gen_count, size_t ch_length, void *user_data);
 
 typedef struct ga_methods_t {
     ga_fitness_f fitness;
@@ -103,6 +103,7 @@ typedef struct ga_crossover_ctx_t {
 } ga_crossover_ctx_t;
 
 typedef struct ga_mutation_ctx_t {
+    prng_range_d_f prng_double;
     prng_env_t *prng_env;
     void *user_data;
 } ga_mutation_ctx_t;
@@ -136,8 +137,6 @@ typedef struct ga_t {
 
 typedef ga_status_t (*ga_step_f)(ga_t *ga, void *user_data);
 
-/* --- Main function --- */
-
 ga_status_t ga_create(size_t population_size, const ga_methods_t *methods, 
                       const ch_config_t *ch_config, const ga_params_t *params,
                       const ga_seed_pool_t *seed_pool, ga_t **ga_out);
@@ -153,7 +152,6 @@ ga_status_t ga_mutation(ga_t *ga, void *user_data);
 ga_status_t ga_survivor_selection(ga_t *ga, void *user_data);
 ga_status_t ga_update_history(ga_t *ga, void *user_data);
 ga_status_t ga_run(ga_t *ga, const ga_step_f *pipeline, size_t generations, void *user_data);
-
 
 extern const ga_step_f GA_PIPELINE_DEFAULT[];
 
