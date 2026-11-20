@@ -65,14 +65,14 @@ ga_methods_t methods = {
 };
 
 gene_specs_t ch_specs[KNAPSACK_ITEMS] = {
-    {.type = TYPE_BOOL, .min.val_b = 0, .max.val_b = 1, .step.val_b = 1},
-    {.type = TYPE_BOOL, .min.val_b = 0, .max.val_b = 1, .step.val_b = 1},
-    {.type = TYPE_BOOL, .min.val_b = 0, .max.val_b = 1, .step.val_b = 1},
-    {.type = TYPE_BOOL, .min.val_b = 0, .max.val_b = 1, .step.val_b = 1},
-    {.type = TYPE_BOOL, .min.val_b = 0, .max.val_b = 1, .step.val_b = 1},
-    {.type = TYPE_BOOL, .min.val_b = 0, .max.val_b = 1, .step.val_b = 1},
-    {.type = TYPE_BOOL, .min.val_b = 0, .max.val_b = 1, .step.val_b = 1},
-    {.type = TYPE_BOOL, .min.val_b = 0, .max.val_b = 1, .step.val_b = 1},
+    GENE_BOOL,
+    GENE_BOOL,
+    GENE_BOOL,
+    GENE_BOOL,
+    GENE_BOOL,
+    GENE_BOOL,
+    GENE_BOOL,
+    GENE_BOOL
 };
 
 ch_config_t config = {

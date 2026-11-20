@@ -64,6 +64,11 @@ typedef struct gene_specs_t {
     gene_t step; /**< Step or granularity value associated with the gene specification. */
 } gene_specs_t;
 
+#define GENE_BOOL {.type = TYPE_BOOL, .min.val_b = 0, .max.val_b = 1, .step.val_b = 1}
+#define GENE_INT(min, max) {.type = TYPE_INT, .min.val_i = (min), .max.val_i = (max), .step.val_i = 1}
+#define GENE_UINT(min, max) {.type = TYPE_UINT, .min.val_u = (min), .max.val_u = (max), .step.val_u = 1}
+#define GENE_DOUBLE(min, max) {.type = TYPE_DOUBLE, .min.val_d = (min), .max.val_d = (max), .step.val_d = GENE_EPSILON}
+
 /**
  * @typedef prng_gene_f
  * @brief Function pointer type for generating a gene allele within `[min, max]` from a mutable seed.
