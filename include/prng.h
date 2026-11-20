@@ -47,7 +47,7 @@
 #define TYPE_DEFINITION_PARAM \
     X(TYPE_BOOL,   bool,     b, "%d")  \
     X(TYPE_INT,    int64_t,  i, "%ld") \
-    X(TYPE_UINT,   uint64_t, u, "%llu") \
+    X(TYPE_UINT,   uint64_t, u, "%lu") \
     X(TYPE_DOUBLE, double,   d, "%f")
 
 /**
