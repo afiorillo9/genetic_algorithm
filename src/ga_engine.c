@@ -89,10 +89,7 @@ void ga_config_destroy(ch_config_t *ch_config) {
  */
 void ga_population_destroy(ga_population_t *pop) {
     if (pop != NULL) {
-        free(pop->fitness_scores);
-        free(pop->chromosomes);
-        free(pop->new_gen);
-        free(pop->new_fitness_scores);
+        free(pop->block);
         pop->fitness_scores = NULL;
         pop->chromosomes = NULL;
         pop->new_gen = NULL;
@@ -193,17 +190,22 @@ ga_status_t ga_create(size_t population_size, const ga_methods_t *methods,
     memcpy(ga->ch_config.specs, ch_config->specs, sizeof(gene_specs_t) * ch_config->length);
 
     ga->pop.size = population_size;
-    ga->pop.fitness_scores = (double *)calloc(population_size, sizeof(double));
-    if (ga->pop.fitness_scores == NULL) {
+
+    size_t pop_genes = population_size * ch_config->length;
+    size_t total_bytes = (2 * pop_genes * sizeof(gene_t)) + (2 * population_size * sizeof(double));
+////////////////////////
+    ga->pop.block = malloc(total_bytes);
+    if(ga->pop.block == NULL){
         error_code = GA_ERR_ALLOCATION_FAILED;
         goto ERROR_CLEANUP;
     }
 
-    ga->pop.chromosomes = (gene_t *)calloc(population_size * ch_config->length, sizeof(gene_t));
-    if (ga->pop.chromosomes == NULL) {
-        error_code = GA_ERR_ALLOCATION_FAILED;
-        goto ERROR_CLEANUP;
-    }
+    ga->pop.chromosomes = (gene_t *)ga->pop.block;
+    ga->pop.new_gen = ga->pop.chromosomes + pop_genes;
+    ga->pop.fitness_scores = (double *)(ga->pop.new_gen + pop_genes);
+    ga->pop.new_fitness_scores = ga->pop.fitness_scores + population_size;
+
+///////////////////////////
 
     ga->history.best_fitness_index = GA_INDEX_NOT_VALID;
 
@@ -397,7 +399,9 @@ ga_status_t ga_crossover(ga_t *ga, void *user_data) {
     {
         return GA_ERR_NULL_POINTER;
     }
-    
+
+    #if 0
+////////////////////////////////////////////////////////////////////////////
     size_t size_gen = sizeof(gene_t) * ga->pop.size * ga->ch_config.length; 
     size_t size_fit = sizeof(double) * ga->pop.size;
 
@@ -422,6 +426,8 @@ ga_status_t ga_crossover(ga_t *ga, void *user_data) {
     
     ga->pop.new_gen = temp_gen;
     ga->pop.new_fitness_scores = temp_fit;
+#endif
+/////////////////////////////////////////////////////////////
 
     prng_env_t prng_env = {.seed = &ga->seed_pool.seeds[GA_SEED_CROSSOVER], .prng_dispatcher = prng_dispatch_default};
     ga_crossover_ctx_t ctx = {.prng_env = &prng_env, .user_data = user_data};
@@ -511,12 +517,14 @@ ga_status_t ga_survivor_selection(ga_t *ga, void *user_data) {
         return status; 
     }
     
-    free(ga->pop.chromosomes);
-    free(ga->pop.fitness_scores);
+    void* tmp;
+    tmp = ga->pop.chromosomes;
     ga->pop.chromosomes = ga->pop.new_gen;
+    ga->pop.new_gen = tmp;
+
+    tmp = ga->pop.fitness_scores;
     ga->pop.fitness_scores = ga->pop.new_fitness_scores;
-    ga->pop.new_gen = NULL;
-    ga->pop.new_fitness_scores = NULL;
+    ga->pop.new_fitness_scores = tmp;
     return GA_OK;
 }
 
