@@ -32,43 +32,35 @@
  * @brief Performs Uniform Random Resetting (URR) mutation on a chromosome.
  */
 size_t ga_mutation_urr(gene_t *ch, ch_config_t *config, ga_rate_t mutation_rate, void *user_data) {
-    if (ch == NULL || config == NULL || user_data == NULL) {
-        fprintf(stderr, "[%s - %d] ERROR on ga_mutation_urr, input null", __FILE__, __LINE__);
-        ga_strerror(GA_ERR_NULL_POINTER);
+    if (ch == NULL || config == NULL ) {
         return 0;
     }
 
+    prng_dispatcher_f prng_dispatcher = prng_dispatch_default;
+    prng_range_d_f prng_double = prng_range_double;
+    size_t seed = rand();
+    size_t *seed_ptr = &seed;
+
+    
     ga_mutation_ctx_t *ctx = (ga_mutation_ctx_t *)user_data;
-    if (ctx == NULL || ctx->prng_env == NULL || ctx->prng_env->seed == NULL) {
-        fprintf(stderr, "[%s - %d] ERROR on ga_mutation_urr, user data null", __FILE__, __LINE__);
-        ga_strerror(GA_ERR_NULL_POINTER);
-        return 0;
+    if (ctx != NULL && ctx->prng_double != NULL && ctx->dispatcher != NULL && ctx->seed != NULL) {
+        prng_dispatcher = ctx->dispatcher;
+        seed_ptr = ctx->seed;
+        prng_double = ctx->prng_double;
     }
 
-    prng_env_t *prng_env = ctx->prng_env;
-    prng_range_d_f prng_double = ctx->prng_double;
-    if (prng_double == NULL) {
-        fprintf(stderr, "[%s - %d] ERROR on ga_mutation_urr, prng double null", __FILE__, __LINE__);
-        ga_strerror(GA_ERR_NULL_POINTER);
-        return 0;
-    }
-    if (prng_env->prng_dispatcher == NULL) {
-        fprintf(stderr, "[%s - %d] ERROR on ga_mutation_urr, prng dispatcher null", __FILE__, __LINE__);
-        ga_strerror(GA_ERR_NULL_POINTER);
-        return 0;
-    }
     size_t mutation_count = 0;
 
     for (size_t i = 0; i < config->length; i++) {
-        ga_rate_t rate = prng_double(prng_env->seed, 0.0, 1.0);
+        ga_rate_t rate = prng_double(seed_ptr, 0.0, 1.0);
         
         if (rate <= mutation_rate) {
-            prng_gene_f prng_func = prng_env->prng_dispatcher(config->specs[i].type);
+            prng_gene_f prng_func = prng_dispatcher(config->specs[i].type);
             if (prng_func == NULL) {
                 fprintf(stderr, "ERROR: Failed to resolve PRNG function for gene type at [%s:%d]\n", __FILE__, __LINE__);
                 return 0;
             }
-            prng_func(prng_env->seed, &ch[i], config->specs[i].min, config->specs[i].max);
+            prng_func(seed_ptr, &ch[i], config->specs[i].min, config->specs[i].max);
             mutation_count++;
         }
     }

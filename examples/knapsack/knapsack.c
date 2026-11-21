@@ -23,12 +23,13 @@
  */
 
 
-#include"ga_engine.h"
+
+#include"gene.h"
 #include"ga_parent_selection.h"
 #include"ga_crossover.h"
 #include"ga_mutation.h"
 #include"ga_survivor_selection.h"
-#include"gene.h"
+#include"ga_engine.h"
 #include<stdio.h>
 
 // ============================= DEFINITION PROBLEM =================================
@@ -229,7 +230,6 @@ int main(void){
     ga_info(ga);
     ga_destroy(ga);
     clock_gettime(CLOCK_MONOTONIC, &ga_end);
-
 
 
     clock_gettime(CLOCK_MONOTONIC, &bf_start);

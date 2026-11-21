@@ -35,6 +35,16 @@
 
 
 /**
+ * @struct ga_crossover_ctx_t
+ * @brief Execution context passed to crossover callbacks.
+ */
+typedef struct ga_crossover_ctx_t {
+    prng_range_u_f prng;
+    ga_seed_t *seed;
+    void *user_data;      /**< Optional caller-supplied context pointer. */
+} ga_crossover_ctx_t;
+
+/**
  * @brief Performs a standard single-point crossover at the midpoint of the chromosome.
  * @param parent_a Pointer to the first parent's chromosome buffer.
  * @param parent_b Pointer to the second parent's chromosome buffer.

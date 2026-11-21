@@ -61,11 +61,17 @@ ga_status_t ga_survivor_selection_random(
     }
 
     ga_seed_t seed = rand();
+    ga_seed_t * seed_ptr = &seed;
     prng_range_u_f prng = prng_range_uint64;
+
+    ga_survivor_selection_ctx_t *ctx = (ga_survivor_selection_ctx_t*)user_data;
+    prng = ctx->prng;
+    seed_ptr = ctx->seed;
+
     ga_status_t status = GA_OK;
 
     for (size_t i = new_gen_count; i < pop_size; i++) {
-        size_t random_index = prng(&seed, 0, pop_size - 1);
+        size_t random_index = prng(seed_ptr, 0, pop_size - 1);
         const gene_t *old_ch = ga_get_chromosome(pop, pop_size, ch_length, random_index);
         gene_t *new_ch = ga_get_chromosome(new_gen, pop_size, ch_length, i);
         if (old_ch == NULL || new_ch == NULL) {
@@ -165,19 +171,15 @@ ga_status_t ga_survivor_selection_tournament(
         return GA_ERR_INVALID_PARAM;
     }
 
-    // Recupera prng e seed da user_data (se passato come ga_parent_selection_ctx_t)
-    prng_range_u_f prng = prng_range_uint64;
-    ga_seed_t fallback_seed = rand();
-    size_t *seed_ptr = &fallback_seed;
 
-    if (user_data != NULL) {
-        ga_parent_selection_ctx_t *ctx = (ga_parent_selection_ctx_t *)user_data;
-        if (ctx->prng != NULL) {
-            prng = ctx->prng;
-        }
-        if (ctx->seed != NULL) {
-            seed_ptr = ctx->seed;
-        }
+    prng_range_u_f prng = prng_range_uint64;
+    ga_seed_t seed = rand();
+    size_t *seed_ptr = &seed;
+
+    ga_survivor_selection_ctx_t *ctx = (ga_survivor_selection_ctx_t*)user_data;
+    if(ctx != NULL && ctx->prng != NULL && ctx->seed != NULL){
+        prng = ctx->prng;
+        seed_ptr = ctx->seed;
     }
 
     ga_status_t status = GA_OK;
@@ -191,8 +193,6 @@ ga_status_t ga_survivor_selection_tournament(
         return ga_copy_chromosome(dest, best_ch, ch_length);
     }
 
-    // Slot da riempire tramite torneo: [new_gen_count .. pop_size - 2]
-    // L'ultimo slot (pop_size - 1) è riservato all'individuo migliore (elitismo)
     size_t tournament_slots = (new_gen_count < pop_size - 1)
         ? (pop_size - 1 - new_gen_count)
         : 0;
@@ -233,7 +233,7 @@ ga_status_t ga_survivor_selection_tournament(
             status = ga_copy_chromosome(dst, src, ch_length);
             if (status != GA_OK) {
                 free(selected_indices);
-                fprintf(stderr, "\n%s", ga_strerror(status));
+                fprintf(stderr, "\nERROR: %s", ga_strerror(status));
                 return status;
             }
         }
@@ -241,7 +241,7 @@ ga_status_t ga_survivor_selection_tournament(
         free(selected_indices);
     }
 
-    // Elitismo: copia il miglior individuo della popolazione corrente in pop_size - 1
+    //elitism
     size_t best_pop_idx = 0;
     double max_pop_fitness = fitness_scores[0];
     for (size_t i = 1; i < pop_size; i++) {

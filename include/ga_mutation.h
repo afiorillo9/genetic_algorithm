@@ -30,7 +30,17 @@
 
 #include "ga_engine.h"
 
-
+/**
+ * @struct ga_mutation_ctx_t
+ * @brief Execution context passed to mutation callbacks.
+ */
+typedef struct ga_mutation_ctx_t {
+    prng_range_d_f prng_double; /**< Bounded double PRNG function pointer. */
+    //prng_env_t *prng_env;       /**< PRNG seed and dispatcher environment for mutation. */
+    prng_dispatcher_f dispatcher;
+    size_t *seed;
+    void *user_data;            /**< Optional caller-supplied context pointer. */
+} ga_mutation_ctx_t;
 
 /**
  * @brief Performs Uniform Random Resetting (URR) mutation on a chromosome.

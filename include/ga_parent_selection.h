@@ -29,6 +29,16 @@
 
 #include "ga_engine.h"
 
+/**
+ * @struct ga_parent_selection_ctx_t
+ * @brief Execution context passed to parent selection callbacks.
+ */
+typedef struct ga_parent_selection_ctx_t {
+    prng_range_u_f prng; /**< Bounded unsigned PRNG function pointer. */
+    size_t *seed;        /**< Pointer to the parent selection PRNG seed state. */
+    void *user_data;     /**< Optional caller-supplied context pointer. */
+} ga_parent_selection_ctx_t;
+
 void ga_shuffle_indices(size_t *indices, size_t size, prng_range_u_f prng, size_t *seed);
 size_t ga_find_tournament_winner_k(const double *fitness, const size_t *pool, size_t start_idx, size_t k);
 
