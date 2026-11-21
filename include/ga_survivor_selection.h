@@ -27,6 +27,16 @@
 #include"gene.h"
 #include"ga_engine.h"
 
+/**
+ * @struct ga_survivor_selection_ctx_t
+ * @brief Execution context passed to survivor selection callbacks.
+ */
+typedef struct ga_survivor_selection_ctx_t {
+    prng_range_u_f prng; /**< Bounded unsigned PRNG function pointer. */
+    size_t *seed;        /**< Pointer to the parent selection PRNG seed state. */
+    void *user_data;     /**< Optional caller-supplied context pointer. */
+} ga_survivor_selection_ctx_t;
+
 ga_status_t ga_survivor_selection_random(
     gene_t *pop,
     double *fitness_scores,

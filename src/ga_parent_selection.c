@@ -23,6 +23,7 @@
 #include "ga_parent_selection.h"
 #include "ga_error.h"
 #include <stdlib.h>
+#include <stdio.h>
 
 // --- helper functions ---
 
@@ -59,38 +60,46 @@ size_t ga_find_tournament_winner_k(const double *fitness, const size_t *pool, si
  * @brief Core parameterized implementation of k-tournament selection without replacement.
  */
 ga_status_t _ga_parent_selection_tournament_k(
-    double *fitness_scores, 
-    size_t pop_size, 
-    size_t *index_list, 
-    size_t *count_ret, 
+    double *fitness_scores,
+    size_t pop_size,
+    size_t *index_list,
+    size_t *count_ret,
     size_t k,
     void *user_data
 ) {
-    if (fitness_scores ==  NULL || index_list == NULL || user_data == NULL) {
+    if (fitness_scores == NULL || index_list == NULL || count_ret == NULL) {
         return GA_ERR_NULL_POINTER;
     }
     if (k == 0 || *count_ret == 0 || k > pop_size) {
         return GA_ERR_INVALID_PARAM;
     }
-    ga_parent_selection_ctx_t *ctx = (ga_parent_selection_ctx_t*)user_data;
-    if (!ctx || !ctx->prng || !ctx->seed) 
-        return GA_ERR_INVALID_PARAM;
-    size_t *pool = malloc(pop_size * sizeof(size_t));
-    if (pool == NULL) 
-        return GA_ERR_ALLOCATION_FAILED;
-    for (size_t i = 0; i < pop_size; i++) 
-        pool[i] = i;
+
+    prng_range_u_f prng = prng_range_uint64;
+    size_t seed = (size_t)rand();
+    size_t *seed_ptr = &seed;
+
+    ga_parent_selection_ctx_t *ctx = (ga_parent_selection_ctx_t *)user_data;
+    if (ctx != NULL && ctx->prng != NULL && ctx->seed != NULL) {
+        prng = ctx->prng;
+        seed_ptr = ctx->seed;
+    }
+
+    size_t pool[pop_size];
+
+    for (size_t i = 0; i < pop_size; i++) pool[i] = i;
+
     size_t selected = 0;
     size_t pool_idx = pop_size;
+
     while (selected < *count_ret) {
-        if (pool_idx + k > pop_size) {
-            ga_shuffle_indices(pool, pop_size, ctx->prng, ctx->seed);
+        if (pool_idx > pop_size - k) {
+            ga_shuffle_indices(pool, pop_size, prng, seed_ptr);
             pool_idx = 0;
         }
         index_list[selected++] = ga_find_tournament_winner_k(fitness_scores, pool, pool_idx, k);
         pool_idx += k;
     }
-    free(pool);
+
     return GA_OK;
 }
 

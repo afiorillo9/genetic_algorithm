@@ -165,41 +165,19 @@ typedef struct ga_seed_pool_t {
     ga_seed_t *seeds;  /**< Heap-allocated array of PRNG seeds. */
 } ga_seed_pool_t;
 
-/**
- * @struct ga_parent_selection_ctx_t
- * @brief Execution context passed to parent selection callbacks.
- */
-typedef struct ga_parent_selection_ctx_t {
-    prng_range_u_f prng; /**< Bounded unsigned PRNG function pointer. */
-    size_t *seed;        /**< Pointer to the parent selection PRNG seed state. */
-    void *user_data;     /**< Optional caller-supplied context pointer. */
-} ga_parent_selection_ctx_t;
-
-/**
- * @struct ga_crossover_ctx_t
- * @brief Execution context passed to crossover callbacks.
- */
-typedef struct ga_crossover_ctx_t {
-    prng_env_t *prng_env; /**< PRNG seed and dispatcher environment for crossover. */
-    void *user_data;      /**< Optional caller-supplied context pointer. */
-} ga_crossover_ctx_t;
-
-/**
- * @struct ga_mutation_ctx_t
- * @brief Execution context passed to mutation callbacks.
- */
-typedef struct ga_mutation_ctx_t {
-    prng_range_d_f prng_double; /**< Bounded double PRNG function pointer. */
-    prng_env_t *prng_env;       /**< PRNG seed and dispatcher environment for mutation. */
-    void *user_data;            /**< Optional caller-supplied context pointer. */
-} ga_mutation_ctx_t;
+typedef struct ga_operator_context_t{
+    void* parent_selection_ctx;
+    void* crossover_ctx;
+    void* mutation_ctx;
+    void* survivor_selection_ctx;
+} ga_operator_context_t;
 
 /**
  * @struct ga_run_ctx_t
  * @brief Execution context wrapper for `ga_run` callers.
  */
 typedef struct ga_run_ctx_t {
-    prng_env_t *prng_env; /**< PRNG seed and dispatcher environment for run-level steps. */
+    ga_operator_context_t *operator_ctx;
     void *user_data;      /**< Optional caller-supplied context pointer. */
 } ga_run_ctx_t;
 
@@ -211,6 +189,7 @@ typedef enum ga_seed_type_t {
     GA_SEED_PARENT_SELECTION,  /**< Seed index for parent selection. */
     GA_SEED_CROSSOVER,         /**< Seed index for crossover operators. */
     GA_SEED_MUTATION,          /**< Seed index for mutation operators. */
+    GA_SEED_SURVIVOR_SELECTION,
     GA_SEED_RUN,               /**< Seed index for run-level orchestration. */
     GA_SEED_COUNT              /**< Total number of predefined seed slots. */
 } ga_seed_type_t;

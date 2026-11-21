@@ -81,14 +81,7 @@ typedef void (*prng_gene_f)(size_t *seed, gene_t *out, gene_t min, gene_t max);
  */
 typedef prng_gene_f (*prng_dispatcher_f)(type_t type);
 
-/**
- * @struct prng_env_t
- * @brief Encapsulation environment pairing a mutable PRNG seed with a gene generator dispatcher.
- */
-typedef struct prng_env_t {
-    size_t *seed;                    /**< Pointer to mutable PRNG state. */
-    prng_dispatcher_f prng_dispatcher; /**< Dispatcher function resolving generators by gene type. */
-} prng_env_t;
+
 
 /* --- Specialized PRNG Generator Functions --- */
 
