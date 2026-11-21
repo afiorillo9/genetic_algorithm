@@ -1,7 +1,7 @@
 # Nome dell'eseguibile finale dell'applicazione
 TARGET_NAME = ga_program
 
-# Directory del proyecto
+# Directory del progetto
 SRCDIR = src
 INCDIR = include
 OBJDIR = obj
@@ -9,14 +9,15 @@ BINDIR = bin
 TESTDIR = tests
 UNITYDIR = $(TESTDIR)/unity/src
 
+EX_KNAPSACK_SRC = examples/knapsack/knapsack.c
+EX_KNAPSACK_BIN = $(BINDIR)/examples/knapsack
+
 # Percorso finale dell'eseguibile dentro bin/
 TARGET = $(BINDIR)/$(TARGET_NAME)
 
 # Compilatore
 CC = gcc
 
-# Flag di compilazione e sanificazione di base (include Unity headers)
-# CFLAGS = -Wall -Wextra -g -O1 -I$(INCDIR) -I$(UNITYDIR) -fsanitize=address -fsanitize=undefined
 # Flag di compilazione e sanificazione di base (con supporto float/double per Unity)
 CFLAGS = -Wall -Wextra -g -O1 -I$(INCDIR) -I$(UNITYDIR) -DUNITY_INCLUDE_FLOAT -DUNITY_INCLUDE_DOUBLE -fsanitize=address -fsanitize=undefined
 LDFLAGS = -fsanitize=address -fsanitize=undefined -lm
@@ -34,7 +35,7 @@ TEST_SRCS = $(filter-out $(UNITYDIR)/%, $(wildcard $(TESTDIR)/*.c $(TESTDIR)/**/
 # Genera i percorsi dei binari di test dentro bin/
 TEST_TARGETS = $(patsubst $(TESTDIR)/%.c, $(BINDIR)/%, $(TEST_SRCS))
 
-.PHONY: all clean run test format coverage
+.PHONY: all clean run test knapsack run-knapsack format coverage
 
 all: $(TARGET)
 
@@ -86,9 +87,20 @@ run: all
 		echo "Errore: Compila prima l'eseguibile con un main valido."; \
 	fi
 
+# Compilazione ed esecuzione dell'esempio Knapsack
+$(EX_KNAPSACK_BIN): $(EX_KNAPSACK_SRC) $(OBJS) | $(BINDIR)
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) $< $(OBJS) -o $@ $(LDFLAGS)
+
+knapsack: $(EX_KNAPSACK_BIN)
+
+run-knapsack: knapsack
+	@echo "--- Esecuzione esempio Knapsack ---"
+	./$(EX_KNAPSACK_BIN)
+
 # Formattazione del codice con clang-format (Stile Google)
 format:
-	clang-format -style=google -i src/*.c include/*.h tests/*.c tests/*/*.c
+	clang-format -style=google -i src/*.c include/*.h tests/*.c tests/*/*.c examples/knapsack/*.c
 	@echo "-> Codice formattato secondo le linee guida Google."
 
 # Generazione del report di Code Coverage (Richiede lcov installato: sudo apt install lcov)

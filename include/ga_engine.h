@@ -128,6 +128,7 @@ typedef struct ga_params_t {
  */
 typedef struct ga_population_t {
     size_t size;                /**< Number of individuals in the population. */
+    void* block;
     gene_t *chromosomes;        /**< Contiguous buffer of current generation chromosomes (`size * length` genes). */
     gene_t *new_gen;            /**< Temporary buffer holding generated offspring (`size * length` genes). */
     double *fitness_scores;     /**< Fitness array aligned with `chromosomes` (`size` elements). */
