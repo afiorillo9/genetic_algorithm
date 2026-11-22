@@ -235,4 +235,100 @@ ga_status_t ga_crossover_triple_point(gene_t *parent_a, gene_t *parent_b,
     return _ga_crossover_k_point(parent_a, parent_b, child_a, child_b, ch_config, points, 3);
 }
 
+
+ga_status_t order_crossover_ox1(gene_t *parent_a, gene_t *parent_b, gene_t *child_a, gene_t *child_b, size_t length, size_t point_cut) {
+    size_t *map = calloc(length, sizeof(size_t));
+    if (map == NULL) {
+        return GA_ERR_ALLOCATION_FAILED;
+    }
+
+    gene_t *pa = parent_a;
+    gene_t *pb = parent_b;
+    if ((rand() % 100) < 50) {
+        pa = parent_b;
+        pb = parent_a;
+    }
+
+    for (size_t i = 0; i < length; i++) {
+        size_t index = (size_t)pa[i].val_u;
+        if (index >= length) {
+            free(map);
+            return GA_ERR_INVALID_PARAM;
+        }
+        if (i < point_cut) {
+            child_a[i] = pa[i];
+            map[index] = 1;
+        } else {
+            child_b[i] = pa[i];
+            map[index] = 2;
+        }
+    }
+
+    // Fill child_a
+    size_t j = 0;
+    for (size_t i = point_cut; i < length; i++) {
+        while (j < length) {
+            bool is_present = (map[(size_t)pb[j].val_u] == 1);
+            if (is_present) {
+                j++;
+            } else {
+                break;
+            }
+        }
+        if (j >= length) {
+            free(map);
+            return GA_ERR_INVALID_PARAM;
+        }
+        child_a[i] = pb[j++];
+    }
+
+    // Fill child_b
+    j = 0;
+    for (size_t i = 0; i < point_cut; i++) {
+        while (j < length) {
+            bool is_present = (map[(size_t)pb[j].val_u] == 2);
+            if (is_present) {
+                j++;
+            } else {
+                break;
+            }
+        }
+        if (j >= length) {
+            free(map);
+            return GA_ERR_INVALID_PARAM;
+        }
+        child_b[i] = pb[j++];
+    }
+    free(map);
+    return GA_OK;
+}
+
+ga_status_t ga_crossover_permutation(gene_t *parent_a, gene_t *parent_b, 
+                                      gene_t *child_a, gene_t *child_b, 
+                                      ch_config_t *ch_config, void *user_data)
+{
+    if(parent_a == NULL || parent_b == NULL || child_a == NULL || child_b == NULL || ch_config == NULL)
+        return GA_ERR_NULL_POINTER;
+    if(ch_config->length < 1) return GA_ERR_INVALID_PARAM;
+
+    prng_range_u_f prng = prng_next_uint64;
+    ga_seed_t seed = rand();
+    ga_seed_t *seed_ptr = &seed;
+
+    if(user_data != NULL){
+        ga_crossover_ctx_t *ctx = (ga_crossover_ctx_t*)user_data;
+        if(ctx->prng == NULL || ctx->seed == NULL) return GA_ERR_INVALID_PARAM;
+        seed_ptr = ctx->seed;
+        prng = ctx->prng;
+    }
+
+    size_t point_cut = prng(seed_ptr, 0, ch_config->length - 1);
+    ga_status_t status = GA_OK;
+    status = order_crossover_ox1(parent_a, parent_b, child_a, child_b, ch_config->length, point_cut);
+    if(status != GA_OK){
+        return status;
+    }
+    return GA_OK;
+}
+
 /** @} */
