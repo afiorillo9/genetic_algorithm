@@ -168,4 +168,6 @@ bool gene_is_equal(gene_t a, gene_specs_t *specs_a, gene_t b, gene_specs_t *spec
 
 /** @} */
 
+void gene_swap(gene_t *a, gene_t *b);
+
 #endif // GENE_H

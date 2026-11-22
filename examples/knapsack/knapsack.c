@@ -212,6 +212,7 @@ int main(void){
     struct timespec bf_start, bf_end;
     ga_t* ga = NULL;
     ga_status_t status = GA_OK;
+    srand(time(NULL));
     clock_gettime(CLOCK_MONOTONIC, &ga_start);
     if((status = ga_create(500, &methods, &config, &params, &seed_pool, &ga)) != GA_OK){
         fprintf(stderr, "\n %s", ga_strerror(status));

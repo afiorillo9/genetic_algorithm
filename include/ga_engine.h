@@ -69,6 +69,8 @@ bool ga_rate_is_valid(ga_rate_t rate);
  */
 gene_t *ga_get_chromosome(gene_t *pop, size_t pop_size, size_t ch_length, size_t index);
 
+typedef size_t (*ga_init_f)(gene_t* chromosome, ch_config_t *ch_config, void* user_data);
+
 /**
  * @typedef ga_fitness_f
  * @brief Callback evaluating the fitness score of a single chromosome.
@@ -104,6 +106,7 @@ typedef ga_status_t (*ga_survivor_selection_f)(gene_t *pop, double *fitness_scor
  * @brief Table of user- or library-supplied operator callbacks used by the GA engine.
  */
 typedef struct ga_methods_t {
+    ga_init_f init;
     ga_fitness_f fitness;                       /**< Fitness evaluation callback. */
     ga_crossover_f crossover;                   /**< Crossover recombination callback. */
     ga_mutation_f mutation;                     /**< Mutation operator callback. */
@@ -233,7 +236,7 @@ void ga_info(const ga_t *ga);
 /**
  * @brief Initializes all chromosomes in the population using `prng_dispatcher` and `seed`.
  */
-ga_status_t ga_init(ga_t *ga, size_t *seed, prng_dispatcher_f prng_dispatcher);
+ga_status_t ga_init(ga_t *ga, void* user_data);
 
 /**
  * @brief Evaluates fitness across all individuals in the current population.
