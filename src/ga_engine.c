@@ -285,15 +285,23 @@ void ga_info(const ga_t *ga) {
  * @param[in]     prng_dispatcher PRNG dispatcher callback used by `gene_init`.
  * @return `GA_OK` on success, or `GA_ERR_NULL_POINTER` if any argument is `NULL`.
  */
-ga_status_t ga_init(ga_t *ga, size_t *seed, prng_dispatcher_f prng_dispatcher) {
-    if (ga == NULL || seed == NULL || prng_dispatcher == NULL)
+ga_status_t ga_init(ga_t *ga, void* user_data) {
+    if (ga == NULL || ga->methods.init == NULL)
         return GA_ERR_NULL_POINTER;
-        
+    for(size_t i = 0; i < ga->pop.size; i++){
+        gene_t *ch = ga_get_chromosome(ga->pop.chromosomes, ga->pop.size, ga->ch_config.length, i);
+        ga_status_t status = ga->methods.init(ch, &ga->ch_config,user_data);
+        if(status != GA_OK)
+            return status;
+    }
+    
+        /*
     size_t size = ga->pop.size * ga->ch_config.length;
     for (size_t i = 0; i < size; i++) {
         size_t pos = i % ga->ch_config.length;
         gene_init(seed, &ga->ch_config.specs[pos], prng_dispatcher, &ga->pop.chromosomes[i]);
     }
+    */
     return GA_OK;
 }
 
