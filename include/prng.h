@@ -139,6 +139,8 @@ uint64_t prng_next_uint64(size_t *seed);
  */
 double prng_next_double(size_t *seed);
 
+double prng_next_gaussian_std(size_t *seed_ptr);
+
 /* --- Bounded Range Generators --- */
 
 /**
@@ -168,6 +170,8 @@ uint64_t prng_range_uint64(size_t *seed, uint64_t min, uint64_t max);
  */
 double prng_range_double(size_t *seed, double min, double max);
 
+
+double prng_gaussian_range(size_t *seed_ptr, double min, double max);
 /** @} */
 
 #endif // __PRNG_H__

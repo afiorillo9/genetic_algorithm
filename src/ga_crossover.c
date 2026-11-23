@@ -323,11 +323,10 @@ ga_status_t ga_crossover_permutation(
     ga_seed_t *seed_ptr = &seed;
 
     ga_crossover_ctx_t *ctx = (ga_crossover_ctx_t *)user_data;
-    if (ctx->prng == NULL || ctx->seed == NULL)
-        return GA_ERR_INVALID_PARAM;
-
-    seed_ptr = ctx->seed;
-    prng = ctx->prng;
+    if (ctx != NULL ){
+        if(ctx->prng != NULL) seed_ptr = ctx->seed;
+        if(ctx->seed != NULL) prng = ctx->prng;
+    }
 
     size_t cut1 = (size_t)prng(seed_ptr, 0, length - 1);
     size_t cut2 = (size_t)prng(seed_ptr, 0, length - 2);

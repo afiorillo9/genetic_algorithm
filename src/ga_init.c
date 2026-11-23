@@ -68,7 +68,7 @@ gene_t i_to_gene(type_t type, int val){
 }
 
 
-ga_status_t init_pemutation(gene_t* chromosome, ch_config_t *ch_config, void* user_data){
+ga_status_t init_permutation(gene_t* chromosome, ch_config_t *ch_config, void* user_data){
     if(chromosome == NULL || ch_config == NULL || ch_config->specs == NULL){
         return GA_ERR_NULL_POINTER;
     }

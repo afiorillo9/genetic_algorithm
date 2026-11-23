@@ -12,6 +12,9 @@ UNITYDIR = $(TESTDIR)/unity/src
 EX_KNAPSACK_SRC = examples/knapsack/knapsack.c
 EX_KNAPSACK_BIN = $(BINDIR)/examples/knapsack
 
+EX_TSP_SRC = examples/tsp/tsp.c
+EX_TSP_BIN = $(BINDIR)/examples/tsp
+
 # Percorso finale dell'eseguibile dentro bin/
 TARGET = $(BINDIR)/$(TARGET_NAME)
 
@@ -97,6 +100,19 @@ knapsack: $(EX_KNAPSACK_BIN)
 run-knapsack: knapsack
 	@echo "--- Esecuzione esempio Knapsack ---"
 	./$(EX_KNAPSACK_BIN)
+
+
+# Compilazione ed esecuzione dell'esempio TSP
+$(EX_TSP_BIN): $(EX_TSP_SRC) $(OBJS) | $(BINDIR)
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) $< $(OBJS) -o $@ $(LDFLAGS)
+
+tsp: $(EX_TSP_BIN)
+
+run-tsp: tsp
+	@echo "--- Esecuzione esempio Knaptspsack ---"
+	./$(EX_TSP_BIN)
+
 
 # Formattazione del codice con clang-format (Stile Google)
 format:
