@@ -55,4 +55,8 @@ typedef struct ga_mutation_ctx_t {
  */
 size_t ga_mutation_urr(gene_t *ch, ch_config_t *config, ga_rate_t mutation_rate, void *user_data);
 
+size_t ga_mutation_permutation(gene_t *ch, ch_config_t *config, ga_rate_t mutation_rate, void *user_data);
+
+size_t ga_mutation_inversion(gene_t *ch, ch_config_t *config, ga_rate_t mutation_rate, void *user_data);
+
 #endif // GA_MUTATION_H
