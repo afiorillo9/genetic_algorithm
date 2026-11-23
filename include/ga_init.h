@@ -36,5 +36,4 @@ typedef struct ga_init_ctx_t{
 ga_status_t init_random(gene_t* chromosome, ch_config_t *ch_config, void* user_data);
 ga_status_t init_permutation(gene_t* chromosome, ch_config_t *ch_config, void* user_data);
 
-
  #endif // __GA_INIT_H__
