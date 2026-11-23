@@ -100,4 +100,9 @@ ga_status_t ga_crossover_triple_point(gene_t *parent_a, gene_t *parent_b,
                                       gene_t *child_a, gene_t *child_b, 
                                       ch_config_t *ch_config, void *user_data);
 
+ga_status_t ga_crossover_permutation(gene_t *parent_a, gene_t *parent_b, 
+                                     gene_t *child_a, gene_t *child_b,ch_config_t *ch_config,
+                                     void *user_data);
+
+
 #endif // GA_CROSSOVER_H
