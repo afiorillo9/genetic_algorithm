@@ -25,6 +25,7 @@
 
 
 #include"gene.h"
+#include"ga_init.h"
 #include"ga_parent_selection.h"
 #include"ga_crossover.h"
 #include"ga_mutation.h"
@@ -85,6 +86,7 @@ double knapsack_fitness(gene_t *chromosome, ch_config_t *ch_config, void *user_d
 
 // ===================================== SETTING GA =====================================
 ga_methods_t methods = {
+    .init = init_random,
     .fitness = knapsack_fitness,
     .parent_selection = ga_parent_selection_tournament_3,
     .crossover = ga_crossover_single_point,
@@ -219,7 +221,7 @@ int main(void){
         return 1;
     }
 
-    ga_init(ga, &ga->seed_pool.seeds[GA_SEED_INIT], prng_dispatch_default);
+    ga_init(ga, NULL);
 
     clock_gettime(CLOCK_MONOTONIC, &run_start);
     if((status = ga_run(ga, steps, 10, NULL)) != GA_OK){

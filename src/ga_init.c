@@ -34,7 +34,11 @@ ga_status_t init_random(gene_t* chromosome, ch_config_t *ch_config, void* user_d
     ga_seed_t * seed_ptr = &seed;
     prng_dispatcher_f dispatcher = prng_dispatch_default;
     if(user_data != NULL){
-        // use itit context for seed and dispatcher function
+        ga_init_ctx_t *ctx = (ga_init_ctx_t*)user_data;
+        if(ctx->dispatcher == NULL || ctx->prng_range == NULL || ctx->seed_ptr == NULL)
+            return GA_ERR_INVALID_PARAM;
+        seed_ptr = ctx->seed_ptr;
+        dispatcher = ctx->dispatcher;
     }
     for(size_t i = 0; i < ch_config->length; i++){
         gene_init(seed_ptr, &ch_config->specs[i], dispatcher, &chromosome[i]);

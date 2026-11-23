@@ -69,7 +69,7 @@ bool ga_rate_is_valid(ga_rate_t rate);
  */
 gene_t *ga_get_chromosome(gene_t *pop, size_t pop_size, size_t ch_length, size_t index);
 
-typedef size_t (*ga_init_f)(gene_t* chromosome, ch_config_t *ch_config, void* user_data);
+typedef ga_status_t (*ga_init_f)(gene_t* chromosome, ch_config_t *ch_config, void* user_data);
 
 /**
  * @typedef ga_fitness_f
