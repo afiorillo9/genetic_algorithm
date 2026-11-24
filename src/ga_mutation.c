@@ -44,10 +44,10 @@ size_t ga_mutation_urr(gene_t *ch, ch_config_t *config, ga_rate_t mutation_rate,
 
     
     ga_mutation_ctx_t *ctx = (ga_mutation_ctx_t *)user_data;
-    if (ctx != NULL && ctx->prng_double != NULL && ctx->dispatcher != NULL && ctx->seed != NULL) {
-        prng_dispatcher = ctx->dispatcher;
-        seed_ptr = ctx->seed;
-        prng_double = ctx->prng_double;
+    if (ctx != NULL) {
+        if(ctx->prng_double != NULL) prng_double = ctx->prng_double;;
+        if(ctx->seed != NULL)  seed_ptr = ctx->seed;
+        if(ctx->dispatcher != NULL) prng_dispatcher = ctx->dispatcher;
     }
 
     size_t mutation_count = 0;
