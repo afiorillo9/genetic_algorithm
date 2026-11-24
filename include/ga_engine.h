@@ -87,7 +87,7 @@ typedef ga_status_t (*ga_crossover_f)(gene_t *parent_a, gene_t *parent_b, gene_t
  * @typedef ga_mutation_f
  * @brief Callback mutating an offspring chromosome in place and returning the number of mutated genes.
  */
-typedef size_t (*ga_mutation_f)(gene_t *ch, ch_config_t *config, ga_rate_t mutation_rate, void *user_data);
+typedef ga_status_t (*ga_mutation_f)(gene_t *ch, ch_config_t *config, ga_rate_t mutation_rate, size_t *mutation_count, void *user_data);
 
 /**
  * @typedef ga_parent_selection_f
