@@ -65,8 +65,10 @@ ga_status_t ga_survivor_selection_random(
     prng_range_u_f prng = prng_range_uint64;
 
     ga_survivor_selection_ctx_t *ctx = (ga_survivor_selection_ctx_t*)user_data;
-    prng = ctx->prng;
-    seed_ptr = ctx->seed;
+    if(ctx != NULL){
+        if(ctx->prng != NULL) prng = ctx->prng;
+        if(ctx->seed != NULL) seed_ptr = ctx->seed;
+    }
 
     ga_status_t status = GA_OK;
 
@@ -177,9 +179,9 @@ ga_status_t ga_survivor_selection_tournament(
     size_t *seed_ptr = &seed;
 
     ga_survivor_selection_ctx_t *ctx = (ga_survivor_selection_ctx_t*)user_data;
-    if(ctx != NULL && ctx->prng != NULL && ctx->seed != NULL){
-        prng = ctx->prng;
-        seed_ptr = ctx->seed;
+    if(ctx != NULL){
+        if(ctx->prng != NULL) prng = ctx->prng;
+        if(ctx->seed != NULL) seed_ptr = ctx->seed;
     }
 
     ga_status_t status = GA_OK;
