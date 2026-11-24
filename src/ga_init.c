@@ -33,12 +33,10 @@ ga_status_t init_random(gene_t* chromosome, ch_config_t *ch_config, void* user_d
     ga_seed_t seed = rand();
     ga_seed_t * seed_ptr = &seed;
     prng_dispatcher_f dispatcher = prng_dispatch_default;
-    if(user_data != NULL){
-        ga_init_ctx_t *ctx = (ga_init_ctx_t*)user_data;
-        if(ctx->dispatcher == NULL || ctx->prng_range == NULL || ctx->seed_ptr == NULL)
-            return GA_ERR_INVALID_PARAM;
-        seed_ptr = ctx->seed_ptr;
-        dispatcher = ctx->dispatcher;
+    ga_init_ctx_t *ctx = (ga_init_ctx_t*)user_data;
+    if(ctx != NULL){
+        if(ctx->dispatcher != NULL) dispatcher = ctx->dispatcher;
+        if(ctx->seed_ptr == NULL) seed_ptr = ctx->seed_ptr;
     }
     for(size_t i = 0; i < ch_config->length; i++){
         gene_init(seed_ptr, &ch_config->specs[i], dispatcher, &chromosome[i]);
@@ -78,8 +76,8 @@ ga_status_t init_permutation(gene_t* chromosome, ch_config_t *ch_config, void* u
     prng_range_u_f prng_range = prng_range_uint64;
     ga_seed_t * seed_ptr = &seed;
 
-    if (user_data != NULL) {
-        ga_init_ctx_t *ctx = (ga_init_ctx_t *)user_data;
+    ga_init_ctx_t *ctx = (ga_init_ctx_t *)user_data;
+    if (ctx != NULL) {
         if (ctx->seed_ptr != NULL)  seed_ptr   = ctx->seed_ptr;
         if (ctx->prng_range != NULL) prng_range = ctx->prng_range;
     }   
