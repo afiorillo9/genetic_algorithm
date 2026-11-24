@@ -134,6 +134,116 @@ void ga_seed_pool_destroy(ga_seed_pool_t * seed_pool){
     }
 }
 
+static ga_status_t ga_validate_create_args(
+    size_t population_size,
+    const ga_methods_t *methods,
+    const ch_config_t *ch_config,
+    const ga_params_t *params,
+    const ga_seed_pool_t *seed_pool,
+    ga_t **ga_out
+) {
+    if (methods == NULL || ch_config == NULL || ch_config->specs == NULL ||
+        params == NULL || seed_pool == NULL || seed_pool->seeds == NULL ||
+        ga_out == NULL) {
+        return GA_ERR_NULL_POINTER;
+    }
+
+    if (population_size == 0 || ch_config->length == 0 || seed_pool->capacity == 0)
+        return GA_ERR_INVALID_PARAM;
+    if (!(params->mutation_rate >= 0.0 && params->mutation_rate <= 1.0) ||
+        !(params->parent_selection_rate >= 0.0 && params->parent_selection_rate <= 1.0)) {
+        return GA_ERR_INVALID_PARAM;
+    }
+    return GA_OK;
+}
+
+static inline ga_status_t ga_methods_init(ga_t *ga, const ga_methods_t *methods) {
+
+    memcpy(&ga->methods, methods, sizeof(ga_methods_t));
+    return GA_OK;
+}
+
+static inline ga_status_t ga_params_init(ga_t *ga, const ga_params_t *params, size_t population_size) {
+
+    memcpy(&ga->params, params, sizeof(ga_params_t));
+
+    size_t count = (size_t)((double)population_size * ga->params.parent_selection_rate);
+    count += (count & 1U) ? 1U : 0U;
+    if (count == 0) {
+        count = 2U;
+    }
+    ga->params.parent_selection_size = count;
+    ga->params.parent_selection_indices = calloc(count, sizeof(size_t));
+    if (ga->params.parent_selection_indices == NULL) 
+        return GA_ERR_ALLOCATION_FAILED;
+
+    return GA_OK;
+}
+
+static inline ga_status_t ga_config_init(ga_t *ga, const ch_config_t *ch_config) {
+
+    ga->ch_config.length = ch_config->length;
+    ga->ch_config.specs = calloc(ch_config->length, sizeof(gene_specs_t));
+    if (ga->ch_config.specs == NULL) {
+        return GA_ERR_ALLOCATION_FAILED;
+    }
+    memcpy(ga->ch_config.specs, ch_config->specs, sizeof(gene_specs_t) * ch_config->length);
+    return GA_OK;
+}
+
+static inline ga_status_t ga_population_init(ga_t *ga, size_t ch_length, size_t population_size) {
+    
+    size_t pop_genes = population_size * ch_length;
+
+    if (pop_genes > SIZE_MAX / (2U * sizeof(gene_t)) ||
+        population_size > SIZE_MAX / (2U * sizeof(double))) {
+        return GA_ERR_OVERFLOW;
+    }
+    size_t gene_bytes = 2U * pop_genes * sizeof(gene_t);
+    size_t fit_bytes  = 2U * population_size * sizeof(double);
+    if (gene_bytes > SIZE_MAX - fit_bytes) {
+        return GA_ERR_OVERFLOW;
+    }
+    size_t total_bytes = gene_bytes + fit_bytes;
+
+    ga->pop.size = population_size;
+    ga->pop.block = malloc(total_bytes);
+    if (ga->pop.block == NULL) {
+        return GA_ERR_ALLOCATION_FAILED;
+    }
+
+    ga->pop.chromosomes = (gene_t *)ga->pop.block;
+    ga->pop.new_gen = ga->pop.chromosomes + pop_genes;
+    ga->pop.fitness_scores = (double *)(ga->pop.new_gen + pop_genes);
+    ga->pop.new_fitness_scores = ga->pop.fitness_scores + population_size;
+    return GA_OK;
+}
+
+static inline ga_status_t ga_history_init(ga_t *ga) {
+    
+    ga->history.capacity = 0;
+    ga->history.count = 0;
+    ga->history.mutation_count = 0;
+    ga->history.best_fitness_index = GA_INDEX_NOT_VALID;
+    ga->history.block = NULL;
+    ga->history.max = NULL;
+    ga->history.min = NULL;
+    ga->history.mean = NULL;
+    ga->history.std_dev = NULL;
+    return GA_OK;
+}
+
+static inline ga_status_t ga_seed_pool_init(ga_t *ga, const ga_seed_pool_t *seed_pool) {
+
+    ga->seed_pool.capacity = seed_pool->capacity;
+    ga->seed_pool.seeds = calloc(seed_pool->capacity, sizeof(ga_seed_t));
+    if (ga->seed_pool.seeds == NULL) {
+        return GA_ERR_ALLOCATION_FAILED;
+    }
+    memcpy(ga->seed_pool.seeds, seed_pool->seeds, sizeof(ga_seed_t) * seed_pool->capacity);
+    return GA_OK;
+}
+
 /**********************************************************************************************/
 /**********************************************************************************************/
 /**********************************************************************************************/
@@ -154,60 +264,31 @@ void ga_seed_pool_destroy(ga_seed_pool_t * seed_pool){
  *         or `GA_ERR_ALLOCATION_FAILED` if heap allocation fails.
  * @see ga_destroy, ga_init, ga_run
  */
-ga_status_t ga_create(size_t population_size, const ga_methods_t *methods, 
+ga_status_t ga_create(size_t population_size, const ga_methods_t *methods,
                       const ch_config_t *ch_config, const ga_params_t *params,
-                      const ga_seed_pool_t *seed_pool, ga_t **ga_out) 
-{    
-    int error_code = GA_OK;   
-    if (methods == NULL || ch_config == NULL || ch_config->specs == NULL ||
-        params == NULL || population_size == 0 || seed_pool == NULL ||
-        ga_out == NULL) 
-    {
-        return GA_ERR_NULL_POINTER;
-    }
-    
-    ga_t *ga = (ga_t *)calloc(1, sizeof(ga_t));
-    if (ga == NULL) {
+                      const ga_seed_pool_t *seed_pool, ga_t **ga_out)
+{
+    ga_status_t status = ga_validate_create_args(   population_size, 
+                                                    methods, ch_config, params, seed_pool, ga_out);
+    if (status != GA_OK) 
+        return status;
+
+    ga_t *ga = calloc(1, sizeof(ga_t));
+    if (ga == NULL) 
         return GA_ERR_ALLOCATION_FAILED;
-    }
 
-    memcpy(&ga->methods, methods, sizeof(ga_methods_t));
-    memcpy(&ga->params, params, sizeof(ga_params_t));
-    ga->params.parent_selection_size = (size_t)((double)population_size * ga->params.parent_selection_rate);
-    
-    ga->ch_config.length = ch_config->length;
-    ga->ch_config.specs = (gene_specs_t *)calloc(ch_config->length,  sizeof(gene_specs_t));
-    if (ga->ch_config.specs == NULL) {
-        error_code = GA_ERR_ALLOCATION_FAILED;
+    if ((status = ga_methods_init(ga, methods)) != GA_OK)
         goto ERROR_CLEANUP;
-    }
-    memcpy(ga->ch_config.specs, ch_config->specs, sizeof(gene_specs_t) * ch_config->length);
-
-    ga->pop.size = population_size;
-
-    size_t pop_genes = population_size * ch_config->length;
-    size_t total_bytes = (2 * pop_genes * sizeof(gene_t)) + (2 * population_size * sizeof(double));
-
-    ga->pop.block = malloc(total_bytes);
-    if(ga->pop.block == NULL){
-        error_code = GA_ERR_ALLOCATION_FAILED;
+    if ((status = ga_params_init(ga, params, population_size)) != GA_OK) 
         goto ERROR_CLEANUP;
-    }
-
-    ga->pop.chromosomes = (gene_t *)ga->pop.block;
-    ga->pop.new_gen = ga->pop.chromosomes + pop_genes;
-    ga->pop.fitness_scores = (double *)(ga->pop.new_gen + pop_genes);
-    ga->pop.new_fitness_scores = ga->pop.fitness_scores + population_size;
-
-    ga->history.best_fitness_index = GA_INDEX_NOT_VALID;
-
-    ga->seed_pool.capacity = seed_pool->capacity;
-    ga->seed_pool.seeds = calloc(seed_pool->capacity, sizeof(ga_seed_t));
-    if (ga->seed_pool.seeds == NULL) {
-        error_code = GA_ERR_ALLOCATION_FAILED;
+    if ((status = ga_config_init(ga, ch_config)) != GA_OK)      
         goto ERROR_CLEANUP;
-    }
-    memcpy(ga->seed_pool.seeds, seed_pool->seeds, sizeof(ga_seed_t) * seed_pool->capacity);
+    if ((status = ga_population_init(ga, ch_config->length, population_size)) != GA_OK) 
+        goto ERROR_CLEANUP;
+    if ((status = ga_history_init(ga)) != GA_OK)                  
+        goto ERROR_CLEANUP;
+    if ((status = ga_seed_pool_init(ga, seed_pool)) != GA_OK)    
+        goto ERROR_CLEANUP;
 
     *ga_out = ga;
     return GA_OK;
@@ -215,7 +296,7 @@ ga_status_t ga_create(size_t population_size, const ga_methods_t *methods,
 ERROR_CLEANUP:
     ga_destroy(ga);
     *ga_out = NULL;
-    return error_code;
+    return status;
 }
 
 /**
@@ -342,29 +423,25 @@ ga_status_t ga_fitness(ga_t *ga, void *user_data) {
  *         or the status returned by `methods.parent_selection`.
  */
 ga_status_t ga_parent_selection(ga_t *ga, void *user_data) {
-    if (ga == NULL || ga->methods.parent_selection == NULL) 
+    if (ga == NULL || ga->methods.parent_selection == NULL ||
+        ga->params.parent_selection_indices == NULL) {
         return GA_ERR_NULL_POINTER;
-        
-    size_t count = (size_t)((double)ga->pop.size * ga->params.parent_selection_rate);
-    count += (count & 1) ? 1 : 0;
-    if (count == 0 && ga->pop.size > 0) {
-        count = 2;
     }
-    
-    if(ga->params.parent_selection_indices == NULL){
-        ga->params.parent_selection_indices = calloc(count, sizeof(size_t));
-        if (ga->params.parent_selection_indices == NULL) {
-            return GA_ERR_ALLOCATION_FAILED;
-        }
+    if (ga->params.parent_selection_size < 2) {
+        return GA_ERR_INVALID_PARAM;
     }
 
-    ga_status_t status = ga->methods.parent_selection(ga->pop.fitness_scores, ga->pop.size, 
-        ga->params.parent_selection_indices, &count, user_data);
-    if (status != GA_OK) {
-        fprintf(stderr, "\n ERROR: %s", ga_strerror(status));
+    size_t count = ga->params.parent_selection_size;
+    ga_status_t status = ga->methods.parent_selection(
+        ga->pop.fitness_scores,
+        ga->pop.size,
+        ga->params.parent_selection_indices,
+        &count,
+        user_data
+    );
+    if (status != GA_OK)
         return status;
-    }
-    
+
     ga->params.parent_selection_size = count;
     return GA_OK;
 }

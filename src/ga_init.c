@@ -1,25 +1,28 @@
 /**
  * @file ga_init.c
- * @brief 
- * @details 
- * 
+ * @brief Implementation of chromosome initialization operators for the GA engine.
+ * @details Provides random and permutation-based chromosome initialization routines
+ *          (`init_random`, `init_permutation`) along with integer-to-gene conversion
+ *          (`i_to_gene`), supporting custom PRNG dispatchers, bounded range generators,
+ *          and caller-supplied `ga_init_ctx_t` execution contexts[cite: 2, 3, 7].
+ *
  * --- COPYRIGHT & LICENSE ---
  * @author Angelo Fiorillo <angelofiorillo@hotmail.com>
  * @copyright 2026 Angelo Fiorillo
- * @license GPLv3
- * 
+ * @license GPLv3[cite: 3]
+ *
  * --- HISTORY ---
  * @version 0.1.0
  * @date 2026-11-22
- * @last_modified 2026-11-22
- * @last_modifier Angelo Fiorillo
- * 
+ * @last_modified 2026-11-24
+ * @last_modifier Angelo Fiorillo[cite: 3]
+ *
  * --- MAIN FEATURES ---
- * - [1...]
- * - [2...]
- * - [3...]
- * 
- * @note []
+ * - Random gene initialization across configured chromosome specs (`init_random`)
+ * - Permutation chromosome initialization with Fisher-Yates shuffling (`init_permutation`)
+ * - Polymorphic conversion from integer values to `gene_t` alleles (`i_to_gene`)[cite: 2, 3, 7]
+ *
+ * @note In `init_random`, verify the `ctx->seed_ptr == NULL` check before reading `ctx->seed_ptr` when overriding `seed_ptr`.
  */
 
 
