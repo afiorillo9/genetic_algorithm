@@ -79,9 +79,9 @@ ga_status_t _ga_parent_selection_tournament_k(
     size_t *seed_ptr = &seed;
 
     ga_parent_selection_ctx_t *ctx = (ga_parent_selection_ctx_t *)user_data;
-    if (ctx != NULL && ctx->prng != NULL && ctx->seed != NULL) {
-        prng = ctx->prng;
-        seed_ptr = ctx->seed;
+    if (ctx != NULL ) {
+        if(ctx->prng != NULL) prng = ctx->prng;
+        if(ctx->seed != NULL) seed_ptr = ctx->seed;
     }
 
     size_t pool[pop_size];
