@@ -30,6 +30,7 @@
 #include "prng.h"
 #include <stdbool.h>
 #include <stdint.h>
+#include <math.h>
 
 /**
  * @brief Advances the seed state using the SplitMix64 algorithm and returns a 64-bit pseudo-random value.
@@ -163,7 +164,6 @@ double prng_next_gaussian_std(size_t *seed_ptr) {
 
 double prng_gaussian_2sigma(
     size_t *seed_ptr,
-    prng_range_u_f prng_range,
     double mean,
     double sigma,
     bool strict_bell
@@ -177,14 +177,14 @@ double prng_gaussian_2sigma(
 
     if (strict_bell) {
         for (;;) {
-            double z = prng_gaussian_std(seed_ptr, prng_range);
+            double z = prng_next_gaussian_std(seed_ptr);
             double x = mean + sigma * z;
             if (x >= low && x <= high) {
                 return x;
             }
         }
     } else {
-        double z = prng_gaussian_std(seed_ptr, prng_range);
+        double z = prng_next_gaussian_std(seed_ptr);
         double x = mean + sigma * z;
         if (x < low)  return low;
         if (x > high) return high;
@@ -203,7 +203,7 @@ double prng_gaussian_range(size_t *seed_ptr, double min, double max) {
     double mean  = 0.5 * (min + max);
     double sigma = (max - min) / 4.0;
 
-    return prng_gaussian_2sigma(seed_ptr, prng_range_uint64, mean, sigma, true);
+    return prng_gaussian_2sigma(seed_ptr, mean, sigma, true);
 }
 
 /** @} */

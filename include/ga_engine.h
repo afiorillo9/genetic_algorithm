@@ -138,6 +138,9 @@ typedef struct ga_population_t {
     double *new_fitness_scores; /**< Fitness array aligned with `new_gen` (`size` elements). */
 } ga_population_t;
 
+
+#define GA_HISTORY_METRICS_COUNT 4U
+
 /**
  * @struct ga_history_t
  * @brief Per-generation evolutionary statistics and cumulative counters.
@@ -147,6 +150,7 @@ typedef struct ga_history_t {
     size_t count;              /**< Number of generations recorded so far. */
     size_t mutation_count;     /**< Cumulative number of mutations applied across generations. */
     size_t best_fitness_index; /**< Index of best individual in the current/last evaluated generation. */
+    double *block;
     double *max;               /**< Per-generation maximum fitness values. */
     double *min;               /**< Per-generation minimum fitness values. */
     double *mean;              /**< Per-generation mean fitness values. */
