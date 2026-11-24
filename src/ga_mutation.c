@@ -32,9 +32,9 @@
 /**
  * @brief Performs Uniform Random Resetting (URR) mutation on a chromosome.
  */
-size_t ga_mutation_urr(gene_t *ch, ch_config_t *config, ga_rate_t mutation_rate, void *user_data) {
+ga_status_t ga_mutation_urr(gene_t *ch, ch_config_t *config, ga_rate_t mutation_rate, size_t *mutation_count, void *user_data) {
     if (ch == NULL || config == NULL ) {
-        return 0;
+        return GA_ERR_NULL_POINTER;
     }
 
     prng_dispatcher_f prng_dispatcher = prng_dispatch_default;
@@ -44,13 +44,13 @@ size_t ga_mutation_urr(gene_t *ch, ch_config_t *config, ga_rate_t mutation_rate,
 
     
     ga_mutation_ctx_t *ctx = (ga_mutation_ctx_t *)user_data;
-    if (ctx != NULL && ctx->prng_double != NULL && ctx->dispatcher != NULL && ctx->seed != NULL) {
-        prng_dispatcher = ctx->dispatcher;
-        seed_ptr = ctx->seed;
-        prng_double = ctx->prng_double;
+    if (ctx != NULL) {
+        if(ctx->prng_double != NULL) prng_double = ctx->prng_double;;
+        if(ctx->seed != NULL)  seed_ptr = ctx->seed;
+        if(ctx->dispatcher != NULL) prng_dispatcher = ctx->dispatcher;
     }
 
-    size_t mutation_count = 0;
+    size_t mc = 0;
 
     for (size_t i = 0; i < config->length; i++) {
         ga_rate_t rate = prng_double(seed_ptr, 0.0, 1.0);
@@ -58,15 +58,14 @@ size_t ga_mutation_urr(gene_t *ch, ch_config_t *config, ga_rate_t mutation_rate,
         if (rate <= mutation_rate) {
             prng_gene_f prng_func = prng_dispatcher(config->specs[i].type);
             if (prng_func == NULL) {
-                fprintf(stderr, "ERROR: Failed to resolve PRNG function for gene type at [%s:%d]\n", __FILE__, __LINE__);
-                return 0;
+                return GA_ERR_INVALID_PARAM;
             }
             prng_func(seed_ptr, &ch[i], config->specs[i].min, config->specs[i].max);
-            mutation_count++;
+            mc++;
         }
     }
-    
-    return mutation_count;
+    *mutation_count = mc;
+    return GA_OK;
 }
 
 uint64_t wrap_prng_u(prng_dispatcher_f dispantcher, ga_seed_t *seed, uint64_t min, uint64_t max){
@@ -77,9 +76,9 @@ uint64_t wrap_prng_u(prng_dispatcher_f dispantcher, ga_seed_t *seed, uint64_t mi
     return ret.val_u;
 }
 
-size_t ga_mutation_permutation(gene_t *ch, ch_config_t *config, ga_rate_t mutation_rate, void *user_data){
+ga_status_t ga_mutation_permutation(gene_t *ch, ch_config_t *config, ga_rate_t mutation_rate, size_t *mutation_count,  void *user_data){
     if (ch == NULL || config == NULL ) {
-        return 0;
+        return GA_ERR_NULL_POINTER;
     }
 
     prng_dispatcher_f dispatcher = prng_dispatch_default;
@@ -95,7 +94,7 @@ size_t ga_mutation_permutation(gene_t *ch, ch_config_t *config, ga_rate_t mutati
         if (ctx->prng_double != NULL) prng_double = ctx->prng_double;
     }
 
-    size_t mutation_count = 0;
+    size_t mc = 0;
 
     for(size_t i = 0; i < config->length; i++){
         ga_rate_t rate = prng_double(seed_ptr, 0.0, 1.0);
@@ -103,19 +102,20 @@ size_t ga_mutation_permutation(gene_t *ch, ch_config_t *config, ga_rate_t mutati
             size_t pos = wrap_prng_u(dispatcher, seed_ptr, i, config->length - 1);
             if(pos != i){
                 gene_swap(&ch[i], &ch[pos]);
-                mutation_count++;
+                mc++;
             }
         }
     }
-    return mutation_count;
+    *mutation_count = mc;
+    return GA_OK;
 }
 
-size_t ga_mutation_inversion(gene_t *ch, ch_config_t *config, ga_rate_t mutation_rate, void *user_data) {
+ga_status_t ga_mutation_inversion(gene_t *ch, ch_config_t *config, ga_rate_t mutation_rate, size_t *mutation_count, void *user_data) {
     if (ch == NULL || config == NULL) {
-        return 0;
+        return GA_ERR_NULL_POINTER;
     }
     if (config->length <= 1 || mutation_rate < 0.0 || mutation_rate > 1.0) {
-        return 0;
+        return GA_ERR_INVALID_PARAM;
     }
 
     prng_dispatcher_f dispatcher = prng_dispatch_default;
@@ -130,7 +130,7 @@ size_t ga_mutation_inversion(gene_t *ch, ch_config_t *config, ga_rate_t mutation
         if (ctx->prng_double != NULL) prng_double = ctx->prng_double;
     }
 
-    size_t mutation_count = 0;
+    size_t mc = 0;
 
     ga_rate_t r = prng_double(seed_ptr, 0.0, 1.0);
     if (r <= mutation_rate) {
@@ -152,8 +152,9 @@ size_t ga_mutation_inversion(gene_t *ch, ch_config_t *config, ga_rate_t mutation
                 right--;
             }
 
-            mutation_count++;
+            mc++;
         }
     }
-    return mutation_count;
+    *mutation_count = mc;
+    return GA_OK;
 }

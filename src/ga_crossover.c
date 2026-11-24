@@ -168,10 +168,12 @@ ga_status_t ga_crossover_single_point_uniform_random(gene_t *parent_a,
     size_t *seed_ptr = &seed;
 
     ga_crossover_ctx_t *ctx = (ga_crossover_ctx_t *)user_data;
-    if (ctx != NULL && ctx->prng != NULL && ctx->seed != NULL) {
-        prng = ctx->prng;
-        seed_ptr = ctx->seed;
+
+    if(ctx != NULL){
+        if(ctx->prng != NULL) prng = ctx->prng;
+        if(ctx->seed != NULL) seed_ptr = ctx->seed;
     }
+
     size_t point = 1 + (size_t)prng(seed_ptr, 0, ch_config->length - 2); 
     return _ga_crossover_single_point(parent_a, parent_b, child_a, child_b, ch_config, point);
 }

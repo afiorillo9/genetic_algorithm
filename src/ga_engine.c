@@ -103,14 +103,8 @@ void ga_population_destroy(ga_population_t *pop) {
  */
 void ga_history_destroy(ga_history_t *history) {
     if (history != NULL) {
-        free(history->min);
-        free(history->max);
-        free(history->mean);
-        free(history->std_dev);
-        history->min = NULL;
-        history->max = NULL;
-        history->mean = NULL;
-        history->std_dev = NULL;
+        free(history->block);
+        history->block = NULL;
     }
 }
 
@@ -430,7 +424,10 @@ ga_status_t ga_mutation(ga_t *ga, void *user_data) {
         if(ch == NULL){
             return GA_ERR_NULL_POINTER;
         }
-        ga->history.mutation_count += ga->methods.mutation(ch, &ga->ch_config, ga->params.mutation_rate, user_data);
+        ga_status_t status = ga->methods.mutation(ch, &ga->ch_config, ga->params.mutation_rate, &ga->history.mutation_count ,user_data);
+        if( status != GA_OK){
+            return status;
+        }
     }
     return GA_OK;
 }
@@ -473,31 +470,69 @@ ga_status_t ga_survivor_selection(ga_t *ga, void *user_data) {
     return GA_OK;
 }
 
-/**
- * @brief Expands history arrays (`min`, `max`, `mean`, `std_dev`) by `additional_generations` entries.
- * @param[in,out] ga                   GA engine instance.
- * @param[in]     additional_generations Number of generation slots to append to current capacity.
- * @return `GA_OK` on success, `GA_ERR_NULL_POINTER` if `ga` is `NULL`, or `GA_ERR_ALLOCATION_FAILED` if `realloc` fails.
- */
+static void ga_history_bind_views(ga_history_t *history, size_t capacity) {
+    if (history->block == NULL || capacity == 0) {
+        history->max = NULL;
+        history->min = NULL;
+        history->mean = NULL;
+        history->std_dev = NULL;
+        return;
+    }
+
+    history->max     = history->block;
+    history->min     = history->block + capacity;
+    history->mean    = history->block + (2U * capacity);
+    history->std_dev = history->block + (3U * capacity);
+}
+
 ga_status_t ga_history_grow(ga_t *ga, size_t additional_generations) {
-    if (ga == NULL) return GA_ERR_NULL_POINTER;
+    if (ga == NULL) {
+        return GA_ERR_NULL_POINTER;
+    }
+    if (additional_generations == 0) {
+        return GA_ERR_INVALID_PARAM;
+    }
 
-    size_t new_capacity = ga->history.capacity + additional_generations;
+    size_t old_capacity = ga->history.capacity;
+    if (additional_generations > SIZE_MAX - old_capacity) {
+        return GA_ERR_OVERFLOW;
+    }
 
-    double *new_mean = realloc(ga->history.mean, new_capacity * sizeof(double));
-    double *new_std = realloc(ga->history.std_dev, new_capacity * sizeof(double));
-    double *new_min = realloc(ga->history.min, new_capacity * sizeof(double));
-    double *new_max = realloc(ga->history.max, new_capacity * sizeof(double));
-
-    if (!new_mean || !new_std || !new_min || !new_max) {
+    size_t new_capacity = old_capacity + additional_generations;
+    if (new_capacity > SIZE_MAX / (GA_HISTORY_METRICS_COUNT * sizeof(double))) {
         return GA_ERR_ALLOCATION_FAILED;
     }
 
-    ga->history.mean = new_mean;
-    ga->history.std_dev = new_std;
-    ga->history.min = new_min;
-    ga->history.max = new_max;
+    size_t total_bytes = new_capacity * GA_HISTORY_METRICS_COUNT * sizeof(double);
+    double *new_block = realloc(ga->history.block, total_bytes);
+    if (new_block == NULL) {
+        return GA_ERR_ALLOCATION_FAILED;
+    }
+
+    size_t valid_count = ga->history.count < old_capacity ? ga->history.count : old_capacity;
+    if (valid_count > 0 && old_capacity > 0) {
+        double *old_max     = new_block;
+        double *old_min     = new_block + old_capacity;
+        double *old_mean    = new_block + (2U * old_capacity);
+        double *old_std_dev = new_block + (3U * old_capacity);
+
+        double *dst_max     = new_block;
+        double *dst_min     = new_block + new_capacity;
+        double *dst_mean    = new_block + (2U * new_capacity);
+        double *dst_std_dev = new_block + (3U * new_capacity);
+
+        memmove(dst_std_dev, old_std_dev, valid_count * sizeof(double));
+        memmove(dst_mean,    old_mean,    valid_count * sizeof(double));
+        memmove(dst_min,     old_min,     valid_count * sizeof(double));
+        if (dst_max != old_max) {
+            memmove(dst_max, old_max, valid_count * sizeof(double));
+        }
+    }
+
+    ga->history.block = new_block;
     ga->history.capacity = new_capacity;
+    ga_history_bind_views(&ga->history, new_capacity);
+
     return GA_OK;
 }
 

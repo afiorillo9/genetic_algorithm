@@ -30,6 +30,7 @@
 #include "prng.h"
 #include <stdbool.h>
 #include <stdint.h>
+#include <math.h>
 
 /**
  * @brief Advances the seed state using the SplitMix64 algorithm and returns a 64-bit pseudo-random value.
@@ -146,6 +147,63 @@ double prng_range_double(size_t *seed, double min, double max) {
     double range = max - min;
     double norm = (double)prng_split_mix_64(seed) / (double)UINT64_MAX;
     return range * norm + min;
+}
+
+#ifndef GA_PI
+#define GA_PI 3.14159265358979323846
+#endif
+
+double prng_next_gaussian_std(size_t *seed_ptr) {
+    double u1 = prng_range_double(seed_ptr, 0.0, 1.0);
+    double u2 = prng_range_double(seed_ptr, 0.0, 1.0);
+
+    double mag = sqrt(-2.0 * log(u1));
+    double z0  = mag * cos(2.0 * GA_PI * u2);
+    return z0;
+}
+
+double prng_gaussian_2sigma(
+    size_t *seed_ptr,
+    double mean,
+    double sigma,
+    bool strict_bell
+) {
+    if (sigma <= 0.0) {
+        return mean;
+    }
+
+    double low  = mean - 2.0 * sigma;
+    double high = mean + 2.0 * sigma;
+
+    if (strict_bell) {
+        for (;;) {
+            double z = prng_next_gaussian_std(seed_ptr);
+            double x = mean + sigma * z;
+            if (x >= low && x <= high) {
+                return x;
+            }
+        }
+    } else {
+        double z = prng_next_gaussian_std(seed_ptr);
+        double x = mean + sigma * z;
+        if (x < low)  return low;
+        if (x > high) return high;
+        return x;
+    }
+}
+
+double prng_gaussian_range(size_t *seed_ptr, double min, double max) {
+    if (seed_ptr == NULL) {
+        return min;
+    }
+    if (max <= min) {
+        return min;
+    }
+
+    double mean  = 0.5 * (min + max);
+    double sigma = (max - min) / 4.0;
+
+    return prng_gaussian_2sigma(seed_ptr, mean, sigma, true);
 }
 
 /** @} */

@@ -43,6 +43,7 @@
     X(GA_ERR_INVALID_PARAM,       "Invalid parameter or configuration") \
     X(GA_ERR_OUT_OF_BOUNDS,       "Index or history capacity out of bounds") \
     X(GA_ERR_PIPELINE_FAILED,     "Pipeline execution failed") \
+    X(GA_ERR_OVERFLOW,            "Arithmetic or buffer overflow occurred") \
     X(GA_ERR_UNKNOW,              "Unknown error code")
 
 /**
