@@ -35,9 +35,9 @@
 #include <time.h>
 #include <float.h>
 
+
+
 // ============================= DEFINITION PROBLEM =================================
-
-
 
 #define TSP_CITIES 12         
 #define TSP_PERM_LEN (TSP_CITIES - 1)
@@ -96,10 +96,7 @@ static inline double tsp_edge_cost(const tsp_problem_t *prob, size_t u, size_t v
     return prob->dist[u * prob->num_cities + v];
 }
 
-/*
- * Assumendo che il cromosoma contenga una permutazione di [0 .. num_cities - 2],
- * la citta' reale associata al gene e' (gene.val_u + 1), lasciando '0' come base fissa.
- */
+
 double tsp_fitness(gene_t *chromosome, ch_config_t *ch_config, void *user_data) {
     const tsp_problem_t *prob = (user_data != NULL) ? (const tsp_problem_t *)user_data : &tsp_problem;
     if (chromosome == NULL || ch_config == NULL || prob == NULL || prob->dist == NULL) {
@@ -121,14 +118,10 @@ double tsp_fitness(gene_t *chromosome, ch_config_t *ch_config, void *user_data) 
         prev_city = next_city;
     }
 
-    /* Ritorno alla citta' iniziale 0 */
     total_dist += tsp_edge_cost(prob, prev_city, 0);
-
-    /* Segno negativo perche' il GA massimizza la fitness mentre il TSP minimizza la distanza */
     return -total_dist;
 }
 
-/* Se il tuo engine accetta un user_data per ga_fitness / ga_run, passagli &tsp_problem */
 
 // ===================================== SETTING GA =====================================
 ga_methods_t methods = {
@@ -182,7 +175,7 @@ ga_step_f steps[] = {
 };
 // ========================================================================================
 
-// brute force (permutazioni delle citta' 1 .. num_cities - 1 con base 0 fissa)
+// brute force
 
 typedef struct {
     double best_distance;
@@ -260,73 +253,6 @@ static tsp_bf_result_t tsp_bruteforce(const tsp_problem_t *prob) {
 }
 // ========================================================================================
 
-#if 0
-
-#include <math.h>
-#include <stdbool.h>
-#include <stddef.h>
-#include <stdint.h>
-#include <stdlib.h>
-
-#define TSP_CITIES 24
-#define TSP_PERM_LEN (TSP_CITIES - 1)
-
-typedef struct {
-    double x;
-    double y;
-} tsp_point2d_t;
-
-typedef struct {
-    double *dist;       /* Buffer allocato [num_cities * num_cities] */
-    size_t num_cities;
-} tsp_problem_t;
-
-static bool tsp_init_euclidean_2d(tsp_problem_t *prob, size_t num_cities, ga_seed_t *seed) {
-    if (prob == NULL || num_cities < 2) {
-        return false;
-    }
-
-    double *matrix = calloc(num_cities * num_cities, sizeof(double));
-    tsp_point2d_t *pts = malloc(num_cities * sizeof(tsp_point2d_t));
-    if (matrix == NULL || pts == NULL) {
-        free(matrix);
-        free(pts);
-        return false;
-    }
-
-    //srand(seed);
-    for (size_t i = 0; i < num_cities; i++) {
-        pts[i].x = prng_range_double(&seed, 0 , 100);//(double)(rand() % 1000) / 10.0; /* Coordinate in [0.0, 99.9] */
-        pts[i].y = prng_range_double(&seed, 0 , 100);//(double)(rand() % 1000) / 10.0;
-    }
-
-    for (size_t i = 0; i < num_cities; i++) {
-        for (size_t j = i + 1; j < num_cities; j++) {
-            double dx = pts[i].x - pts[j].x;
-            double dy = pts[i].y - pts[j].y;
-            double d = sqrt(dx * dx + dy * dy);
-            matrix[i * num_cities + j] = d;
-            matrix[j * num_cities + i] = d; /* Matrice simmetrica */
-        }
-    }
-
-    free(pts);
-    prob->dist = matrix;
-    prob->num_cities = num_cities;
-    return true;
-}
-
-static void tsp_free_problem(tsp_problem_t *prob) {
-    if (prob != NULL) {
-        free(prob->dist);
-        prob->dist = NULL;
-        prob->num_cities = 0;
-    }
-}
-
-#endif
-
-// ========================================================================================
 
 int main(void) {
     struct timespec ga_start, ga_end;
@@ -346,7 +272,6 @@ int main(void) {
     ga_init(ga, NULL);
 
     clock_gettime(CLOCK_MONOTONIC, &run_start);
-    /* Se ga_run accetta user_data per la fitness, passa &tsp_problem al posto di NULL */
     if ((status = ga_run(ga, steps, 50, NULL)) != GA_OK) {
         fprintf(stderr, "\n%s", ga_strerror(status));
         ga_destroy(ga);
