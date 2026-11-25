@@ -165,13 +165,12 @@ ga_seed_pool_t seed_pool = {
     .seeds = seeds
 };
 
-ga_step_f steps[] = {
-    ga_fitness,
-    ga_parent_selection,
-    ga_crossover,
-    ga_mutation,
-    ga_survivor_selection,
-    NULL
+ga_pipeline_t pipeline[] = {
+    {ga_parent_selection,NULL},
+    {ga_crossover,NULL},
+    {ga_mutation,NULL},
+    {ga_survivor_selection,NULL},
+    {ga_fitness,&tsp_problem},
 };
 // ========================================================================================
 
@@ -269,10 +268,29 @@ int main(void) {
         return EXIT_FAILURE;
     }
 
-    ga_init(ga, NULL);
+    ga_init_ctx_t init_ctx = {
+        .dispatcher = NULL,
+        .prng_range = NULL,
+        .seed_ptr = &seeds[GA_SEED_INIT],
+        .user_data = &tsp_problem
+    };
 
+    if ((status = ga_init(ga, &init_ctx)) != GA_OK) {
+        fprintf(stderr, "ga_init error: %s\n", ga_strerror(status));
+        ga_destroy(ga);
+        return EXIT_FAILURE;
+    }    
+    /*
+    if((status = ga_fitness(ga, &tsp_problem)) != GA_OK){
+        fprintf(stderr, "initial ga_fitness error: %s\n", ga_strerror(status));
+        ga_destroy(ga);
+        return EXIT_FAILURE;
+    }
+    */
+
+    size_t pipeline_size = sizeof(pipeline)/sizeof(pipeline[0]);
     clock_gettime(CLOCK_MONOTONIC, &run_start);
-    if ((status = ga_run(ga, steps, 50, NULL)) != GA_OK) {
+    if ((status = ga_run(ga, pipeline, pipeline_size, 50, NULL)) != GA_OK) {
         fprintf(stderr, "\n%s", ga_strerror(status));
         ga_destroy(ga);
         return EXIT_FAILURE;
@@ -291,8 +309,7 @@ int main(void) {
     double ga_run_ms = elapsed_ms(&run_start, &run_end);
     double bf_ms = elapsed_ms(&bf_start, &bf_end);
 
-    printf("=== Risultati TSP (citta': %zu, lunghezza cromosoma: %zu) ===\n",
-           tsp_problem.num_cities, config.length);
+    printf("=== Risultati TSP (citta': %zu, lunghezza cromosoma: %zu) ===\n",tsp_problem.num_cities, config.length);
     printf("GA tempo totale : %.4f ms (create + init + run + destroy)\n", ga_total_ms);
     printf("GA solo run     : %.4f ms\n", ga_run_ms);
     if (bf.ran) {

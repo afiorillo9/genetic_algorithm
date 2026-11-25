@@ -15,6 +15,9 @@ EX_KNAPSACK_BIN = $(BINDIR)/examples/knapsack
 EX_TSP_SRC = examples/tsp/tsp.c
 EX_TSP_BIN = $(BINDIR)/examples/tsp
 
+EX_HETEROGENEOUS_SRC = examples/heterogeneous/heterogeneous.c
+EX_HETEROGENEOUS_BIN = $(BINDIR)/examples/heterogeneous
+
 # Percorso finale dell'eseguibile dentro bin/
 TARGET = $(BINDIR)/$(TARGET_NAME)
 
@@ -113,6 +116,16 @@ run-tsp: tsp
 	@echo "--- Esecuzione esempio Knaptspsack ---"
 	./$(EX_TSP_BIN)
 
+# Compilazione ed esecuzione dell'esempio Heterogeneous
+$(EX_HETEROGENEOUS_BIN): $(EX_HETEROGENEOUS_SRC) $(OBJS) | $(BINDIR)
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) $< $(OBJS) -o $@ $(LDFLAGS)
+
+heterogeneous: $(EX_HETEROGENEOUS_BIN)
+
+run-heterogeneous: heterogeneous
+	@echo "--- Esecuzione esempio Heterogeneous ---"
+	./$(EX_HETEROGENEOUS_BIN)
 
 # Formattazione del codice con clang-format (Stile Google)
 format:

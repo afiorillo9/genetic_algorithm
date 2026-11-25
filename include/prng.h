@@ -1,13 +1,14 @@
 /**
  * @file prng.h
  * @brief Pseudo-Random Number Generator (PRNG) Subsystem Interface.
- * @details Provides the SplitMix64 algorithm interface, universal primitive type
- *          definitions via X-macros, function pointer types for raw and range-bounded
- *          generators, and declarations for boolean, signed/unsigned 64-bit integer,
- *          and double-precision floating-point random generation.
+ * @details Provides the SplitMix64 algorithm interface, universal primitive
+ * type definitions via X-macros, function pointer types for raw and
+ * range-bounded generators, and declarations for boolean, signed/unsigned
+ * 64-bit integer, and double-precision floating-point random generation.
  *
  * @defgroup prng PRNG Subsystem
- * @brief SplitMix64-based pseudo-random number generation primitives and bounded range helpers.
+ * @brief SplitMix64-based pseudo-random number generation primitives and
+ * bounded range helpers.
  * @{
  *
  * --- COPYRIGHT & LICENSE ---
@@ -23,20 +24,24 @@
  *
  * --- MAIN FEATURES ---
  * - SplitMix64 state advancement for pseudo-random number generation.
- * - Primitive generators: `prng_next_bool`, `prng_next_int64`, `prng_next_uint64`, `prng_next_double`.
- * - Bounded range generators: `prng_range_int64`, `prng_range_uint64`, `prng_range_double`.
- * - X-macro driven `type_t` enumeration and generator function pointer typedefs.
+ * - Primitive generators: `prng_next_bool`, `prng_next_int64`,
+ * `prng_next_uint64`, `prng_next_double`.
+ * - Bounded range generators: `prng_range_int64`, `prng_range_uint64`,
+ * `prng_range_double`.
+ * - X-macro driven `type_t` enumeration and generator function pointer
+ * typedefs.
  *
  * @note All extraction functions advance the seed state via pointer passing,
- *       ensuring no undesired deterministic cycles occur during mutations or initializations.
+ *       ensuring no undesired deterministic cycles occur during mutations or
+ * initializations.
  */
 
 #ifndef __PRNG_H__
 #define __PRNG_H__
 
+#include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
-#include <stdbool.h>
 
 /**
  * @brief Universal X-Macro defining all primitive types supported
@@ -44,66 +49,75 @@
  *
  * Format: `X(enum_id, c_type, prefix, format_string)`
  */
-#define TYPE_DEFINITION_PARAM \
-    X(TYPE_BOOL,   bool,     b, "%d")  \
-    X(TYPE_INT,    int64_t,  i, "%ld") \
-    X(TYPE_UINT,   uint64_t, u, "%lu") \
-    X(TYPE_DOUBLE, double,   d, "%f")
+#define TYPE_DEFINITION_PARAM      \
+  X(TYPE_BOOL, bool, b, "%d")      \
+  X(TYPE_INT, int64_t, i, "%ld")   \
+  X(TYPE_UINT, uint64_t, u, "%lu") \
+  X(TYPE_DOUBLE, double, d, "%f")
 
 /**
  * @brief Supported primitive value types across genes and PRNG helpers.
  */
 typedef enum type_t {
 #define X(id, type, prefix, format) id,
-    TYPE_DEFINITION_PARAM
+  TYPE_DEFINITION_PARAM
 #undef X
-    TYPE_COUNT, /**< Total number of supported primitive types. */
+      TYPE_COUNT, /**< Total number of supported primitive types. */
 } type_t;
 
 /**
  * @typedef prng_b_f
- * @brief Function pointer type for generating a raw `bool` value from a mutable seed.
+ * @brief Function pointer type for generating a raw `bool` value from a mutable
+ * seed.
  */
 /**
  * @typedef prng_i_f
- * @brief Function pointer type for generating a raw `int64_t` value from a mutable seed.
+ * @brief Function pointer type for generating a raw `int64_t` value from a
+ * mutable seed.
  */
 /**
  * @typedef prng_u_f
- * @brief Function pointer type for generating a raw `uint64_t` value from a mutable seed.
+ * @brief Function pointer type for generating a raw `uint64_t` value from a
+ * mutable seed.
  */
 /**
  * @typedef prng_d_f
- * @brief Function pointer type for generating a raw `double` value from a mutable seed.
+ * @brief Function pointer type for generating a raw `double` value from a
+ * mutable seed.
  */
 #define X(id, type, prefix, format) \
-typedef type (*prng_##prefix##_f)(size_t *seed);
-    TYPE_DEFINITION_PARAM
+  typedef type (*prng_##prefix##_f)(size_t * seed);
+TYPE_DEFINITION_PARAM
 #undef X
 
 /**
  * @typedef prng_range_b_f
- * @brief Function pointer type for generating a `bool` value within `[min, max]`.
+ * @brief Function pointer type for generating a `bool` value within `[min,
+ * max]`.
  */
 /**
  * @typedef prng_range_i_f
- * @brief Function pointer type for generating an `int64_t` value within `[min, max]`.
+ * @brief Function pointer type for generating an `int64_t` value within `[min,
+ * max]`.
  */
 /**
  * @typedef prng_range_u_f
- * @brief Function pointer type for generating a `uint64_t` value within `[min, max]`.
+ * @brief Function pointer type for generating a `uint64_t` value within `[min,
+ * max]`.
  */
 /**
  * @typedef prng_range_d_f
- * @brief Function pointer type for generating a `double` value within `[min, max]`.
+ * @brief Function pointer type for generating a `double` value within `[min,
+ * max]`.
  */
 #define X(id, type, prefix, format) \
-typedef type (*prng_range_##prefix##_f)(size_t *seed, type min, type max);
-    TYPE_DEFINITION_PARAM
+  typedef type (*prng_range_##prefix##_f)(size_t * seed, type min, type max);
+TYPE_DEFINITION_PARAM
 #undef X
 
 /**
- * @brief Advances the seed state and extracts a raw 64-bit value using SplitMix64.
+ * @brief Advances the seed state and extracts a raw 64-bit value using
+ * SplitMix64.
  * @param[in,out] seed Pointer to the mutable PRNG state.
  * @return 64-bit pseudo-random value, or `UINT64_MAX` if `seed` is `NULL`.
  */
@@ -144,7 +158,8 @@ double prng_next_gaussian_std(size_t *seed_ptr);
 /* --- Bounded Range Generators --- */
 
 /**
- * @brief Generates a signed 64-bit integer bounded between `min` and `max` (inclusive).
+ * @brief Generates a signed 64-bit integer bounded between `min` and `max`
+ * (inclusive).
  * @param[in,out] seed Pointer to the mutable PRNG state.
  * @param[in]     min  Lower bound (inclusive).
  * @param[in]     max  Upper bound (inclusive).
@@ -153,7 +168,8 @@ double prng_next_gaussian_std(size_t *seed_ptr);
 int64_t prng_range_int64(size_t *seed, int64_t min, int64_t max);
 
 /**
- * @brief Generates an unsigned 64-bit integer bounded between `min` and `max` (inclusive).
+ * @brief Generates an unsigned 64-bit integer bounded between `min` and `max`
+ * (inclusive).
  * @param[in,out] seed Pointer to the mutable PRNG state.
  * @param[in]     min  Lower bound (inclusive).
  * @param[in]     max  Upper bound (inclusive).
@@ -170,8 +186,7 @@ uint64_t prng_range_uint64(size_t *seed, uint64_t min, uint64_t max);
  */
 double prng_range_double(size_t *seed, double min, double max);
 
-
 double prng_gaussian_range(size_t *seed_ptr, double min, double max);
 /** @} */
 
-#endif // __PRNG_H__
+#endif  // __PRNG_H__
