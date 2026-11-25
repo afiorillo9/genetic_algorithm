@@ -369,14 +369,6 @@ ga_status_t ga_init(ga_t *ga, void* user_data) {
         if(status != GA_OK)
             return status;
     }
-    
-        /*
-    size_t size = ga->pop.size * ga->ch_config.length;
-    for (size_t i = 0; i < size; i++) {
-        size_t pos = i % ga->ch_config.length;
-        gene_init(seed, &ga->ch_config.specs[pos], prng_dispatcher, &ga->pop.chromosomes[i]);
-    }
-    */
     return GA_OK;
 }
 
@@ -708,29 +700,23 @@ ga_status_t ga_run(ga_t *ga, const ga_step_f *pipeline, size_t generations, void
         return GA_ERR_NULL_POINTER;
     }
     
-    int status = 0;
+    ga_status_t status = GA_OK;
     const ga_step_f *pipe = GA_PIPELINE_DEFAULT;
-    if (pipeline != NULL) {
+    if (pipeline != NULL) 
         pipe = pipeline;
-    }
     
-    status = ga_history_grow(ga, generations);
-    if (status != 0) {
+    if((status = ga_history_grow(ga, generations)) != GA_OK)
         return status;
-    }
 
     for (size_t i = 0; i < generations; i++) {
         const ga_step_f *exec_function = pipe;
         while (*exec_function != NULL) {
-            status = (*exec_function)(ga, user_data);
-            if (status != 0) {
+            if((status = (*exec_function)(ga, user_data)) != GA_OK)
                 return status;
-            }
             exec_function++;
         }
-        if (status != 0) {
+        if (status != 0)
             return status;
-        }
         ga_update_history(ga, user_data);
     }
     return GA_OK;
