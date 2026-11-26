@@ -1,50 +1,50 @@
 /**
  * @file tsp.c
- * @brief 
- * @details 
- * 
+ * @brief Travelling Salesman Problem (TSP) solved with a Genetic Algorithm and pruned Brute Force.
+ * @details Solves a 12-city symmetric TSP instance using an 11-gene permutation chromosome
+ *          with fixed start/end city 0, OX1 crossover, inversion mutation, and 50 generations,
+ *          comparing runtime and tour length against a branch-and-bound brute-force search.
+ *
  * --- COPYRIGHT & LICENSE ---
  * @author Angelo Fiorillo <angelofiorillo@hotmail.com>
  * @copyright 2026 Angelo Fiorillo
  * @license GPLv3
- * 
+ *
  * --- HISTORY ---
  * @version 0.1.0
  * @date 26-11-20
- * @last_modified 26-11-20 
+ * @last_modified 26-11-26
  * @last_modifier Angelo Fiorillo
- * 
+ *
  * --- MAIN FEATURES ---
- * - [1...]
- * - [2...]
- * - [3...]
- * 
- * @note []
+ * - Permutation-based GA pipeline (init_permutation, tournament-3 selection, OX1 crossover, inversion mutation)
+ * - Closed-tour fitness evaluation with fixed origin city 0 and negative total distance objective
+ * - Exact branch-and-bound brute-force solver with execution timing comparison
+ *
+ * @note Brute force is guarded by TSP_BF_MAX_CITIES (13) to avoid combinatorial blow-up.
  */
 
-
-
-#include"gene.h"
-#include"ga_init.h"
-#include"ga_parent_selection.h"
-#include"ga_crossover.h"
-#include"ga_mutation.h"
-#include"ga_survivor_selection.h"
-#include"ga_engine.h"
-#include<stdio.h>
-#include <time.h>
 #include <float.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
 
-
+#include "gene.h"
+#include "ga_init.h"
+#include "ga_parent_selection.h"
+#include "ga_crossover.h"
+#include "ga_mutation.h"
+#include "ga_survivor_selection.h"
+#include "ga_engine.h"
 
 // ============================= DEFINITION PROBLEM =================================
 
-#define TSP_CITIES 12         
+#define TSP_CITIES 12
 #define TSP_PERM_LEN (TSP_CITIES - 1)
-#define TSP_BF_MAX_CITIES 13 
+#define TSP_BF_MAX_CITIES 13
 
 typedef struct {
-    const double *dist; 
+    const double *dist;
     size_t num_cities;
 } tsp_problem_t;
 
@@ -73,7 +73,7 @@ static const double tsp_dist[17 * 17] = {
 
 static const double tsp_dist[TSP_CITIES * TSP_CITIES] = {
     /*  0    1     2     3     4     5     6     7     8     9    10    11  */
-     0.0, 12.0, 18.0, 25.0, 30.0, 22.0, 14.0, 19.0, 27.0, 16.0, 21.0, 24.0, 
+     0.0, 12.0, 18.0, 25.0, 30.0, 22.0, 14.0, 19.0, 27.0, 16.0, 21.0, 24.0,
     12.0,  0.0, 10.0, 20.0, 28.0, 24.0, 16.0, 21.0, 23.0, 14.0, 19.0, 22.0,  /*  1 */
     18.0, 10.0,  0.0, 15.0, 22.0, 19.0, 13.0, 17.0, 20.0, 11.0, 16.0, 18.0,  /*  2 */
     25.0, 20.0, 15.0,  0.0, 11.0, 14.0, 18.0, 12.0, 16.0, 17.0, 13.0, 15.0,  /*  3 */
@@ -95,7 +95,6 @@ static tsp_problem_t tsp_problem = {
 static inline double tsp_edge_cost(const tsp_problem_t *prob, size_t u, size_t v) {
     return prob->dist[u * prob->num_cities + v];
 }
-
 
 double tsp_fitness(gene_t *chromosome, ch_config_t *ch_config, void *user_data) {
     const tsp_problem_t *prob = (user_data != NULL) ? (const tsp_problem_t *)user_data : &tsp_problem;
@@ -121,7 +120,6 @@ double tsp_fitness(gene_t *chromosome, ch_config_t *ch_config, void *user_data) 
     total_dist += tsp_edge_cost(prob, prev_city, 0);
     return -total_dist;
 }
-
 
 // ===================================== SETTING GA =====================================
 ga_methods_t methods = {
@@ -166,11 +164,11 @@ ga_seed_pool_t seed_pool = {
 };
 
 ga_pipeline_t pipeline[] = {
-    {ga_parent_selection,NULL},
-    {ga_crossover,NULL},
-    {ga_mutation,NULL},
-    {ga_survivor_selection,NULL},
-    {ga_fitness,&tsp_problem},
+    {ga_parent_selection, NULL},
+    {ga_crossover, NULL},
+    {ga_mutation, NULL},
+    {ga_survivor_selection, NULL},
+    {ga_fitness, &tsp_problem},
 };
 // ========================================================================================
 
@@ -252,7 +250,6 @@ static tsp_bf_result_t tsp_bruteforce(const tsp_problem_t *prob) {
 }
 // ========================================================================================
 
-
 int main(void) {
     struct timespec ga_start, ga_end;
     struct timespec run_start, run_end;
@@ -279,16 +276,9 @@ int main(void) {
         fprintf(stderr, "ga_init error: %s\n", ga_strerror(status));
         ga_destroy(ga);
         return EXIT_FAILURE;
-    }    
-    /*
-    if((status = ga_fitness(ga, &tsp_problem)) != GA_OK){
-        fprintf(stderr, "initial ga_fitness error: %s\n", ga_strerror(status));
-        ga_destroy(ga);
-        return EXIT_FAILURE;
     }
-    */
 
-    size_t pipeline_size = sizeof(pipeline)/sizeof(pipeline[0]);
+    size_t pipeline_size = sizeof(pipeline) / sizeof(pipeline[0]);
     clock_gettime(CLOCK_MONOTONIC, &run_start);
     if ((status = ga_run(ga, pipeline, pipeline_size, 50, NULL)) != GA_OK) {
         fprintf(stderr, "\n%s", ga_strerror(status));
@@ -309,15 +299,15 @@ int main(void) {
     double ga_run_ms = elapsed_ms(&run_start, &run_end);
     double bf_ms = elapsed_ms(&bf_start, &bf_end);
 
-    printf("=== Risultati TSP (citta': %zu, lunghezza cromosoma: %zu) ===\n",tsp_problem.num_cities, config.length);
-    printf("GA tempo totale : %.4f ms (create + init + run + destroy)\n", ga_total_ms);
-    printf("GA solo run     : %.4f ms\n", ga_run_ms);
+    printf("=== TSP results(city: %zu, chromosome length: %zu) ===\n", tsp_problem.num_cities, config.length);
+    printf("GA total time   : %.4f ms (create + init + run + destroy)\n", ga_total_ms);
+    printf("GA run time     : %.4f ms\n", ga_run_ms);
     if (bf.ran) {
         printf("Brute Force     : %.4f ms (tour valutati: %llu)\n",
                bf_ms, (unsigned long long)bf.evaluated_tours);
-        printf("Distanza ottima : %.4f\n", bf.best_distance);
+        printf("Best distance : %.4f\n", bf.best_distance);
     } else {
-        printf("Brute Force     : saltato (num_cities > %d)\n", TSP_BF_MAX_CITIES);
+        printf("Brute Force     :  (num_cities > %d)\n", TSP_BF_MAX_CITIES);
     }
 
     return EXIT_SUCCESS;

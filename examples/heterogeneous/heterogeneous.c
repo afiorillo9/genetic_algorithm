@@ -347,7 +347,7 @@ int main(void) {
     print_hyperparams("Baseline no opt", &baseline_hp, &baseline_eval);
     for (size_t s = 0; s < HPO_NUM_PHASES; s++) {
         char label[64];
-        snprintf(label, sizeof(label), "Fase %zu (Generations %zu)", s + 1, target_gens[s]);
+        snprintf(label, sizeof(label), "Phase %zu (Generations %zu)", s + 1, target_gens[s]);
         printf("\n");
         print_hyperparams(label, &phase_hps[s], &phase_evals[s]);
     }

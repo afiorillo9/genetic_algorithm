@@ -22,8 +22,8 @@
  * @note []
  */
 
-#ifndef __GA_INIT_H__
-#define __GA_INIT_H__
+#ifndef GA_INIT_H__
+#define GA_INIT_H__
 
 #include "ga_engine.h"
 #include "ga_error.h"
@@ -42,4 +42,4 @@ ga_status_t init_random(gene_t* chromosome, ch_config_t* ch_config,
 ga_status_t init_permutation(gene_t* chromosome, ch_config_t* ch_config,
                              void* user_data);
 
-#endif  // __GA_INIT_H__
+#endif  // GA_INIT_H__

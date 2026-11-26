@@ -32,8 +32,8 @@
  * external implementation maps.
  */
 
-#ifndef __GA_ERROR_H__
-#define __GA_ERROR_H__
+#ifndef GA_ERROR_H__
+#define GA_ERROR_H__
 
 /**
  * @brief Master X-Macro registry of GA status and error codes paired with
@@ -73,4 +73,4 @@ const char *ga_strerror(ga_status_t status);
 
 /** @} */
 
-#endif  // __GA_ERROR_H__
+#endif  // GA_ERROR_H__

@@ -51,7 +51,7 @@
  * @return `GA_OK` on success, or `GA_ERR_NULL_POINTER` if any pointer argument
  * is `NULL`.
  */
-static ga_status_t _ga_crossover_single_point(gene_t *parent_a,
+static ga_status_t crossover_single_point(gene_t *parent_a,
                                               gene_t *parent_b, gene_t *child_a,
                                               gene_t *child_b,
                                               ch_config_t *ch_config,
@@ -91,7 +91,7 @@ static ga_status_t _ga_crossover_single_point(gene_t *parent_a,
  * `GA_ERR_INVALID_PARAM` if `points_size > ch_config->length` or the last cut
  * index is out of bounds.
  */
-static ga_status_t _ga_crossover_k_point(gene_t *parent_a, gene_t *parent_b,
+static ga_status_t crossover_k_point(gene_t *parent_a, gene_t *parent_b,
                                          gene_t *child_a, gene_t *child_b,
                                          ch_config_t *ch_config,
                                          const size_t *points,
@@ -143,7 +143,7 @@ ga_status_t ga_crossover_single_point(gene_t *parent_a, gene_t *parent_b,
     return GA_ERR_NULL_POINTER;
 
   size_t point = ch_config->length / 2;
-  return _ga_crossover_single_point(parent_a, parent_b, child_a, child_b,
+  return crossover_single_point(parent_a, parent_b, child_a, child_b,
                                     ch_config, point);
 }
 
@@ -183,7 +183,7 @@ ga_status_t ga_crossover_single_point_uniform_random(
   }
 
   size_t point = 1 + (size_t)prng(seed_ptr, 0, ch_config->length - 2);
-  return _ga_crossover_single_point(parent_a, parent_b, child_a, child_b,
+  return crossover_single_point(parent_a, parent_b, child_a, child_b,
                                     ch_config, point);
 }
 
@@ -215,7 +215,7 @@ ga_status_t ga_crossover_double_point(gene_t *parent_a, gene_t *parent_b,
   size_t points[2] = {0};
   points[0] = ch_config->length / 3;
   points[1] = points[0] * 2;
-  return _ga_crossover_k_point(parent_a, parent_b, child_a, child_b, ch_config,
+  return crossover_k_point(parent_a, parent_b, child_a, child_b, ch_config,
                                points, 2);
 }
 
@@ -248,7 +248,7 @@ ga_status_t ga_crossover_triple_point(gene_t *parent_a, gene_t *parent_b,
   points[0] = ch_config->length / 4;
   points[1] = points[0] * 2;
   points[2] = points[0] * 3;
-  return _ga_crossover_k_point(parent_a, parent_b, child_a, child_b, ch_config,
+  return crossover_k_point(parent_a, parent_b, child_a, child_b, ch_config,
                                points, 3);
 }
 

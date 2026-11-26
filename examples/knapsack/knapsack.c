@@ -1,7 +1,9 @@
 /**
  * @file knapsack.c
- * @brief
- * @details
+ * @brief 0/1 Knapsack problem solved with a Genetic Algorithm and compared against Brute Force.
+ * @details Models a 24-item capacity-constrained knapsack problem using a 24-bit boolean
+ *          chromosome with linear excess-weight penalty, running a 10-generation GA pipeline
+ *          and benchmarking execution time against an exhaustive bitmask search.
  *
  * --- COPYRIGHT & LICENSE ---
  * @author Angelo Fiorillo <angelofiorillo@hotmail.com>
@@ -11,18 +13,20 @@
  * --- HISTORY ---
  * @version 0.1.0
  * @date 26-11-20
- * @last_modified 26-11-20
+ * @last_modified 26-11-26
  * @last_modifier Angelo Fiorillo
  *
  * --- MAIN FEATURES ---
- * - [1...]
- * - [2...]
- * - [3...]
+ * - 24-gene GENE_BOOL chromosome encoding item selection with capacity penalty fitness
+ * - Configurable GA pipeline (tournament-3 selection, single-point crossover, URR mutation, tournament survivor selection)
+ * - Exhaustive brute-force solver and monotonic clock timing comparison between GA and brute force
  *
- * @note []
+ * @note Uses a fixed 24-item weight/value dataset with capacity 15.0 and penalty_per_unit 10.0.
  */
 
 #include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
 
 #include "ga_crossover.h"
 #include "ga_engine.h"
@@ -31,10 +35,8 @@
 #include "ga_parent_selection.h"
 #include "ga_survivor_selection.h"
 
-// ============================= DEFINITION PROBLEM
-// =================================
-
 #define KNAPSACK_ITEMS 24
+
 typedef struct {
   const double *weights;
   const double *values;
@@ -86,8 +88,6 @@ double knapsack_fitness(gene_t *chromosome, ch_config_t *ch_config,
 
 //=======================================================================================
 
-// ===================================== SETTING GA
-// =====================================
 ga_methods_t methods = {.init = init_random,
                         .fitness = knapsack_fitness,
                         .parent_selection = ga_parent_selection_tournament_3,
@@ -171,9 +171,7 @@ static knapsack_bf_result_t knapsack_bruteforce(
   return res;
 }
 
-//=======================
-
-#include <time.h>
+//============================================================================
 
 int main(void) {
   struct timespec ga_start, ga_end;
@@ -181,7 +179,7 @@ int main(void) {
   struct timespec bf_start, bf_end;
   ga_t *ga = NULL;
   ga_status_t status = GA_OK;
-  srand(time(NULL));
+  srand((unsigned int)time(NULL));
   clock_gettime(CLOCK_MONOTONIC, &ga_start);
   if ((status = ga_create(500, &methods, &config, &params, &seed_pool, &ga)) !=
       GA_OK) {
@@ -196,18 +194,11 @@ int main(void) {
 
   ga_init(ga, &init_ctx);
 
-  /*
-  if((status = ga_fitness(ga, &knapsack_problem)) != GA_OK){
-      fprintf(stderr, "initial ga_fitness error: %s\n", ga_strerror(status));
-      ga_destroy(ga);
-      return EXIT_FAILURE;
-  }
-  */
-
   size_t pipeline_size = sizeof(pipeline) / sizeof(pipeline[0]);
   clock_gettime(CLOCK_MONOTONIC, &run_start);
   if ((status = ga_run(ga, pipeline, pipeline_size, 10, NULL)) != GA_OK) {
     fprintf(stderr, "\n %s", ga_strerror(status));
+    ga_destroy(ga);
     return 1;
   }
   clock_gettime(CLOCK_MONOTONIC, &run_end);
@@ -224,14 +215,14 @@ int main(void) {
   double ga_run_ms = elapsed_ms(&run_start, &run_end);
   double bf_ms = elapsed_ms(&bf_start, &bf_end);
 
-  printf("=== Risultati Knapsack (oggetti: %zu, capacita: %.1f) ===\n",
+  printf("=== Knapsack results (objects: %zu, capacity: %.1f) ===\n",
          knapsack_problem.count, knapsack_problem.capacity);
-  printf("GA tempo totale : %.4f ms (create + init + run + destroy)\n",
+  printf("GA total time   : %.4f ms (create + init + run + destroy)\n",
          ga_total_ms);
-  printf("GA solo run     : %.4f ms\n", ga_run_ms);
+  printf("GA run time     : %.4f ms\n", ga_run_ms);
   printf("Brute Force     : %.4f ms\n", bf_ms);
   printf("\n");
-  printf("Brute force val : %.4f (peso: %.2f / %.2f)\n", bf.best_value,
+  printf("Brute force val : %.4f (weight: %.2f / %.2f)\n", bf.best_value,
          bf.best_weight, knapsack_problem.capacity);
 
   return EXIT_SUCCESS;

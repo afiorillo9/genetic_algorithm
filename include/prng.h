@@ -36,8 +36,8 @@
  * initializations.
  */
 
-#ifndef __PRNG_H__
-#define __PRNG_H__
+#ifndef PRNG_H__
+#define PRNG_H__
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -189,4 +189,4 @@ double prng_range_double(size_t *seed, double min, double max);
 double prng_gaussian_range(size_t *seed_ptr, double min, double max);
 /** @} */
 
-#endif  // __PRNG_H__
+#endif  // PRNG_H__

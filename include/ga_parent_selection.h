@@ -26,8 +26,8 @@
  * signature.
  */
 
-#ifndef __GA_PARENT_SELECTION__
-#define __GA_PARENT_SELECTION__
+#ifndef GA_PARENT_SELECTION__
+#define GA_PARENT_SELECTION__
 
 #include "chromosome.h"
 #include "ga_error.h"
@@ -97,4 +97,4 @@ ga_status_t ga_parent_selection_tournament_4(double *fitness_scores,
                                              size_t size, size_t *index_list,
                                              size_t *count, void *user_data);
 
-#endif  // __GA_PARENT_SELECTION__
+#endif  // GA_PARENT_SELECTION__
