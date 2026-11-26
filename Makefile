@@ -148,5 +148,5 @@ coverage:
 
 # Pulizia completa
 clean:
-	rm -rf $(OBJDIR) $(BINDIR) $(TARGET_NAME) coverage_report *.gcno *.gcda *.info
+	rm -rf $(OBJDIR) $(BINDIR) $(TARGET_NAME) coverage_report *.gcno *.gcda *.info *.csv *.png examples/heterogeneous/*.csv examples/heterogeneous/*.png
 	@echo "-> Pulizia completata."
