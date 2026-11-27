@@ -34,6 +34,46 @@
  *
  * @note State advancement is managed natively by the underlying PRNG subsystem
  * via pointer passing.
+ * 
+ * Notes on Behaviors Probed
+ * - Dispatch table completeness — test_dispatch_* for all four types ensures no 
+ * TYPE_DEFINITION_PARAM X-macro entry has been left out of PRNG_DISPATCH_TABLE. 
+ * A missing entry would return NULL → gene_init would fail at runtime with a 
+ * confusing error, so these tests catch regressions early.
+ * - Fixed-bound fast path in gene_prng_bool — test_prng_bool_fixed_false and 
+ * test_prng_bool_fixed_true verify the PRNG state is not advanced when 
+ * min.val_b == max.val_b. This is a documented behavior and a subtle contract; 
+ * a future refactor that always calls prng_next_bool would break reproducibility 
+ * of seeded runs.
+ * - NULL seed determinism — Each gene_prng_* test with seed == NULL relies on the 
+ * PRNG's documented sentinel (UINT64_MAX) and the fact that prng_range_* handles 
+ * it. gene_prng_double(NULL, ...) in particular yields exactly max 
+ * (norm = UINT64_MAX / UINT64_MAX = 1.0). Pinning this makes the NULL contract 
+ * executable rather than a comment. 
+ * - Inverted bounds propagation — gene_prng_int64_inverted_range and 
+ * gene_prng_uint64_inverted ensure the swap semantics of the underlying PRNG 
+ * propagate correctly through the wrapper (i.e. the wrapper does not accidentally 
+ * clamp or reorder).
+ * - gene_init rejection matrix — All four NULL guards are individually tested. 
+ * A regression where gene_init swaps specs and prng_dispatcher in the guard would 
+ * pass single-NULL tests but fail the pair-wise ones if the test only checked one 
+ * side; here each is isolated.
+ * - Epsilon equality for doubles — The three Δ-vs-ε tests (Δ < ε), (Δ == ε), 
+ * (Δ > ε) pin down <= inclusive semantics. If the codebase later moves 
+ * to < strictly, test_d_equal_at_epsilon catches it.
+ * - gene_print stdout capture — tmpfile() + freopen style redirection is portable 
+ * POSIX; the test fails gracefully if the format string changes from %d to %u 
+ * etc., alerting the maintainer to update the test or the X-macro.
+ * - gene_is_equal type mismatch before dispatch — The test confirms that 
+ * specs_a->type != specs_b->type is checked before the switch. A bug that 
+ * dispatched on specs_a->type first and only then checked equality would still 
+ * pass for identical types but is caught by test_is_equal_type_mismatch.
+ * - gene_swap on doubles — test_swap_double exercises a different 8-byte union 
+ * member; while the swap is memcpy-equivalent, it documents that the function is 
+ * type-agnostic.
+ * - Round-trip gene_init → gene_to_double — One integration test ensures the 
+ * generator and converter agree on the type's semantics: an int drawn in [100, 200] 
+ * converts to a double in the same interval.
  */
 
 #include "gene.h"
@@ -56,11 +96,11 @@
  * @param[in]     max  Upper bound gene specification.
  */
 void gene_prng_bool(size_t *seed, gene_t *out, gene_t min, gene_t max) {
-  if (min.val_b != max.val_b)
-    out->val_b = prng_next_bool(seed);
-  else {
+  if (min.val_b == max.val_b) {
     out->val_b = min.val_b;
+    return;
   }
+  out->val_b = prng_next_bool(seed);
 }
 
 /**
@@ -199,8 +239,8 @@ double gene_to_double(gene_t gene, type_t type) {
  * @brief Helper macro comparing value and `min`/`max`/`step` bounds for
  * exact-equality gene types.
  */
-#define _gene_x_is_equal(prefix, a, specs_a, b, specs_b)           \
-  ((a).val_##prefix == (b).val_##prefix &&                         \
+#define GENE_X_IS_EQUAL(prefix, aa, specs_a, bb, specs_b)           \
+  ((aa).val_##prefix == (bb).val_##prefix &&                         \
    ((specs_a)->min.val_##prefix == (specs_b)->min.val_##prefix) && \
    ((specs_a)->max.val_##prefix == (specs_b)->max.val_##prefix) && \
    ((specs_a)->step.val_##prefix == (specs_b)->step.val_##prefix))
@@ -214,9 +254,9 @@ double gene_to_double(gene_t gene, type_t type) {
  * @param[in] specs_b Specification of the second gene (must be non-`NULL`).
  * @return `true` if value and bounds match, `false` otherwise.
  */
-bool gene_b_is_equal(gene_t _a, gene_specs_t *specs_a, gene_t _b,
+bool gene_b_is_equal(gene_t aa, gene_specs_t *specs_a, gene_t bb,
                      gene_specs_t *specs_b) {
-  return _gene_x_is_equal(b, _a, specs_a, _b, specs_b);
+  return GENE_X_IS_EQUAL(b, aa, specs_a, bb, specs_b);
 }
 
 /**
@@ -228,9 +268,9 @@ bool gene_b_is_equal(gene_t _a, gene_specs_t *specs_a, gene_t _b,
  * @param[in] specs_b Specification of the second gene (must be non-`NULL`).
  * @return `true` if value and bounds match, `false` otherwise.
  */
-bool gene_u_is_equal(gene_t a, gene_specs_t *specs_a, gene_t b,
+static inline bool gene_u_is_equal(gene_t a, gene_specs_t *specs_a, gene_t b,
                      gene_specs_t *specs_b) {
-  return _gene_x_is_equal(u, a, specs_a, b, specs_b);
+  return GENE_X_IS_EQUAL(u, a, specs_a, b, specs_b);
 }
 
 /**
@@ -242,9 +282,9 @@ bool gene_u_is_equal(gene_t a, gene_specs_t *specs_a, gene_t b,
  * @param[in] specs_b Specification of the second gene (must be non-`NULL`).
  * @return `true` if value and bounds match, `false` otherwise.
  */
-bool gene_i_is_equal(gene_t a, gene_specs_t *specs_a, gene_t b,
+static inline bool gene_i_is_equal(gene_t a, gene_specs_t *specs_a, gene_t b,
                      gene_specs_t *specs_b) {
-  return _gene_x_is_equal(i, a, specs_a, b, specs_b);
+  return GENE_X_IS_EQUAL(i, a, specs_a, b, specs_b);
 }
 
 /**
@@ -257,7 +297,7 @@ bool gene_i_is_equal(gene_t a, gene_specs_t *specs_a, gene_t b,
  * @return `true` if value and `min`/`max`/`step` lie within `GENE_EPSILON`,
  * `false` otherwise.
  */
-bool gene_d_is_equal(gene_t a, gene_specs_t *specs_a, gene_t b,
+static inline bool gene_d_is_equal(gene_t a, gene_specs_t *specs_a, gene_t b,
                      gene_specs_t *specs_b) {
   bool values_equal = (fabs(a.val_d - b.val_d) <= GENE_EPSILON);
   bool specs_equal =

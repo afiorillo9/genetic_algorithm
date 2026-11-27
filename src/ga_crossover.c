@@ -345,7 +345,7 @@ ga_status_t ga_crossover_triple_point(gene_t *parent_a, gene_t *parent_b,
  *       parent" pass (useful for randomization, though not typical OX1).
  * @see ga_crossover_permutation
  */
-ga_status_t order_crossover_ox1(const gene_t *parent_a, const gene_t *parent_b,
+static inline ga_status_t order_crossover_ox1(const gene_t *parent_a, const gene_t *parent_b,
                                 gene_t *child_a, gene_t *child_b, size_t length,
                                 size_t cut1, size_t cut2) {
   bool *seen_a = calloc(length, sizeof(*seen_a));

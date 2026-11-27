@@ -30,7 +30,7 @@
 #include "ga_engine.h"
 #include "ga_parent_selection.h"
 
-ga_status_t ga_copy_chromosome(gene_t *dst, const gene_t *src,
+static inline ga_status_t ga_copy_chromosome(gene_t *dst, const gene_t *src,
                                size_t ch_length) {
   if (dst == NULL || src == NULL) {
     return GA_ERR_NULL_POINTER;
@@ -55,7 +55,7 @@ ga_status_t ga_survivor_selection_random(gene_t *pop, double *fitness_scores,
       ch_length == 0) {
     return GA_ERR_NULL_POINTER;
   }
-  if (pop_size == 0 || new_gen_count == 0 || new_gen_count > pop_size) {
+  if (pop_size == 0 || new_gen_count == 0 || new_gen_count >= pop_size) {
     return GA_ERR_INVALID_PARAM;
   }
 

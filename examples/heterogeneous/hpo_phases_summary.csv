@@ -1,5 +1,0 @@
-phase,generation,fitness,train_mse,val_mse,use_standardization,use_momentum,lr_exponent,poly_degree,batch_size,epochs,lr_mantissa,l2_lambda,momentum_beta,learning_rate
-1,1,-14.483610,23.068725,13.827610,false,true,-6,4,31,112,0.567507,1.035856,0.134633,5.6750666e-07
-2,20,-5.554159,7.713511,4.892659,true,true,-1,4,17,123,0.537108,0.085459,0.686497,0.053710812
-3,60,-3.355226,4.820946,2.424726,true,true,-1,6,4,61,0.537108,0.085459,0.475534,0.053710812
-4,180,-1.827566,3.123494,0.996566,true,true,-1,5,4,162,0.606022,0.009320,0.475534,0.06060219

@@ -95,7 +95,7 @@ gene_t *ga_get_chromosome(gene_t *pop, size_t pop_size, size_t ch_length,
  * @param[in,out] ch_config Chromosome configuration to destroy (safe if
  * `NULL`).
  */
-void ga_config_destroy(ch_config_t *ch_config) {
+static inline void ga_config_destroy(ch_config_t *ch_config) {
   if (ch_config != NULL) {
     free(ch_config->specs);
     ch_config->specs = NULL;
@@ -107,13 +107,14 @@ void ga_config_destroy(ch_config_t *ch_config) {
  * resets pointers to `NULL`.
  * @param[in,out] pop Population structure to destroy (safe if `NULL`).
  */
-void ga_population_destroy(ga_population_t *pop) {
+static inline void ga_population_destroy(ga_population_t *pop) {
   if (pop != NULL) {
     free(pop->block);
     pop->fitness_scores = NULL;
     pop->chromosomes = NULL;
     pop->new_gen = NULL;
     pop->new_fitness_scores = NULL;
+    pop->block = NULL;
   }
 }
 
@@ -121,7 +122,7 @@ void ga_population_destroy(ga_population_t *pop) {
  * @brief Releases all statistical history arrays and resets pointers to `NULL`.
  * @param[in,out] history History structure to destroy (safe if `NULL`).
  */
-void ga_history_destroy(ga_history_t *history) {
+static inline void ga_history_destroy(ga_history_t *history) {
   if (history != NULL) {
     free(history->block);
     history->block = NULL;
@@ -133,7 +134,7 @@ void ga_history_destroy(ga_history_t *history) {
  * fields.
  * @param[in,out] params GA parameters structure to destroy (safe if `NULL`).
  */
-void ga_params_destroy(ga_params_t *params) {
+static inline void ga_params_destroy(ga_params_t *params) {
   if (params != NULL) {
     free(params->parent_selection_indices);
     params->mutation_rate = 0.0;
@@ -148,7 +149,7 @@ void ga_params_destroy(ga_params_t *params) {
  * pointer.
  * @param[in,out] seed_pool Seed pool structure to destroy (safe if `NULL`).
  */
-void ga_seed_pool_destroy(ga_seed_pool_t *seed_pool) {
+static inline void ga_seed_pool_destroy(ga_seed_pool_t *seed_pool) {
   if (seed_pool != NULL) {
     free(seed_pool->seeds);
     seed_pool->capacity = 0;
@@ -306,15 +307,18 @@ ga_status_t ga_create(size_t population_size, const ga_methods_t *methods,
   ga_t *ga = calloc(1, sizeof(ga_t));
   if (ga == NULL) return GA_ERR_ALLOCATION_FAILED;
 
-  if ((status = ga_methods_init(ga, methods)) != GA_OK) goto ERROR_CLEANUP;
-  if ((status = ga_params_init(ga, params, population_size)) != GA_OK)
-    goto ERROR_CLEANUP;
-  if ((status = ga_config_init(ga, ch_config)) != GA_OK) goto ERROR_CLEANUP;
-  if ((status = ga_population_init(ga, ch_config->length, population_size)) !=
-      GA_OK)
-    goto ERROR_CLEANUP;
-  if ((status = ga_history_init(ga)) != GA_OK) goto ERROR_CLEANUP;
-  if ((status = ga_seed_pool_init(ga, seed_pool)) != GA_OK) goto ERROR_CLEANUP;
+  status = ga_methods_init(ga, methods);
+  if(status != GA_OK) goto ERROR_CLEANUP;
+  status = ga_params_init(ga, params, population_size);
+  if(status != GA_OK) goto ERROR_CLEANUP;
+  status = ga_config_init(ga, ch_config); 
+  if (status != GA_OK) goto ERROR_CLEANUP;
+  status = ga_population_init(ga, ch_config->length, population_size);
+  if (status != GA_OK) goto ERROR_CLEANUP;
+  status = ga_history_init(ga);
+  if (status != GA_OK) goto ERROR_CLEANUP;
+  status = ga_seed_pool_init(ga, seed_pool);
+  if (status != GA_OK) goto ERROR_CLEANUP;
 
   *ga_out = ga;
   return GA_OK;
@@ -618,7 +622,7 @@ static void ga_history_bind_views(ga_history_t *history, size_t capacity) {
   history->std_dev = history->block + (3U * capacity);
 }
 
-ga_status_t ga_history_grow(ga_t *ga, size_t additional_generations) {
+static inline ga_status_t ga_history_grow(ga_t *ga, size_t additional_generations) {
   if (ga == NULL) {
     return GA_ERR_NULL_POINTER;
   }

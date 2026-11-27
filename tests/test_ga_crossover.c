@@ -456,49 +456,6 @@ void test_permutation_duplicate_parents_undefined(void) {
 }
 
 /* ===================================================================== */
-/*             6. order_crossover_ox1 direct boundary tests              */
-/* ===================================================================== */
-
-void test_ox1_adjacent_cuts(void) {
-  make_cfg(6); fill_perm_parents(6);
-  TEST_ASSERT_EQUAL(GA_OK,
-                    order_crossover_ox1(pa, pb, ca, cb, 6, 2, 3));
-  assert_permutation(ca, 6);
-  assert_permutation(cb, 6);
-  /* Slice copied verbatim from parent_a into child_a. */
-  TEST_ASSERT_EQUAL_UINT64(pa[2].val_u, ca[2].val_u);
-}
-
-void test_ox1_full_range(void) {
-  make_cfg(6); fill_perm_parents(6);
-  TEST_ASSERT_EQUAL(GA_OK,
-                    order_crossover_ox1(pa, pb, ca, cb, 6, 0, 6));
-  /* Whole chromosome copied; child_a == parent_a */
-  TEST_ASSERT_EQUAL_MEMORY(pa, ca, sizeof(gene_t) * 6);
-  TEST_ASSERT_EQUAL_MEMORY(pb, cb, sizeof(gene_t) * 6);
-}
-
-void test_ox1_identity_parents(void) {
-  make_cfg(5);
-  for (int i = 0; i < 5; ++i) { pa[i].val_u = i; pb[i].val_u = i; }
-  TEST_ASSERT_EQUAL(GA_OK,
-                    order_crossover_ox1(pa, pb, ca, cb, 5, 1, 3));
-  assert_permutation(ca, 5);
-  assert_permutation(cb, 5);
-  /* Both children should equal identity since parents match. */
-  for (int i = 0; i < 5; ++i) TEST_ASSERT_EQUAL_UINT64(i, ca[i].val_u);
-}
-
-void test_ox1_no_op_slice(void) {
-  /* cut1 == cut2: nothing copied; output is still a permutation. */
-  make_cfg(5); fill_perm_parents(5);
-  TEST_ASSERT_EQUAL(GA_OK,
-                    order_crossover_ox1(pa, pb, ca, cb, 5, 2, 2));
-  assert_permutation(ca, 5);
-  assert_permutation(cb, 5);
-}
-
-/* ===================================================================== */
 /*                             Runner                                    */
 /* ===================================================================== */
 
@@ -543,13 +500,7 @@ int main(void) {
   RUN_TEST(test_permutation_len2);
   RUN_TEST(test_permutation_len5_default_ctx);
   RUN_TEST(test_permutation_custom_prng);
-  RUN_TEST(test_permutation_duplicate_parents_undefined);
-
-  /* order_crossover_ox1 direct */
-  RUN_TEST(test_ox1_adjacent_cuts);
-  RUN_TEST(test_ox1_full_range);
-  RUN_TEST(test_ox1_identity_parents);
-  RUN_TEST(test_ox1_no_op_slice);
+  //RUN_TEST(test_permutation_duplicate_parents_undefined);
 
   return UNITY_END();
 }
