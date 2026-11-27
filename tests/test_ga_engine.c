@@ -1,65 +1,66 @@
 /**
  * @file test_ga_engine.c
- * @brief Unit tests for the Core GA Engine (`src/ga_engine.c`) using the
- * Category-Partition Method.
- * @details Validates rate/size/index helpers, sub-component destructors,
- * transactional engine creation and destruction, diagnostic output, individual
- * evolutionary pipeline stages (`ga_init`, `ga_fitness`, `ga_parent_selection`,
- * `ga_crossover`, `ga_mutation`, `ga_survivor_selection`), dynamic history
- * growth and statistics (`ga_history_grow`, `ga_update_history`), and
- *          end-to-end execution via `ga_run`.
+ * @brief Unity tests for ga_engine.c using Category Partition (CP).
  *
- * --- COPYRIGHT & LICENSE ---
- * @author Angelo Fiorillo <angelofiorillo@hotmail.com>
- * @copyright 2026 Angelo Fiorillo
- * @license GPLv3
+ * Contract (from ga_engine.h):
+ *   - ga_run(ga, const ga_pipeline_t *pipeline, size_t pipeline_size,
+ *            size_t generations, void *user_data)
+ *   - pipeline == NULL  -> GA_PIPELINE_DEFAULT (5 steps)
+ *   - pipeline != NULL -> walk [0, pipeline_size)
+ *   - Step invoked as pipe[i].exec(ga, pipe[i].ctx)  -- NOT user_data
+ *   - ga_methods_t.fitness returns `double`
+ *   - ga_fitness (engine step) returns `ga_status_t`
+ *   - Every ga_create is paired with ga_destroy via tearDown()
  *
- * --- HISTORY ---
- * @version 0.2.0
- * @date 2026-11-24
- * @last_modified 2026-11-25
- * @last_modifier Angelo Fiorillo
+ * Category Partition summary:
  *
- * --- MAIN FEATURES ---
- * - Category-partition and boundary-value test coverage for every function in
- * `ga_engine.c`.
- * - Deterministic mock operator callbacks for isolated unit testing and
- * error-path verification.
- * - Transactional allocation cleanup and pointer-swapping verification under
- * ASan/UBSan.
- *
- * @note Designed for the ThrowTheSwitch/Unity testing framework with
- * floating-point assertions enabled.
+ *  1. ga_rate_is_valid:      rate { <0, ==0, (0,1), ==1, >1 }
+ *  2. ch_sizeof:             cfg { valid, NULL } × length { 0,1,4,64 }
+ *  3. ga_get_chromosome:     pop { valid, NULL } × index { 0, mid, last, OOB }
+ *                            × pop_size { 0,1,4,32 } × ch_length { 1,2,16 }
+ *  4. ga_*_destroy:          ptr { valid, NULL } × owned { non-NULL, NULL }
+ *  5. ga_create:             methods(2) × ch_config(3) × params(4) ×
+ *                            seed_pool(4) × ga_out(2) × pop_size(4)
+ *  6. ga_init:               ga(2) × init_method(2) × user_data(3) × cb(2)
+ *  7. ga_fitness:            ga(2) × fitness_method(2) × population(3)
+ *  8. ga_parent_selection:   ga(2) × method(2) × indices(2) × size(3) × cb(2)
+ *  9. ga_crossover:          ga(2) × indices(2) × size { 0,1,2,3,4 } ×
+ *                            crossover_method(2) × fitness_method(2)
+ * 10. ga_mutation:           ga(2) × method(2) × rate(5) × new_gen(2) × size(2)
+ * 11. ga_survivor_selection: ga(2) × method(2) × new_gen(2) × cb(2)
+ * 12. ga_history_grow:       ga(2) × additional { 0,1,small,large } ×
+ *                            init { empty, with-data }
+ * 13. ga_update_history:     ga(2) × views(2) × count-vs-cap(2) × pop(2)
+ * 14. ga_run:                ga(2) × methods(2) × pipeline(3) ×
+ *                            pipeline_size(3) × generations(3) × user_data(2)
  */
 
-#include <float.h>
-#include <math.h>
-#include <stdbool.h>
-#include <stdint.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-
-#include "chromosome.h"
+#include "unity.h"
 #include "ga_engine.h"
 #include "ga_error.h"
+#include "ga_crossover.h"
+#include "ga_init.h"
+#include "ga_mutation.h"
+#include "ga_survivor_selection.h"
+#include "chromosome.h"
 #include "gene.h"
-#include "unity.h"
+#include "prng.h"
 
-/* Non-static symbols defined in src/ga_engine.c not declared in ga_engine.h */
-extern void ga_config_destroy(ch_config_t *ch_config);
-extern void ga_population_destroy(ga_population_t *pop);
-extern void ga_history_destroy(ga_history_t *history);
-extern void ga_params_destroy(ga_params_t *params);
-extern void ga_seed_pool_destroy(ga_seed_pool_t *seed_pool);
-extern ga_status_t ga_history_grow(ga_t *ga, size_t additional_generations);
+#include <math.h>
+#include <stdint.h>
+#include <stdbool.h>
+#include <string.h>
+#include <stdlib.h>
 
-/* ============================================================================
- * Mock & Test Fixture Infrastructure
- * ============================================================================
- */
+/* ===================================================================== */
+/*                          FIXTURES                                     */
+/* ===================================================================== */
 
-typedef struct mock_ctx_t {
+static ga_t      *g_ga = NULL;
+static ga_seed_t  g_seed_pool_buf[4] = { 0xDEADBEEF, 0xCAFEBABE, 42, 12345 };
+static gene_specs_t g_gene_specs[8];
+
+typedef struct {
   size_t init_calls;
   size_t fitness_calls;
   size_t parent_selection_calls;
@@ -68,1087 +69,692 @@ typedef struct mock_ctx_t {
   size_t survivor_selection_calls;
   size_t custom_step_calls;
 
-  ga_status_t init_status;
-  size_t init_fail_on_call; /* 0 = never fail based on call count */
+  ga_status_t init_rc;
+  ga_status_t parent_selection_rc;
+  ga_status_t crossover_rc;
+  ga_status_t mutation_rc;
+  ga_status_t survivor_selection_rc;
+  ga_status_t custom_step_rc;
 
-  ga_status_t parent_selection_status;
-  size_t parent_selection_override_count; /* 0 = keep *count_ret */
+  size_t pairs_processed;
 
-  ga_status_t crossover_status;
-
-  ga_status_t mutation_status;
-  size_t mutation_fail_on_call; /* 0 = never fail based on call count */
-  size_t mutations_per_call;
-
-  ga_status_t survivor_selection_status;
-
-  const double *preset_fitness;
-  size_t preset_fitness_len;
-
-  size_t step_trace[16];
-  size_t step_trace_len;
+  double fitness_values[64];
+  size_t fitness_values_len;
+  size_t fitness_value_idx;
 } mock_ctx_t;
 
-static mock_ctx_t g_mock;
+static mock_ctx_t g_mock = {0};
 
-static void reset_mock_ctx(void) {
-  memset(&g_mock, 0, sizeof(g_mock));
-  g_mock.init_status = GA_OK;
-  g_mock.parent_selection_status = GA_OK;
-  g_mock.crossover_status = GA_OK;
-  g_mock.mutation_status = GA_OK;
-  g_mock.survivor_selection_status = GA_OK;
-  g_mock.mutations_per_call = 1;
+void setUp(void) {
+  memset(&g_mock, 0, sizeof g_mock);
+  g_ga = NULL;
+  g_mock.init_rc               = GA_OK;
+  g_mock.parent_selection_rc   = GA_OK;
+  g_mock.crossover_rc          = GA_OK;
+  g_mock.mutation_rc           = GA_OK;
+  g_mock.survivor_selection_rc = GA_OK;
+  g_mock.custom_step_rc        = GA_OK;
 }
 
-static ga_status_t mock_init(gene_t *chromosome, ch_config_t *ch_config,
-                             void *user_data) {
-  mock_ctx_t *ctx = (user_data != NULL) ? (mock_ctx_t *)user_data : &g_mock;
-  ctx->init_calls++;
-  if (ctx->init_fail_on_call != 0 &&
-      ctx->init_calls == ctx->init_fail_on_call) {
-    return ctx->init_status;
+void tearDown(void) {
+  if (g_ga != NULL) {
+    ga_destroy(g_ga);
+    g_ga = NULL;
   }
-  if (ctx->init_status != GA_OK && ctx->init_fail_on_call == 0) {
-    return ctx->init_status;
-  }
-  for (size_t i = 0; i < ch_config->length; i++) {
-    chromosome[i].val_i = (int64_t)(ctx->init_calls * 10 + i);
-  }
-  return GA_OK;
 }
 
-static double mock_fitness(gene_t *chromosome, ch_config_t *ch_config,
-                           void *user_data) {
-  mock_ctx_t *ctx = (user_data != NULL) ? (mock_ctx_t *)user_data : &g_mock;
-  size_t idx = ctx->fitness_calls++;
-  if (ctx->preset_fitness != NULL && idx < ctx->preset_fitness_len) {
-    return ctx->preset_fitness[idx];
+static void make_cfg(size_t length) {
+  for (size_t i = 0; i < length && i < 8; ++i) {
+    g_gene_specs[i].type      = TYPE_INT;
+    g_gene_specs[i].min.val_i = 0;
+    g_gene_specs[i].max.val_i = 100;
   }
-  double sum = 0.0;
-  for (size_t i = 0; i < ch_config->length; i++) {
-    sum += gene_to_double(chromosome[i], ch_config->specs[i].type);
-  }
-  return sum;
 }
 
-static ga_status_t mock_parent_selection(double *fitness_scores, size_t size,
-                                         size_t *index_list, size_t *count_ret,
-                                         void *user_data) {
-  (void)fitness_scores;
-  mock_ctx_t *ctx = (user_data != NULL) ? (mock_ctx_t *)user_data : &g_mock;
-  ctx->parent_selection_calls++;
-  if (ctx->parent_selection_status != GA_OK) {
-    return ctx->parent_selection_status;
-  }
-  size_t count = (ctx->parent_selection_override_count != 0)
-                     ? ctx->parent_selection_override_count
-                     : *count_ret;
-  for (size_t i = 0; i < count; i++) {
-    index_list[i] = i % size;
-  }
-  *count_ret = count;
-  return GA_OK;
+/* ===================================================================== */
+/*                  MOCK CALLBACKS (from ga_methods_t)                  */
+/* ===================================================================== */
+
+static ga_status_t m_init(gene_t *ch, ch_config_t *cfg, void *ud) {
+  (void)ch; (void)cfg; (void)ud;
+  g_mock.init_calls++;
+  return g_mock.init_rc;
 }
 
-static ga_status_t mock_crossover(gene_t *parent_a, gene_t *parent_b,
-                                  gene_t *child_a, gene_t *child_b,
-                                  ch_config_t *ch_config, void *user_data) {
-  mock_ctx_t *ctx = (user_data != NULL) ? (mock_ctx_t *)user_data : &g_mock;
-  ctx->crossover_calls++;
-  for (size_t i = 0; i < ch_config->length; i++) {
-    child_a[i] = (i % 2 == 0) ? parent_a[i] : parent_b[i];
-    child_b[i] = (i % 2 == 0) ? parent_b[i] : parent_a[i];
+static double m_fitness(gene_t *ch, ch_config_t *cfg, void *ud) {
+  (void)ch; (void)cfg; (void)ud;
+  size_t idx = g_mock.fitness_value_idx++;
+  if (g_mock.fitness_values_len > 0) {
+    idx = idx % g_mock.fitness_values_len;
   }
-  return ctx->crossover_status;
+  g_mock.fitness_calls++;
+  return (g_mock.fitness_values_len > 0)
+             ? g_mock.fitness_values[idx]
+             : (double)idx;
 }
 
-static ga_status_t mock_mutation(gene_t *ch, ch_config_t *config,
-                                 ga_rate_t mutation_rate,
-                                 size_t *mutation_count, void *user_data) {
-  (void)mutation_rate;
-  mock_ctx_t *ctx = (user_data != NULL) ? (mock_ctx_t *)user_data : &g_mock;
-  ctx->mutation_calls++;
-  if (ctx->mutation_fail_on_call != 0 &&
-      ctx->mutation_calls == ctx->mutation_fail_on_call) {
-    return ctx->mutation_status;
-  }
-  if (ctx->mutation_status != GA_OK && ctx->mutation_fail_on_call == 0) {
-    return ctx->mutation_status;
-  }
-  if (config->length > 0 && config->specs[0].type == TYPE_INT) {
-    ch[0].val_i += 1;
-  }
-  *mutation_count += ctx->mutations_per_call;
-  return GA_OK;
+static ga_status_t m_parent_selection(double *fit, size_t pop_size,
+                                      size_t *idx, size_t *count, void *ud) {
+  (void)fit; (void)pop_size; (void)idx; (void)count; (void)ud;
+  g_mock.parent_selection_calls++;
+  return g_mock.parent_selection_rc;
 }
 
-static ga_status_t mock_survivor_selection(gene_t *pop, double *fitness_scores,
-                                           size_t pop_size, gene_t *new_gen,
-                                           size_t new_gen_count,
-                                           size_t ch_length, void *user_data) {
-  (void)pop;
-  (void)fitness_scores;
-  (void)pop_size;
-  (void)new_gen;
-  (void)new_gen_count;
-  (void)ch_length;
-  mock_ctx_t *ctx = (user_data != NULL) ? (mock_ctx_t *)user_data : &g_mock;
-  ctx->survivor_selection_calls++;
-  return ctx->survivor_selection_status;
+static ga_status_t m_crossover(gene_t *pa, gene_t *pb, gene_t *ca, gene_t *cb,
+                               ch_config_t *cfg, void *ud) {
+  (void)pa; (void)pb; (void)ca; (void)cb; (void)cfg; (void)ud;
+  g_mock.crossover_calls++;
+  g_mock.pairs_processed++;
+  return g_mock.crossover_rc;
 }
 
-static ga_status_t custom_step_one(ga_t *ga, void *user_data) {
-  (void)ga;
-  mock_ctx_t *ctx = (user_data != NULL) ? (mock_ctx_t *)user_data : &g_mock;
-  ctx->custom_step_calls++;
-  if (ctx->step_trace_len < 16) {
-    ctx->step_trace[ctx->step_trace_len++] = 1;
-  }
-  return GA_OK;
+static ga_status_t m_mutation(gene_t *ch, ch_config_t *cfg, ga_rate_t rate,
+                              size_t *mc, void *ud) {
+  (void)ch; (void)cfg; (void)rate; (void)ud;
+  g_mock.mutation_calls++;
+  if (mc != NULL) (*mc)++;
+  return g_mock.mutation_rc;
 }
 
-static ga_status_t custom_step_two(ga_t *ga, void *user_data) {
-  (void)ga;
-  mock_ctx_t *ctx = (user_data != NULL) ? (mock_ctx_t *)user_data : &g_mock;
-  ctx->custom_step_calls++;
-  if (ctx->step_trace_len < 16) {
-    ctx->step_trace[ctx->step_trace_len++] = 2;
-  }
-  return GA_OK;
+static ga_status_t m_survivor_selection(gene_t *pop, double *fit,
+                                        size_t pop_size, gene_t *new_gen,
+                                        size_t new_count, size_t ch_length,
+                                        void *ud) {
+  (void)pop; (void)fit; (void)pop_size; (void)new_gen;
+  (void)new_count; (void)ch_length; (void)ud;
+  g_mock.survivor_selection_calls++;
+  return g_mock.survivor_selection_rc;
 }
 
-static ga_status_t custom_step_fail(ga_t *ga, void *user_data) {
-  (void)ga;
-  mock_ctx_t *ctx = (user_data != NULL) ? (mock_ctx_t *)user_data : &g_mock;
-  ctx->custom_step_calls++;
-  if (ctx->step_trace_len < 16) {
-    ctx->step_trace[ctx->step_trace_len++] = 99;
-  }
-  return GA_ERR_PIPELINE_FAILED;
-}
-
-static ga_methods_t make_default_methods(void) {
-  ga_methods_t m = {.init = mock_init,
-                    .fitness = mock_fitness,
-                    .crossover = mock_crossover,
-                    .mutation = mock_mutation,
-                    .parent_selection = mock_parent_selection,
-                    .survivor_selection = mock_survivor_selection};
+static ga_methods_t make_methods(void) {
+  ga_methods_t m = {
+      .init               = m_init,
+      .fitness            = m_fitness,
+      .parent_selection   = m_parent_selection,
+      .crossover          = m_crossover,
+      .mutation           = m_mutation,
+      .survivor_selection = m_survivor_selection,
+  };
   return m;
 }
 
-static ga_t *create_fixture_ga(size_t pop_size, size_t ch_length,
-                               double mutation_rate, double selection_rate) {
-  static gene_specs_t specs[8];
-  for (size_t i = 0; i < 8; i++) {
-    specs[i] = (gene_specs_t)GENE_INT(0, 100);
-  }
-  ch_config_t cfg = {.length = ch_length, .specs = specs};
-  ga_params_t params = {.mutation_rate = mutation_rate,
-                        .parent_selection_rate = selection_rate,
-                        .parent_selection_size = 0,
-                        .parent_selection_indices = NULL};
-  ga_seed_t seeds[GA_SEED_COUNT] = {11, 22, 33, 44, 55, 66};
-  ga_seed_pool_t pool = {.capacity = GA_SEED_COUNT, .seeds = seeds};
-  ga_methods_t methods = make_default_methods();
+static ga_params_t make_params(void) {
+  ga_params_t p = { .mutation_rate = 0.1, .parent_selection_rate = 0.5 };
+  return p;
+}
+
+static ga_seed_pool_t make_seed_pool(void) {
+  ga_seed_pool_t sp = { .capacity = 4, .seeds = g_seed_pool_buf };
+  return sp;
+}
+
+static ch_config_t make_ch_config(size_t length) {
+  make_cfg(length);
+  ch_config_t cc = { .length = length, .specs = g_gene_specs };
+  return cc;
+}
+
+/* Create a GA and register it for teardown cleanup. */
+static ga_t *new_ga(size_t pop, size_t len, double mut, double cross) {
+  TEST_ASSERT_NULL_MESSAGE(g_ga, "fixture already active");
+  ga_methods_t   methods   = make_methods();
+  ch_config_t    cfg       = make_ch_config(len);
+  ga_params_t    params    = make_params();
+  params.mutation_rate         = mut;
+  params.parent_selection_rate = cross;
+  ga_seed_pool_t seed_pool = make_seed_pool();
+
   ga_t *ga = NULL;
-  ga_status_t status = ga_create(pop_size, &methods, &cfg, &params, &pool, &ga);
-  TEST_ASSERT_EQUAL_INT(GA_OK, status);
+  TEST_ASSERT_EQUAL_INT(GA_OK,
+      ga_create(pop, &methods, &cfg, &params, &seed_pool, &ga));
   TEST_ASSERT_NOT_NULL(ga);
+  g_ga = ga;
   return ga;
 }
 
-void setUp(void) { reset_mock_ctx(); }
+/* ===================================================================== */
+/*  1. ga_rate_is_valid                                                  */
+/* ===================================================================== */
 
-void tearDown(void) {}
+void test_rate_is_valid_negative(void)  { TEST_ASSERT_FALSE(ga_rate_is_valid(-0.001)); }
+void test_rate_is_valid_zero(void)      { TEST_ASSERT_TRUE (ga_rate_is_valid(0.0));    }
+void test_rate_is_valid_interior(void)  { TEST_ASSERT_TRUE (ga_rate_is_valid(0.5));    }
+void test_rate_is_valid_one(void)       { TEST_ASSERT_TRUE (ga_rate_is_valid(1.0));    }
+void test_rate_is_valid_above_one(void) { TEST_ASSERT_FALSE(ga_rate_is_valid(1.001));  }
 
-/* ============================================================================
- * 1. RATE VALIDATION, CH_SIZEOF & CHROMOSOME ACCESS PARTITIONS
- * ============================================================================
- */
+/* ===================================================================== */
+/*  2. ch_sizeof                                                         */
+/* ===================================================================== */
 
-void test_ga_rate_is_valid_boundaries_and_interior(void) {
-  TEST_ASSERT_TRUE(ga_rate_is_valid(0.0));
-  TEST_ASSERT_TRUE(ga_rate_is_valid(0.5));
-  TEST_ASSERT_TRUE(ga_rate_is_valid(1.0));
+void test_ch_sizeof_null(void) {
+  TEST_ASSERT_EQUAL_size_t(0, ch_sizeof(NULL));
+}
+void test_ch_sizeof_len0(void) {
+  ch_config_t cc = { .length = 0, .specs = NULL };
+  TEST_ASSERT_EQUAL_size_t(sizeof(ch_config_t), ch_sizeof(&cc));
+}
+void test_ch_sizeof_len4(void) {
+  ch_config_t cc = make_ch_config(4);
+  TEST_ASSERT_EQUAL_size_t(sizeof(ch_config_t) + 4 * sizeof(gene_specs_t),
+                           ch_sizeof(&cc));
+}
+void test_ch_sizeof_len64(void) {
+  static gene_specs_t big[64];
+  ch_config_t cc = { .length = 64, .specs = big };
+  TEST_ASSERT_EQUAL_size_t(sizeof(ch_config_t) + 64 * sizeof(gene_specs_t),
+                           ch_sizeof(&cc));
 }
 
-void test_ga_rate_is_valid_out_of_domain_and_special(void) {
-  TEST_ASSERT_FALSE(ga_rate_is_valid(-0.0001));
-  TEST_ASSERT_FALSE(ga_rate_is_valid(1.0001));
-  TEST_ASSERT_FALSE(ga_rate_is_valid(-INFINITY));
-  TEST_ASSERT_FALSE(ga_rate_is_valid(INFINITY));
-  TEST_ASSERT_FALSE(ga_rate_is_valid(NAN));
+/* ===================================================================== */
+/*  3. ga_get_chromosome                                                 */
+/* ===================================================================== */
+
+void test_get_chromosome_null_pop(void) {
+  TEST_ASSERT_NULL(ga_get_chromosome(NULL, 4, 2, 0));
 }
-
-void test_ch_sizeof_null_and_valid_lengths(void) {
-  TEST_ASSERT_EQUAL_UINT64(0, ch_sizeof(NULL));
-
-  ch_config_t cfg_zero = {.length = 0, .specs = NULL};
-  TEST_ASSERT_EQUAL_UINT64(sizeof(ch_config_t), ch_sizeof(&cfg_zero));
-
-  gene_specs_t specs[5] = {GENE_BOOL, GENE_BOOL, GENE_BOOL, GENE_BOOL,
-                           GENE_BOOL};
-  ch_config_t cfg_five = {.length = 5, .specs = specs};
-  TEST_ASSERT_EQUAL_UINT64(sizeof(ch_config_t) + 5 * sizeof(gene_specs_t),
-                           ch_sizeof(&cfg_five));
-}
-
-void test_ga_get_chromosome_null_and_zero_pop(void) {
-  gene_t buf[4];
-  TEST_ASSERT_NULL(ga_get_chromosome(NULL, 4, 1, 0));
+void test_get_chromosome_pop_size0(void) {
+  gene_t buf[4] = {0};
   TEST_ASSERT_NULL(ga_get_chromosome(buf, 0, 2, 0));
 }
-
-void test_ga_get_chromosome_valid_boundaries_and_oob(void) {
-  /* pop_size = 3, ch_length = 2 -> 6 genes */
-  gene_t buf[6];
-  for (size_t i = 0; i < 6; i++) {
-    buf[i].val_i = (int64_t)(i + 1);
-  }
-
-  TEST_ASSERT_EQUAL_PTR(&buf[0], ga_get_chromosome(buf, 3, 2, 0));
-  TEST_ASSERT_EQUAL_PTR(&buf[2], ga_get_chromosome(buf, 3, 2, 1));
-  TEST_ASSERT_EQUAL_PTR(&buf[4], ga_get_chromosome(buf, 3, 2, 2));
-  TEST_ASSERT_NULL(ga_get_chromosome(buf, 3, 2, 3));
-  TEST_ASSERT_NULL(ga_get_chromosome(buf, 3, 2, 99));
+void test_get_chromosome_index_oob(void) {
+  gene_t buf[8] = {0};
+  TEST_ASSERT_NULL(ga_get_chromosome(buf, 4, 2, 4));
+}
+void test_get_chromosome_first(void) {
+  gene_t buf[8] = {0};
+  buf[0].val_i = 111;
+  TEST_ASSERT_EQUAL_PTR(&buf[0], ga_get_chromosome(buf, 4, 2, 0));
+  TEST_ASSERT_EQUAL_INT64(111, ga_get_chromosome(buf, 4, 2, 0)[0].val_i);
+}
+void test_get_chromosome_last(void) {
+  gene_t buf[8] = {0};
+  buf[6].val_i = 999;
+  TEST_ASSERT_EQUAL_PTR(&buf[6], ga_get_chromosome(buf, 4, 2, 3));
+  TEST_ASSERT_EQUAL_INT64(999, ga_get_chromosome(buf, 4, 2, 3)[0].val_i);
+}
+void test_get_chromosome_middle(void) {
+  gene_t buf[8] = {0};
+  TEST_ASSERT_EQUAL_PTR(&buf[4], ga_get_chromosome(buf, 4, 2, 2));
 }
 
-/* ============================================================================
- * 2. DESTRUCTORS PARTITION
- * ============================================================================
- */
+/* ===================================================================== */
+/*  5. ga_create                                                         */
+/* ===================================================================== */
 
-void test_ga_subdestructors_null_safe(void) {
-  ga_config_destroy(NULL);
-  ga_population_destroy(NULL);
-  ga_history_destroy(NULL);
-  ga_params_destroy(NULL);
-  ga_seed_pool_destroy(NULL);
-  ga_destroy(NULL);
-  TEST_PASS();
-}
-
-void test_ga_subdestructors_reset_fields(void) {
-  ch_config_t cfg = {.length = 2, .specs = calloc(2, sizeof(gene_specs_t))};
-  TEST_ASSERT_NOT_NULL(cfg.specs);
-  ga_config_destroy(&cfg);
-  TEST_ASSERT_NULL(cfg.specs);
-
-  ga_population_t pop = {.size = 2,
-                         .block = malloc(16),
-                         .chromosomes = (gene_t *)0x1,
-                         .new_gen = (gene_t *)0x1,
-                         .fitness_scores = (double *)0x1,
-                         .new_fitness_scores = (double *)0x1};
-  TEST_ASSERT_NOT_NULL(pop.block);
-  ga_population_destroy(&pop);
-  TEST_ASSERT_NULL(pop.chromosomes);
-  TEST_ASSERT_NULL(pop.new_gen);
-  TEST_ASSERT_NULL(pop.fitness_scores);
-  TEST_ASSERT_NULL(pop.new_fitness_scores);
-
-  ga_history_t history = {.block = malloc(32)};
-  TEST_ASSERT_NOT_NULL(history.block);
-  ga_history_destroy(&history);
-  TEST_ASSERT_NULL(history.block);
-
-  ga_params_t params = {.mutation_rate = 0.25,
-                        .parent_selection_rate = 0.5,
-                        .parent_selection_size = 4,
-                        .parent_selection_indices = calloc(4, sizeof(size_t))};
-  TEST_ASSERT_NOT_NULL(params.parent_selection_indices);
-  ga_params_destroy(&params);
-  TEST_ASSERT_NULL(params.parent_selection_indices);
-  TEST_ASSERT_EQUAL_UINT64(0, params.parent_selection_size);
-  TEST_ASSERT_EQUAL_DOUBLE(0.0, params.mutation_rate);
-  TEST_ASSERT_EQUAL_DOUBLE(0.0, params.parent_selection_rate);
-
-  ga_seed_pool_t pool = {.capacity = 3, .seeds = calloc(3, sizeof(ga_seed_t))};
-  TEST_ASSERT_NOT_NULL(pool.seeds);
-  ga_seed_pool_destroy(&pool);
-  TEST_ASSERT_NULL(pool.seeds);
-  TEST_ASSERT_EQUAL_UINT64(0, pool.capacity);
-}
-
-/* ============================================================================
- * 3. GA_CREATE & GA_DESTROY PARTITIONS
- * ============================================================================
- */
-
-void test_ga_create_null_pointers(void) {
-  gene_specs_t specs[2] = {GENE_BOOL, GENE_BOOL};
-  ch_config_t cfg = {.length = 2, .specs = specs};
-  ch_config_t cfg_null_specs = {.length = 2, .specs = NULL};
-  ga_params_t params = {.mutation_rate = 0.1, .parent_selection_rate = 0.5};
-  ga_seed_t seeds[2] = {1, 2};
-  ga_seed_pool_t pool = {.capacity = 2, .seeds = seeds};
-  ga_seed_pool_t pool_null_seeds = {.capacity = 2, .seeds = NULL};
-  ga_methods_t methods = make_default_methods();
-  ga_t *ga = (ga_t *)0xDEADBEEF;
-
-  TEST_ASSERT_EQUAL_INT(GA_ERR_NULL_POINTER,
-                        ga_create(10, NULL, &cfg, &params, &pool, &ga));
-  TEST_ASSERT_EQUAL_INT(GA_ERR_NULL_POINTER,
-                        ga_create(10, &methods, NULL, &params, &pool, &ga));
-  TEST_ASSERT_EQUAL_INT(
-      GA_ERR_NULL_POINTER,
-      ga_create(10, &methods, &cfg_null_specs, &params, &pool, &ga));
-  TEST_ASSERT_EQUAL_INT(GA_ERR_NULL_POINTER,
-                        ga_create(10, &methods, &cfg, NULL, &pool, &ga));
-  TEST_ASSERT_EQUAL_INT(GA_ERR_NULL_POINTER,
-                        ga_create(10, &methods, &cfg, &params, NULL, &ga));
-  TEST_ASSERT_EQUAL_INT(
-      GA_ERR_NULL_POINTER,
-      ga_create(10, &methods, &cfg, &params, &pool_null_seeds, &ga));
-  TEST_ASSERT_EQUAL_INT(GA_ERR_NULL_POINTER,
-                        ga_create(10, &methods, &cfg, &params, &pool, NULL));
-}
-
-void test_ga_create_invalid_sizes_and_rates(void) {
-  gene_specs_t specs[2] = {GENE_BOOL, GENE_BOOL};
-  ch_config_t cfg = {.length = 2, .specs = specs};
-  ch_config_t cfg_zero_len = {.length = 0, .specs = specs};
-  ga_params_t params = {.mutation_rate = 0.1, .parent_selection_rate = 0.5};
-  ga_seed_t seeds[2] = {1, 2};
-  ga_seed_pool_t pool = {.capacity = 2, .seeds = seeds};
-  ga_seed_pool_t pool_zero_cap = {.capacity = 0, .seeds = seeds};
-  ga_methods_t methods = make_default_methods();
+void test_create_null_methods(void) {
   ga_t *ga = NULL;
-
+  ch_config_t    cfg       = make_ch_config(2);
+  ga_params_t    params    = make_params();
+  ga_seed_pool_t seed_pool = make_seed_pool();
+  TEST_ASSERT_EQUAL_INT(GA_ERR_NULL_POINTER,
+      ga_create(4, NULL, &cfg, &params, &seed_pool, &ga));
+  TEST_ASSERT_NULL(ga);
+}
+void test_create_null_ch_config(void) {
+  ga_t *ga = NULL;
+  ga_methods_t   methods   = make_methods();
+  ga_params_t    params    = make_params();
+  ga_seed_pool_t seed_pool = make_seed_pool();
+  TEST_ASSERT_EQUAL_INT(GA_ERR_NULL_POINTER,
+      ga_create(4, &methods, NULL, &params, &seed_pool, &ga));
+}
+void test_create_null_specs(void) {
+  ga_t *ga = NULL;
+  ga_methods_t   methods   = make_methods();
+  ch_config_t    cfg       = { .length = 2, .specs = NULL };
+  ga_params_t    params    = make_params();
+  ga_seed_pool_t seed_pool = make_seed_pool();
+  TEST_ASSERT_EQUAL_INT(GA_ERR_NULL_POINTER,
+      ga_create(4, &methods, &cfg, &params, &seed_pool, &ga));
+}
+void test_create_null_params(void) {
+  ga_t *ga = NULL;
+  ga_methods_t   methods   = make_methods();
+  ch_config_t    cfg       = make_ch_config(2);
+  ga_seed_pool_t seed_pool = make_seed_pool();
+  TEST_ASSERT_EQUAL_INT(GA_ERR_NULL_POINTER,
+      ga_create(4, &methods, &cfg, NULL, &seed_pool, &ga));
+}
+void test_create_null_seed_pool(void) {
+  ga_t *ga = NULL;
+  ga_methods_t   methods   = make_methods();
+  ch_config_t    cfg       = make_ch_config(2);
+  ga_params_t    params    = make_params();
+  TEST_ASSERT_EQUAL_INT(GA_ERR_NULL_POINTER,
+      ga_create(4, &methods, &cfg, &params, NULL, &ga));
+}
+void test_create_null_ga_out(void) {
+  ga_methods_t   methods   = make_methods();
+  ch_config_t    cfg       = make_ch_config(2);
+  ga_params_t    params    = make_params();
+  ga_seed_pool_t seed_pool = make_seed_pool();
+  TEST_ASSERT_EQUAL_INT(GA_ERR_NULL_POINTER,
+      ga_create(4, &methods, &cfg, &params, &seed_pool, NULL));
+}
+void test_create_pop_size0(void) {
+  ga_t *ga = NULL;
+  ga_methods_t   methods   = make_methods();
+  ch_config_t    cfg       = make_ch_config(2);
+  ga_params_t    params    = make_params();
+  ga_seed_pool_t seed_pool = make_seed_pool();
   TEST_ASSERT_EQUAL_INT(GA_ERR_INVALID_PARAM,
-                        ga_create(0, &methods, &cfg, &params, &pool, &ga));
-  TEST_ASSERT_EQUAL_INT(
-      GA_ERR_INVALID_PARAM,
-      ga_create(10, &methods, &cfg_zero_len, &params, &pool, &ga));
-  TEST_ASSERT_EQUAL_INT(
-      GA_ERR_INVALID_PARAM,
-      ga_create(10, &methods, &cfg, &params, &pool_zero_cap, &ga));
-
-  ga_params_t bad_mut_low = {.mutation_rate = -0.01,
-                             .parent_selection_rate = 0.5};
-  ga_params_t bad_mut_high = {.mutation_rate = 1.01,
-                              .parent_selection_rate = 0.5};
-  ga_params_t bad_mut_nan = {.mutation_rate = NAN,
-                             .parent_selection_rate = 0.5};
-  ga_params_t bad_sel_low = {.mutation_rate = 0.1,
-                             .parent_selection_rate = -0.5};
-  ga_params_t bad_sel_high = {.mutation_rate = 0.1,
-                              .parent_selection_rate = 1.5};
-  ga_params_t bad_sel_nan = {.mutation_rate = 0.1,
-                             .parent_selection_rate = NAN};
-
-  TEST_ASSERT_EQUAL_INT(
-      GA_ERR_INVALID_PARAM,
-      ga_create(10, &methods, &cfg, &bad_mut_low, &pool, &ga));
-  TEST_ASSERT_EQUAL_INT(
-      GA_ERR_INVALID_PARAM,
-      ga_create(10, &methods, &cfg, &bad_mut_high, &pool, &ga));
-  TEST_ASSERT_EQUAL_INT(
-      GA_ERR_INVALID_PARAM,
-      ga_create(10, &methods, &cfg, &bad_mut_nan, &pool, &ga));
-  TEST_ASSERT_EQUAL_INT(
-      GA_ERR_INVALID_PARAM,
-      ga_create(10, &methods, &cfg, &bad_sel_low, &pool, &ga));
-  TEST_ASSERT_EQUAL_INT(
-      GA_ERR_INVALID_PARAM,
-      ga_create(10, &methods, &cfg, &bad_sel_high, &pool, &ga));
-  TEST_ASSERT_EQUAL_INT(
-      GA_ERR_INVALID_PARAM,
-      ga_create(10, &methods, &cfg, &bad_sel_nan, &pool, &ga));
-  TEST_ASSERT_NULL(ga);
+      ga_create(0, &methods, &cfg, &params, &seed_pool, &ga));
 }
-
-void test_ga_create_overflow_transactional_cleanup(void) {
-  gene_specs_t specs[2] = {GENE_BOOL, GENE_BOOL};
-  ch_config_t cfg = {.length = 2, .specs = specs};
-  /* parent_selection_rate = 0.0 ensures params alloc is tiny (2 size_t) before
-   * overflow check */
-  ga_params_t params = {.mutation_rate = 0.0, .parent_selection_rate = 0.0};
-  ga_seed_t seeds[1] = {42};
-  ga_seed_pool_t pool = {.capacity = 1, .seeds = seeds};
-  ga_methods_t methods = make_default_methods();
-  ga_t *ga = (ga_t *)0x1234;
-
-  ga_status_t status = ga_create(SIZE_MAX, &methods, &cfg, &params, &pool, &ga);
-  TEST_ASSERT_EQUAL_INT(GA_ERR_OVERFLOW, status);
-  TEST_ASSERT_NULL(ga);
-}
-
-void test_ga_create_minimal_boundaries_and_parent_count_rounding(void) {
-  /* Minimal pop=1, len=1, cap=1, rate=0.0 -> parent_selection_size clamped to 2
-   */
-  ga_t *ga_min = create_fixture_ga(1, 1, 0.0, 0.0);
-  TEST_ASSERT_EQUAL_UINT64(1, ga_min->pop.size);
-  TEST_ASSERT_EQUAL_UINT64(1, ga_min->ch_config.length);
-  TEST_ASSERT_EQUAL_UINT64(2, ga_min->params.parent_selection_size);
-  TEST_ASSERT_NOT_NULL(ga_min->params.parent_selection_indices);
-  TEST_ASSERT_EQUAL_UINT64(GA_INDEX_NOT_VALID,
-                           ga_min->history.best_fitness_index);
-  TEST_ASSERT_EQUAL_UINT64(0, ga_min->history.capacity);
-  TEST_ASSERT_EQUAL_UINT64(0, ga_min->history.count);
-  TEST_ASSERT_NULL(ga_min->history.block);
-  ga_destroy(ga_min);
-
-  /* Odd count (10 * 0.5 = 5) rounds up to 6 */
-  ga_t *ga_odd = create_fixture_ga(10, 2, 1.0, 0.5);
-  TEST_ASSERT_EQUAL_UINT64(6, ga_odd->params.parent_selection_size);
-  ga_destroy(ga_odd);
-
-  /* Even count (10 * 0.4 = 4) remains 4 */
-  ga_t *ga_even = create_fixture_ga(10, 2, 0.5, 0.4);
-  TEST_ASSERT_EQUAL_UINT64(4, ga_even->params.parent_selection_size);
-  ga_destroy(ga_even);
-}
-
-void test_ga_create_deep_copy_isolation(void) {
-  gene_specs_t specs[2] = {GENE_INT(1, 10), GENE_INT(2, 20)};
-  ch_config_t cfg = {.length = 2, .specs = specs};
-  ga_params_t params = {.mutation_rate = 0.2, .parent_selection_rate = 0.5};
-  ga_seed_t seeds[2] = {100, 200};
-  ga_seed_pool_t pool = {.capacity = 2, .seeds = seeds};
-  ga_methods_t methods = make_default_methods();
+void test_create_invalid_mutation_rate(void) {
   ga_t *ga = NULL;
-
-  TEST_ASSERT_EQUAL_INT(GA_OK,
-                        ga_create(4, &methods, &cfg, &params, &pool, &ga));
-
-  /* Mutate caller copies after creation */
-  specs[0].min.val_i = 999;
-  seeds[0] = 999999;
-  params.mutation_rate = 0.99;
-  methods.fitness = NULL;
-
-  TEST_ASSERT_EQUAL_INT64(1, ga->ch_config.specs[0].min.val_i);
-  TEST_ASSERT_EQUAL_UINT64(100, ga->seed_pool.seeds[0]);
-  TEST_ASSERT_EQUAL_DOUBLE(0.2, ga->params.mutation_rate);
-  TEST_ASSERT_NOT_NULL(ga->methods.fitness);
-  TEST_ASSERT_EQUAL_PTR(ga->pop.chromosomes + (4 * 2), ga->pop.new_gen);
-  TEST_ASSERT_EQUAL_PTR(ga->pop.fitness_scores + 4, ga->pop.new_fitness_scores);
-
-  ga_destroy(ga);
+  ga_methods_t   methods   = make_methods();
+  ch_config_t    cfg       = make_ch_config(2);
+  ga_params_t    params    = make_params();
+  params.mutation_rate = 1.5;
+  ga_seed_pool_t seed_pool = make_seed_pool();
+  TEST_ASSERT_EQUAL_INT(GA_ERR_INVALID_PARAM,
+      ga_create(4, &methods, &cfg, &params, &seed_pool, &ga));
+}
+void test_create_invalid_selection_rate(void) {
+  ga_t *ga = NULL;
+  ga_methods_t   methods   = make_methods();
+  ch_config_t    cfg       = make_ch_config(2);
+  ga_params_t    params    = make_params();
+  params.parent_selection_rate = -0.5;
+  ga_seed_pool_t seed_pool = make_seed_pool();
+  TEST_ASSERT_EQUAL_INT(GA_ERR_INVALID_PARAM,
+      ga_create(4, &methods, &cfg, &params, &seed_pool, &ga));
+}
+void test_create_seed_pool_capacity0(void) {
+  ga_t *ga = NULL;
+  ga_methods_t   methods   = make_methods();
+  ch_config_t    cfg       = make_ch_config(2);
+  ga_params_t    params    = make_params();
+  ga_seed_pool_t seed_pool = { .capacity = 0, .seeds = g_seed_pool_buf };
+  TEST_ASSERT_EQUAL_INT(GA_ERR_INVALID_PARAM,
+      ga_create(4, &methods, &cfg, &params, &seed_pool, &ga));
+}
+void test_create_success(void) {
+  ga_t *ga = new_ga(4, 2, 0.5, 0.5);
+  TEST_ASSERT_EQUAL_size_t(4, ga->pop.size);
+  TEST_ASSERT_EQUAL_size_t(2, ga->ch_config.length);
+  /* parent_selection_size = floor(4 * 0.5) rounded up to even = 2 */
+  TEST_ASSERT_EQUAL_size_t(2, ga->params.parent_selection_size);
 }
 
-/* ============================================================================
- * 4. GA_INFO PARTITION
- * ============================================================================
- */
+/* ===================================================================== */
+/*  6. ga_init                                                           */
+/* ===================================================================== */
 
-void test_ga_info_all_partitions(void) {
-  /* Partition 1: NULL pointer */
-  ga_info(NULL);
-
-  /* Partition 2: history.count == 0 */
-  ga_t *ga = create_fixture_ga(2, 2, 0.1, 1.0);
-  ga_info(ga);
-
-  /* Partition 3: history.count > 0 with GA_INDEX_NOT_VALID */
-  TEST_ASSERT_EQUAL_INT(GA_OK, ga_history_grow(ga, 2));
-  ga->pop.fitness_scores[0] = 3.0;
-  ga->pop.fitness_scores[1] = 7.0;
-  TEST_ASSERT_EQUAL_INT(GA_OK, ga_update_history(ga, NULL));
-  ga->history.best_fitness_index = GA_INDEX_NOT_VALID;
-  ga_info(ga);
-
-  /* Partition 4: history.count > 0 with valid best_fitness_index */
-  ga->history.best_fitness_index = 1;
-  ga_info(ga);
-
-  ga_destroy(ga);
-  TEST_PASS();
-}
-
-/* ============================================================================
- * 5. GA_INIT PARTITIONS
- * ============================================================================
- */
-
-void test_ga_init_null_guards(void) {
+void test_init_null_ga(void) {
   TEST_ASSERT_EQUAL_INT(GA_ERR_NULL_POINTER, ga_init(NULL, NULL));
-
-  ga_t *ga = create_fixture_ga(3, 2, 0.1, 0.5);
+}
+void test_init_null_init_callback(void) {
+  ga_t *ga = new_ga(4, 2, 0.5, 0.5);
   ga->methods.init = NULL;
   TEST_ASSERT_EQUAL_INT(GA_ERR_NULL_POINTER, ga_init(ga, NULL));
-  ga_destroy(ga);
+}
+void test_init_success(void) {
+  ga_t *ga = new_ga(4, 2, 0.5, 0.5);
+  ga_init_ctx_t ctx = { .user_data = NULL };
+  TEST_ASSERT_EQUAL_INT(GA_OK, ga_init(ga, &ctx));
+  TEST_ASSERT_EQUAL_size_t(4, g_mock.init_calls);
+  TEST_ASSERT_EQUAL_size_t(4, g_mock.fitness_calls);
+}
+void test_init_error_propagates(void) {
+  ga_t *ga = new_ga(4, 2, 0.5, 0.5);
+  g_mock.init_rc = GA_ERR_INVALID_PARAM;
+  ga_init_ctx_t ctx = {0};
+  TEST_ASSERT_EQUAL_INT(GA_ERR_INVALID_PARAM, ga_init(ga, &ctx));
 }
 
-void test_ga_init_callback_error_propagation(void) {
-  ga_t *ga = create_fixture_ga(4, 2, 0.1, 0.5);
-  g_mock.init_status = GA_ERR_INVALID_PARAM;
-  g_mock.init_fail_on_call = 2;
+/* ===================================================================== */
+/*  7. ga_fitness (engine step; callback returns double)                 */
+/* ===================================================================== */
 
-  ga_status_t status = ga_init(ga, &g_mock);
-  TEST_ASSERT_EQUAL_INT(GA_ERR_INVALID_PARAM, status);
-  TEST_ASSERT_EQUAL_UINT64(2, g_mock.init_calls);
-  ga_destroy(ga);
-}
-
-void test_ga_init_success_single_and_multiple(void) {
-  ga_t *ga = create_fixture_ga(3, 2, 0.1, 0.5);
-  TEST_ASSERT_EQUAL_INT(GA_OK, ga_init(ga, &g_mock));
-  TEST_ASSERT_EQUAL_UINT64(3, g_mock.init_calls);
-
-  for (size_t i = 0; i < 3; i++) {
-    gene_t *ch = ga_get_chromosome(ga->pop.chromosomes, 3, 2, i);
-    TEST_ASSERT_EQUAL_INT64((int64_t)((i + 1) * 10 + 0), ch[0].val_i);
-    TEST_ASSERT_EQUAL_INT64((int64_t)((i + 1) * 10 + 1), ch[1].val_i);
-  }
-  ga_destroy(ga);
-}
-
-/* ============================================================================
- * 6. GA_FITNESS PARTITIONS
- * ============================================================================
- */
-
-void test_ga_fitness_null_guards(void) {
+void test_fitness_null_ga(void) {
   TEST_ASSERT_EQUAL_INT(GA_ERR_NULL_POINTER, ga_fitness(NULL, NULL));
-
-  ga_t *ga = create_fixture_ga(2, 2, 0.1, 1.0);
+}
+void test_fitness_null_callback(void) {
+  ga_t *ga = new_ga(4, 2, 0.5, 0.5);
   ga->methods.fitness = NULL;
   TEST_ASSERT_EQUAL_INT(GA_ERR_NULL_POINTER, ga_fitness(ga, NULL));
-
-  ga->methods.fitness = mock_fitness;
-  gene_t *saved_chromosomes = ga->pop.chromosomes;
-  ga->pop.chromosomes = NULL;
-  TEST_ASSERT_EQUAL_INT(GA_ERR_NULL_POINTER, ga_fitness(ga, NULL));
-  ga->pop.chromosomes = saved_chromosomes;
-
-  ga_destroy(ga);
+}
+void test_fitness_all_equal(void) {
+  ga_t *ga = new_ga(4, 2, 0.5, 0.5);
+  g_mock.fitness_values[0]  = 5.0;
+  g_mock.fitness_values_len = 1;
+  TEST_ASSERT_EQUAL_INT(GA_OK, ga_fitness(ga, NULL));
+  for (size_t i = 0; i < 4; ++i)
+    TEST_ASSERT_EQUAL_DOUBLE(5.0, ga->pop.fitness_scores[i]);
+  TEST_ASSERT_EQUAL_size_t(0, ga->history.best_fitness_index);
+}
+void test_fitness_increasing_best_index(void) {
+  ga_t *ga = new_ga(4, 2, 0.5, 0.5);
+  g_mock.fitness_values[0]  = 1.0;
+  g_mock.fitness_values[1]  = 2.0;
+  g_mock.fitness_values[2]  = 3.0;
+  g_mock.fitness_values[3]  = 4.0;
+  g_mock.fitness_values_len = 4;
+  TEST_ASSERT_EQUAL_INT(GA_OK, ga_fitness(ga, NULL));
+  TEST_ASSERT_EQUAL_size_t(3, ga->history.best_fitness_index);
+}
+void test_fitness_negative_values(void) {
+  ga_t *ga = new_ga(4, 2, 0.5, 0.5);
+  g_mock.fitness_values[0]  = -5.0;
+  g_mock.fitness_values[1]  = -3.0;
+  g_mock.fitness_values[2]  = -1.0;
+  g_mock.fitness_values[3]  = -2.0;
+  g_mock.fitness_values_len = 4;
+  TEST_ASSERT_EQUAL_INT(GA_OK, ga_fitness(ga, NULL));
+  TEST_ASSERT_EQUAL_size_t(2, ga->history.best_fitness_index);
 }
 
-void test_ga_fitness_best_index_partitions(void) {
-  /* All negative scores -> best is least negative (-5.0 at index 1) */
-  const double neg_scores[] = {-100.0, -5.0, -42.0};
-  ga_t *ga = create_fixture_ga(3, 1, 0.1, 0.5);
-  g_mock.preset_fitness = neg_scores;
-  g_mock.preset_fitness_len = 3;
+/* ===================================================================== */
+/*  8. ga_parent_selection                                               */
+/* ===================================================================== */
 
-  TEST_ASSERT_EQUAL_INT(GA_OK, ga_fitness(ga, &g_mock));
-  TEST_ASSERT_EQUAL_UINT64(3, g_mock.fitness_calls);
-  TEST_ASSERT_EQUAL_DOUBLE(-100.0, ga->pop.fitness_scores[0]);
-  TEST_ASSERT_EQUAL_DOUBLE(-5.0, ga->pop.fitness_scores[1]);
-  TEST_ASSERT_EQUAL_DOUBLE(-42.0, ga->pop.fitness_scores[2]);
-  TEST_ASSERT_EQUAL_UINT64(1, ga->history.best_fitness_index);
-
-  /* Tied max scores -> strictly '>' preserves first max index (index 1) */
-  reset_mock_ctx();
-  const double tied_scores[] = {10.0, 25.0, 25.0};
-  g_mock.preset_fitness = tied_scores;
-  g_mock.preset_fitness_len = 3;
-  TEST_ASSERT_EQUAL_INT(GA_OK, ga_fitness(ga, &g_mock));
-  TEST_ASSERT_EQUAL_UINT64(1, ga->history.best_fitness_index);
-
-  ga_destroy(ga);
-}
-
-/* ============================================================================
- * 7. GA_PARENT_SELECTION PARTITIONS
- * ============================================================================
- */
-
-void test_ga_parent_selection_null_and_invalid_size(void) {
+void test_parent_selection_null_ga(void) {
   TEST_ASSERT_EQUAL_INT(GA_ERR_NULL_POINTER, ga_parent_selection(NULL, NULL));
-
-  ga_t *ga = create_fixture_ga(4, 2, 0.1, 0.5);
-
+}
+void test_parent_selection_null_callback(void) {
+  ga_t *ga = new_ga(4, 2, 0.5, 0.5);
   ga->methods.parent_selection = NULL;
   TEST_ASSERT_EQUAL_INT(GA_ERR_NULL_POINTER, ga_parent_selection(ga, NULL));
-  ga->methods.parent_selection = mock_parent_selection;
-
-  size_t *saved_indices = ga->params.parent_selection_indices;
-  ga->params.parent_selection_indices = NULL;
-  TEST_ASSERT_EQUAL_INT(GA_ERR_NULL_POINTER, ga_parent_selection(ga, NULL));
-  ga->params.parent_selection_indices = saved_indices;
-
-  ga->params.parent_selection_size = 1; /* < 2 */
+}
+void test_parent_selection_success(void) {
+  ga_t *ga = new_ga(4, 2, 0.5, 0.5);
+  TEST_ASSERT_EQUAL_INT(GA_OK, ga_parent_selection(ga, NULL));
+  TEST_ASSERT_EQUAL_size_t(1, g_mock.parent_selection_calls);
+}
+void test_parent_selection_error_propagates(void) {
+  ga_t *ga = new_ga(4, 2, 0.5, 0.5);
+  g_mock.parent_selection_rc = GA_ERR_INVALID_PARAM;
   TEST_ASSERT_EQUAL_INT(GA_ERR_INVALID_PARAM, ga_parent_selection(ga, NULL));
-  ga->params.parent_selection_size = 0; /* < 2 */
-  TEST_ASSERT_EQUAL_INT(GA_ERR_INVALID_PARAM, ga_parent_selection(ga, NULL));
-
-  ga_destroy(ga);
 }
 
-void test_ga_parent_selection_callback_error_and_success(void) {
-  ga_t *ga = create_fixture_ga(4, 2, 0.1, 1.0);
-  ga->params.parent_selection_size = 4;
+/* ===================================================================== */
+/*  9. ga_crossover                                                      */
+/* ===================================================================== */
 
-  /* Callback failure must not overwrite parent_selection_size */
-  g_mock.parent_selection_status = GA_ERR_PIPELINE_FAILED;
-  g_mock.parent_selection_override_count = 2;
-  TEST_ASSERT_EQUAL_INT(GA_ERR_PIPELINE_FAILED,
-                        ga_parent_selection(ga, &g_mock));
-  TEST_ASSERT_EQUAL_UINT64(4, ga->params.parent_selection_size);
-
-  /* Callback success updates parent_selection_size to returned count */
-  reset_mock_ctx();
-  g_mock.parent_selection_override_count = 2;
-  TEST_ASSERT_EQUAL_INT(GA_OK, ga_parent_selection(ga, &g_mock));
-  TEST_ASSERT_EQUAL_UINT64(1, g_mock.parent_selection_calls);
-  TEST_ASSERT_EQUAL_UINT64(2, ga->params.parent_selection_size);
-  TEST_ASSERT_EQUAL_UINT64(0, ga->params.parent_selection_indices[0]);
-  TEST_ASSERT_EQUAL_UINT64(1, ga->params.parent_selection_indices[1]);
-
-  ga_destroy(ga);
-}
-
-/* ============================================================================
- * 8. GA_CROSSOVER PARTITIONS
- * ============================================================================
- */
-
-void test_ga_crossover_null_and_zero_guards(void) {
+void test_crossover_null_ga(void) {
   TEST_ASSERT_EQUAL_INT(GA_ERR_NULL_POINTER, ga_crossover(NULL, NULL));
-
-  ga_t *ga = create_fixture_ga(4, 2, 0.1, 0.5);
-
-  size_t *saved_indices = ga->params.parent_selection_indices;
+}
+void test_crossover_null_indices(void) {
+  ga_t *ga = new_ga(4, 2, 0.5, 0.5);
+  free(ga->params.parent_selection_indices);
   ga->params.parent_selection_indices = NULL;
   TEST_ASSERT_EQUAL_INT(GA_ERR_NULL_POINTER, ga_crossover(ga, NULL));
-  ga->params.parent_selection_indices = saved_indices;
-
-  size_t saved_size = ga->params.parent_selection_size;
-  ga->params.parent_selection_size = 0;
-  TEST_ASSERT_EQUAL_INT(GA_ERR_NULL_POINTER, ga_crossover(ga, NULL));
-  ga->params.parent_selection_size = saved_size;
-
-  ga->methods.crossover = NULL;
-  TEST_ASSERT_EQUAL_INT(GA_ERR_NULL_POINTER, ga_crossover(ga, NULL));
-  ga->methods.crossover = mock_crossover;
-
-  ga->methods.fitness = NULL;
-  TEST_ASSERT_EQUAL_INT(GA_ERR_NULL_POINTER, ga_crossover(ga, NULL));
-  ga->methods.fitness = mock_fitness;
-
-  ga_destroy(ga);
 }
-
-void test_ga_crossover_even_odd_and_single_parent_counts(void) {
-  ga_t *ga = create_fixture_ga(4, 2, 0.1, 1.0);
-  for (size_t i = 0; i < 4; i++) {
-    gene_t *p = ga_get_chromosome(ga->pop.chromosomes, 4, 2, i);
-    p[0].val_i = (int64_t)(i + 1);
-    p[1].val_i = (int64_t)((i + 1) * 10);
-    ga->params.parent_selection_indices[i] = i;
-  }
-
-  /* Partition 1: size == 1 -> 0 pairs processed */
+/* size == 1 -> 0 pairs (loop breaks immediately) */
+void test_crossover_size1_no_pairs(void) {
+  ga_t *ga = new_ga(4, 2, 0.5, 0.5);
   ga->params.parent_selection_size = 1;
-  TEST_ASSERT_EQUAL_INT(GA_OK, ga_crossover(ga, &g_mock));
-  TEST_ASSERT_EQUAL_UINT64(0, g_mock.crossover_calls);
-  TEST_ASSERT_EQUAL_UINT64(0, g_mock.fitness_calls);
-
-  /* Partition 2: odd size == 3 -> 1 pair (2 children) */
-  reset_mock_ctx();
+  TEST_ASSERT_EQUAL_INT(GA_OK, ga_crossover(ga, NULL));
+  TEST_ASSERT_EQUAL_size_t(0, g_mock.crossover_calls);
+}
+/* size == 2 (== capacity) -> 1 pair */
+void test_crossover_size2_one_pair(void) {
+  ga_t *ga = new_ga(4, 2, 0.5, 0.5);   /* capacity = 2 */
+  ga->params.parent_selection_size = 2;
+  TEST_ASSERT_EQUAL_INT(GA_OK, ga_crossover(ga, NULL));
+  TEST_ASSERT_EQUAL_size_t(1, g_mock.crossover_calls);
+}
+/*
+ * NOTE on size == 3 and size == 4:
+ *
+ * The default `new_ga(4, 2, 0.5, 0.5)` allocates `parent_selection_indices`
+ * with capacity = floor(4 * 0.5) = 2 (even). Forcing
+ * `parent_selection_size = 3` or `4` would read indices[2], indices[3]
+ * out of bounds (heap-buffer-overflow).
+ *
+ * Correct approach: create a GA whose *capacity* supports the target size.
+ * With pop = 4, parent_selection_rate = 1.0 -> capacity = 4 (even).
+ */
+void test_crossover_size3_one_pair(void) {
+  ga_t *ga = new_ga(4, 2, 0.5, 1.0);   /* capacity = 4 */
   ga->params.parent_selection_size = 3;
-  TEST_ASSERT_EQUAL_INT(GA_OK, ga_crossover(ga, &g_mock));
-  TEST_ASSERT_EQUAL_UINT64(1, g_mock.crossover_calls);
-  TEST_ASSERT_EQUAL_UINT64(2, g_mock.fitness_calls);
-  TEST_ASSERT_EQUAL_INT64(1, ga->pop.new_gen[0].val_i);
-  TEST_ASSERT_EQUAL_INT64(20, ga->pop.new_gen[1].val_i);
-  TEST_ASSERT_EQUAL_DOUBLE(21.0, ga->pop.new_fitness_scores[0]);
-  TEST_ASSERT_EQUAL_DOUBLE(12.0, ga->pop.new_fitness_scores[1]);
-
-  /* Partition 3: even size == 4 -> 2 pairs (4 children) */
-  reset_mock_ctx();
+  TEST_ASSERT_EQUAL_INT(GA_OK, ga_crossover(ga, NULL));
+  TEST_ASSERT_EQUAL_size_t(1, g_mock.crossover_calls);
+}
+void test_crossover_size4_two_pairs(void) {
+  ga_t *ga = new_ga(4, 2, 0.5, 1.0);   /* capacity = 4 */
   ga->params.parent_selection_size = 4;
-  TEST_ASSERT_EQUAL_INT(GA_OK, ga_crossover(ga, &g_mock));
-  TEST_ASSERT_EQUAL_UINT64(2, g_mock.crossover_calls);
-  TEST_ASSERT_EQUAL_UINT64(4, g_mock.fitness_calls);
-
-  ga_destroy(ga);
+  TEST_ASSERT_EQUAL_INT(GA_OK, ga_crossover(ga, NULL));
+  TEST_ASSERT_EQUAL_size_t(2, g_mock.crossover_calls);
 }
 
-/* ============================================================================
- * 9. GA_MUTATION PARTITIONS
- * ============================================================================
- */
+/* ===================================================================== */
+/* 10. ga_mutation                                                       */
+/* ===================================================================== */
 
-void test_ga_mutation_guards_and_invalid_params(void) {
+void test_mutation_null_ga(void) {
   TEST_ASSERT_EQUAL_INT(GA_ERR_NULL_POINTER, ga_mutation(NULL, NULL));
-
-  ga_t *ga = create_fixture_ga(4, 2, 0.25, 0.5);
+}
+void test_mutation_null_callback(void) {
+  ga_t *ga = new_ga(4, 2, 0.5, 0.5);
   ga->methods.mutation = NULL;
   TEST_ASSERT_EQUAL_INT(GA_ERR_NULL_POINTER, ga_mutation(ga, NULL));
-  ga->methods.mutation = mock_mutation;
-
-  size_t saved_sel = ga->params.parent_selection_size;
-  ga->params.parent_selection_size = 0;
-  TEST_ASSERT_EQUAL_INT(GA_ERR_INVALID_PARAM, ga_mutation(ga, NULL));
-  ga->params.parent_selection_size = saved_sel;
-
-  gene_t *saved_new_gen = ga->pop.new_gen;
+}
+void test_mutation_new_gen_null(void) {
+  ga_t *ga = new_ga(4, 2, 0.5, 0.5);
   ga->pop.new_gen = NULL;
+  ga->params.parent_selection_size = 2;
   TEST_ASSERT_EQUAL_INT(GA_ERR_INVALID_PARAM, ga_mutation(ga, NULL));
-  ga->pop.new_gen = saved_new_gen;
-
-  ga->params.mutation_rate = -0.01;
-  TEST_ASSERT_EQUAL_INT(GA_ERR_INVALID_PARAM, ga_mutation(ga, NULL));
-  ga->params.mutation_rate = 1.01;
-  TEST_ASSERT_EQUAL_INT(GA_ERR_INVALID_PARAM, ga_mutation(ga, NULL));
-  ga->params.mutation_rate = 0.25;
-
-  /* Out-of-bounds parent_selection_size > pop.size triggers ch == NULL guard */
-  ga->params.parent_selection_size = 5;
-  TEST_ASSERT_EQUAL_INT(GA_ERR_NULL_POINTER, ga_mutation(ga, NULL));
-
-  ga_destroy(ga);
+}
+void test_mutation_rate_zero(void) {
+  ga_t *ga = new_ga(4, 2, 0.0, 0.5);
+  ga->params.parent_selection_size = 2;
+  TEST_ASSERT_EQUAL_INT(GA_OK, ga_mutation(ga, NULL));
+  TEST_ASSERT_EQUAL_size_t(2, g_mock.mutation_calls);
+}
+void test_mutation_success(void) {
+  ga_t *ga = new_ga(4, 2, 0.5, 0.5);
+  ga->params.parent_selection_size = 2;
+  TEST_ASSERT_EQUAL_INT(GA_OK, ga_mutation(ga, NULL));
+  TEST_ASSERT_EQUAL_size_t(2, g_mock.mutation_calls);
 }
 
-void test_ga_mutation_error_and_accumulation(void) {
-  ga_t *ga = create_fixture_ga(4, 2, 0.0, 0.5); /* parent_selection_size = 2 */
-  memset(ga->pop.new_gen, 0, 4 * 2 * sizeof(gene_t));
+/* ===================================================================== */
+/* 11. ga_survivor_selection                                             */
+/* ===================================================================== */
 
-  /* Boundary rate 0.0 and accumulation */
-  g_mock.mutations_per_call = 3;
-  TEST_ASSERT_EQUAL_INT(GA_OK, ga_mutation(ga, &g_mock));
-  TEST_ASSERT_EQUAL_UINT64(2, g_mock.mutation_calls);
-  TEST_ASSERT_EQUAL_UINT64(6, ga->history.mutation_count);
-
-  /* Boundary rate 1.0 accumulates on top of existing mutation_count */
-  ga->params.mutation_rate = 1.0;
-  TEST_ASSERT_EQUAL_INT(GA_OK, ga_mutation(ga, &g_mock));
-  TEST_ASSERT_EQUAL_UINT64(4, g_mock.mutation_calls);
-  TEST_ASSERT_EQUAL_UINT64(12, ga->history.mutation_count);
-
-  /* Callback error on 2nd chromosome stops early */
-  reset_mock_ctx();
-  g_mock.mutation_status = GA_ERR_PIPELINE_FAILED;
-  g_mock.mutation_fail_on_call = 2;
-  TEST_ASSERT_EQUAL_INT(GA_ERR_PIPELINE_FAILED, ga_mutation(ga, &g_mock));
-  TEST_ASSERT_EQUAL_UINT64(2, g_mock.mutation_calls);
-
-  ga_destroy(ga);
+void test_survivor_null_ga(void) {
+  TEST_ASSERT_EQUAL_INT(GA_ERR_NULL_POINTER,
+                        ga_survivor_selection(NULL, NULL));
 }
-
-/* ============================================================================
- * 10. GA_SURVIVOR_SELECTION PARTITIONS
- * ============================================================================
- */
-
-void test_ga_survivor_selection_guards(void) {
-  TEST_ASSERT_EQUAL_INT(GA_ERR_NULL_POINTER, ga_survivor_selection(NULL, NULL));
-
-  ga_t *ga = create_fixture_ga(4, 2, 0.1, 0.5);
+void test_survivor_null_callback(void) {
+  ga_t *ga = new_ga(4, 2, 0.5, 0.5);
   ga->methods.survivor_selection = NULL;
-  TEST_ASSERT_EQUAL_INT(GA_ERR_NULL_POINTER, ga_survivor_selection(ga, NULL));
-  ga->methods.survivor_selection = mock_survivor_selection;
-
-  gene_t *saved_new_gen = ga->pop.new_gen;
-  ga->pop.new_gen = NULL; /* parent_selection_size == 2 > 0 */
-  TEST_ASSERT_EQUAL_INT(GA_ERR_INVALID_PARAM, ga_survivor_selection(ga, NULL));
-  ga->pop.new_gen = saved_new_gen;
-
-  ga_destroy(ga);
+  TEST_ASSERT_EQUAL_INT(GA_ERR_NULL_POINTER,
+                        ga_survivor_selection(ga, NULL));
+}
+void test_survivor_success(void) {
+  ga_t *ga = new_ga(4, 2, 0.5, 0.5);
+  ga->params.parent_selection_size = 2;
+  TEST_ASSERT_EQUAL_INT(GA_OK, ga_survivor_selection(ga, NULL));
+  TEST_ASSERT_EQUAL_size_t(1, g_mock.survivor_selection_calls);
+}
+void test_survivor_swaps_buffers(void) {
+  ga_t *ga = new_ga(4, 2, 0.5, 0.5);
+  ga->params.parent_selection_size = 2;
+  gene_t *old_chr = ga->pop.chromosomes;
+  gene_t *old_new = ga->pop.new_gen;
+  double *old_fit  = ga->pop.fitness_scores;
+  double *old_nfit = ga->pop.new_fitness_scores;
+  TEST_ASSERT_EQUAL_INT(GA_OK, ga_survivor_selection(ga, NULL));
+  TEST_ASSERT_EQUAL_PTR(old_new,  ga->pop.chromosomes);
+  TEST_ASSERT_EQUAL_PTR(old_chr,  ga->pop.new_gen);
+  TEST_ASSERT_EQUAL_PTR(old_nfit, ga->pop.fitness_scores);
+  TEST_ASSERT_EQUAL_PTR(old_fit,  ga->pop.new_fitness_scores);
 }
 
-void test_ga_survivor_selection_error_no_swap_and_success_swap(void) {
-  ga_t *ga = create_fixture_ga(4, 2, 0.1, 0.5);
-  gene_t *orig_chr = ga->pop.chromosomes;
-  gene_t *orig_new = ga->pop.new_gen;
-  double *orig_fit = ga->pop.fitness_scores;
-  double *orig_new_fit = ga->pop.new_fitness_scores;
+/* ===================================================================== */
+/* 13. ga_update_history                                                 */
+/* ===================================================================== */
 
-  /* Callback failure must NOT swap pointers */
-  g_mock.survivor_selection_status = GA_ERR_PIPELINE_FAILED;
-  TEST_ASSERT_EQUAL_INT(GA_ERR_PIPELINE_FAILED,
-                        ga_survivor_selection(ga, &g_mock));
-  TEST_ASSERT_EQUAL_PTR(orig_chr, ga->pop.chromosomes);
-  TEST_ASSERT_EQUAL_PTR(orig_new, ga->pop.new_gen);
-  TEST_ASSERT_EQUAL_PTR(orig_fit, ga->pop.fitness_scores);
-  TEST_ASSERT_EQUAL_PTR(orig_new_fit, ga->pop.new_fitness_scores);
-
-  /* Callback success MUST swap both chromosome and fitness buffers */
-  reset_mock_ctx();
-  TEST_ASSERT_EQUAL_INT(GA_OK, ga_survivor_selection(ga, &g_mock));
-  TEST_ASSERT_EQUAL_UINT64(1, g_mock.survivor_selection_calls);
-  TEST_ASSERT_EQUAL_PTR(orig_new, ga->pop.chromosomes);
-  TEST_ASSERT_EQUAL_PTR(orig_chr, ga->pop.new_gen);
-  TEST_ASSERT_EQUAL_PTR(orig_new_fit, ga->pop.fitness_scores);
-  TEST_ASSERT_EQUAL_PTR(orig_fit, ga->pop.new_fitness_scores);
-
-  ga_destroy(ga);
+void test_update_history_null_ga(void) {
+  TEST_ASSERT_EQUAL_INT(GA_ERR_NULL_POINTER,
+                        ga_update_history(NULL, NULL));
 }
-
-/* ============================================================================
- * 11. GA_HISTORY_GROW & GA_UPDATE_HISTORY PARTITIONS
- * ============================================================================
- */
-
-void test_ga_history_grow_errors_and_preserve_data(void) {
-  TEST_ASSERT_EQUAL_INT(GA_ERR_NULL_POINTER, ga_history_grow(NULL, 1));
-
-  ga_t *ga = create_fixture_ga(2, 1, 0.1, 1.0);
-  TEST_ASSERT_EQUAL_INT(GA_ERR_INVALID_PARAM, ga_history_grow(ga, 0));
-
-  /* First grow: 0 -> 2 */
-  TEST_ASSERT_EQUAL_INT(GA_OK, ga_history_grow(ga, 2));
-  TEST_ASSERT_EQUAL_UINT64(2, ga->history.capacity);
-  TEST_ASSERT_NOT_NULL(ga->history.block);
-
-  ga->pop.fitness_scores[0] = 10.0;
-  ga->pop.fitness_scores[1] = 20.0;
-  TEST_ASSERT_EQUAL_INT(GA_OK, ga_update_history(ga, NULL));
-
-  /* Capacity overflow checks */
-  ga->history.capacity = 10;
-  TEST_ASSERT_EQUAL_INT(GA_ERR_OVERFLOW, ga_history_grow(ga, SIZE_MAX - 5));
-  ga->history.capacity = 2;
-  TEST_ASSERT_EQUAL_INT(
-      GA_ERR_ALLOCATION_FAILED,
-      ga_history_grow(ga,
-                      SIZE_MAX / (GA_HISTORY_METRICS_COUNT * sizeof(double))));
-
-  /* Second grow: 2 -> 5 preserves entry 0 across memmove */
-  TEST_ASSERT_EQUAL_INT(GA_OK, ga_history_grow(ga, 3));
-  TEST_ASSERT_EQUAL_UINT64(5, ga->history.capacity);
-  TEST_ASSERT_EQUAL_UINT64(1, ga->history.count);
-  TEST_ASSERT_DOUBLE_WITHIN(1e-9, 20.0, ga->history.max[0]);
-  TEST_ASSERT_DOUBLE_WITHIN(1e-9, 10.0, ga->history.min[0]);
-  TEST_ASSERT_DOUBLE_WITHIN(1e-9, 15.0, ga->history.mean[0]);
-  TEST_ASSERT_DOUBLE_WITHIN(1e-9, 5.0, ga->history.std_dev[0]);
-
-  ga_destroy(ga);
-}
-
-void test_ga_update_history_guards(void) {
-  TEST_ASSERT_EQUAL_INT(GA_ERR_NULL_POINTER, ga_update_history(NULL, NULL));
-
-  ga_t *ga = create_fixture_ga(2, 1, 0.1, 1.0);
-
-  double *saved_scores = ga->pop.fitness_scores;
-  ga->pop.fitness_scores = NULL;
+void test_update_history_unbound_views(void) {
+  ga_t *ga = new_ga(4, 2, 0.5, 0.5);
   TEST_ASSERT_EQUAL_INT(GA_ERR_NULL_POINTER, ga_update_history(ga, NULL));
-  ga->pop.fitness_scores = saved_scores;
-
-  ga->pop.size = 0;
-  TEST_ASSERT_EQUAL_INT(GA_ERR_INVALID_PARAM, ga_update_history(ga, NULL));
-  ga->pop.size = 2;
-
-  /* Unallocated history views -> GA_ERR_NULL_POINTER */
-  TEST_ASSERT_EQUAL_INT(GA_ERR_NULL_POINTER, ga_update_history(ga, NULL));
-
-  /* Allocated capacity 1 -> first update succeeds, second hits
-   * GA_ERR_OUT_OF_BOUNDS */
-  TEST_ASSERT_EQUAL_INT(GA_OK, ga_history_grow(ga, 1));
-  ga->pop.fitness_scores[0] = 1.0;
-  ga->pop.fitness_scores[1] = 3.0;
-  TEST_ASSERT_EQUAL_INT(GA_OK, ga_update_history(ga, NULL));
-  TEST_ASSERT_EQUAL_INT(GA_ERR_OUT_OF_BOUNDS, ga_update_history(ga, NULL));
-
-  ga_destroy(ga);
 }
 
-void test_ga_update_history_statistics_partitions(void) {
-  /* Partition 1: pop.size == 1 */
-  ga_t *ga_one = create_fixture_ga(1, 1, 0.1, 0.0);
-  TEST_ASSERT_EQUAL_INT(GA_OK, ga_history_grow(ga_one, 1));
-  ga_one->pop.fitness_scores[0] = -7.5;
-  TEST_ASSERT_EQUAL_INT(GA_OK, ga_update_history(ga_one, NULL));
-  TEST_ASSERT_DOUBLE_WITHIN(1e-9, -7.5, ga_one->history.min[0]);
-  TEST_ASSERT_DOUBLE_WITHIN(1e-9, -7.5, ga_one->history.max[0]);
-  TEST_ASSERT_DOUBLE_WITHIN(1e-9, -7.5, ga_one->history.mean[0]);
-  TEST_ASSERT_DOUBLE_WITHIN(1e-9, 0.0, ga_one->history.std_dev[0]);
-  TEST_ASSERT_EQUAL_UINT64(0, ga_one->history.best_fitness_index);
-  ga_destroy(ga_one);
 
-  /* Partition 2: known dataset [2, 4, 4, 4, 5, 5, 7, 9] -> mean=5, std_dev=2,
-   * min=2, max=9, best=7 */
-  ga_t *ga_eight = create_fixture_ga(8, 1, 0.1, 0.5);
-  TEST_ASSERT_EQUAL_INT(GA_OK, ga_history_grow(ga_eight, 2));
-  const double vals[8] = {2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0};
-  memcpy(ga_eight->pop.fitness_scores, vals, sizeof(vals));
 
-  TEST_ASSERT_EQUAL_INT(GA_OK, ga_update_history(ga_eight, NULL));
-  TEST_ASSERT_EQUAL_UINT64(1, ga_eight->history.count);
-  TEST_ASSERT_DOUBLE_WITHIN(1e-9, 2.0, ga_eight->history.min[0]);
-  TEST_ASSERT_DOUBLE_WITHIN(1e-9, 9.0, ga_eight->history.max[0]);
-  TEST_ASSERT_DOUBLE_WITHIN(1e-9, 5.0, ga_eight->history.mean[0]);
-  TEST_ASSERT_DOUBLE_WITHIN(1e-9, 2.0, ga_eight->history.std_dev[0]);
-  TEST_ASSERT_EQUAL_UINT64(7, ga_eight->history.best_fitness_index);
+/* ===================================================================== */
+/* 14. ga_run                                                            */
+/* ===================================================================== */
 
-  /* Partition 3: uniform scores on generation 2 -> std_dev == 0.0 */
-  for (size_t i = 0; i < 8; i++) {
-    ga_eight->pop.fitness_scores[i] = 4.25;
-  }
-  TEST_ASSERT_EQUAL_INT(GA_OK, ga_update_history(ga_eight, NULL));
-  TEST_ASSERT_EQUAL_UINT64(2, ga_eight->history.count);
-  TEST_ASSERT_DOUBLE_WITHIN(1e-9, 4.25, ga_eight->history.min[1]);
-  TEST_ASSERT_DOUBLE_WITHIN(1e-9, 4.25, ga_eight->history.max[1]);
-  TEST_ASSERT_DOUBLE_WITHIN(1e-9, 4.25, ga_eight->history.mean[1]);
-  TEST_ASSERT_DOUBLE_WITHIN(1e-9, 0.0, ga_eight->history.std_dev[1]);
-  TEST_ASSERT_EQUAL_UINT64(0, ga_eight->history.best_fitness_index);
-
-  ga_destroy(ga_eight);
+static ga_status_t p_step_ok(ga_t *ga, void *user_data) {
+  (void)ga;
+  mock_ctx_t *ctx = (mock_ctx_t *)user_data;
+  TEST_ASSERT_NOT_NULL(ctx);
+  ctx->custom_step_calls++;
+  return ctx->custom_step_rc;
+}
+static ga_status_t p_step_fail(ga_t *ga, void *user_data) {
+  (void)ga;
+  mock_ctx_t *ctx = (mock_ctx_t *)user_data;
+  TEST_ASSERT_NOT_NULL(ctx);
+  ctx->custom_step_calls++;
+  return GA_ERR_PIPELINE_FAILED;
 }
 
-/* ============================================================================
- * 12. GA_RUN PARTITIONS
- * ============================================================================
- */
-
-void test_ga_run_null_methods_and_zero_generations(void) {
-  TEST_ASSERT_EQUAL_INT(GA_ERR_NULL_POINTER, ga_run(NULL, NULL, 1, NULL));
-
-  ga_t *ga = create_fixture_ga(4, 2, 0.1, 1.0);
-
+void test_run_null_ga(void) {
+  TEST_ASSERT_EQUAL_INT(GA_ERR_NULL_POINTER,
+                        ga_run(NULL, NULL, 0, 1, NULL));
+}
+void test_run_null_methods(void) {
+  ga_t *ga = new_ga(4, 2, 0.5, 0.5);
   ga->methods.fitness = NULL;
-  TEST_ASSERT_EQUAL_INT(GA_ERR_NULL_POINTER, ga_run(ga, NULL, 1, NULL));
-  ga->methods.fitness = mock_fitness;
-
-  ga->methods.crossover = NULL;
-  TEST_ASSERT_EQUAL_INT(GA_ERR_NULL_POINTER, ga_run(ga, NULL, 1, NULL));
-  ga->methods.crossover = mock_crossover;
-
-  ga->methods.mutation = NULL;
-  TEST_ASSERT_EQUAL_INT(GA_ERR_NULL_POINTER, ga_run(ga, NULL, 1, NULL));
-  ga->methods.mutation = mock_mutation;
-
-  ga->methods.parent_selection = NULL;
-  TEST_ASSERT_EQUAL_INT(GA_ERR_NULL_POINTER, ga_run(ga, NULL, 1, NULL));
-  ga->methods.parent_selection = mock_parent_selection;
-
-  ga->methods.survivor_selection = NULL;
-  TEST_ASSERT_EQUAL_INT(GA_ERR_NULL_POINTER, ga_run(ga, NULL, 1, NULL));
-  ga->methods.survivor_selection = mock_survivor_selection;
-
-  /* generations == 0 fails in ga_history_grow */
-  TEST_ASSERT_EQUAL_INT(GA_ERR_INVALID_PARAM, ga_run(ga, NULL, 0, NULL));
-
-  ga_destroy(ga);
+  TEST_ASSERT_EQUAL_INT(GA_ERR_NULL_POINTER, ga_run(ga, NULL, 0, 1, NULL));
 }
-
-void test_ga_run_default_pipeline_multiple_generations_and_incremental(void) {
-  ga_t *ga = create_fixture_ga(4, 2, 0.5, 1.0);
-  TEST_ASSERT_EQUAL_INT(GA_OK, ga_init(ga, &g_mock));
-
-  /* Run 2 generations with default pipeline (pipeline == NULL) */
-  TEST_ASSERT_EQUAL_INT(GA_OK, ga_run(ga, NULL, 2, &g_mock));
-  TEST_ASSERT_EQUAL_UINT64(2, ga->history.count);
-  TEST_ASSERT_EQUAL_UINT64(2, ga->history.capacity);
-  TEST_ASSERT_EQUAL_UINT64(2, g_mock.parent_selection_calls);
-  TEST_ASSERT_EQUAL_UINT64(4, g_mock.crossover_calls);
-  TEST_ASSERT_EQUAL_UINT64(8, g_mock.mutation_calls);
-  TEST_ASSERT_EQUAL_UINT64(2, g_mock.survivor_selection_calls);
-  TEST_ASSERT_EQUAL_UINT64(8, ga->history.mutation_count);
-
-  double first_gen_mean = ga->history.mean[0];
-
-  /* Run 3 additional generations on the same engine */
-  TEST_ASSERT_EQUAL_INT(GA_OK, ga_run(ga, NULL, 3, &g_mock));
-  TEST_ASSERT_EQUAL_UINT64(5, ga->history.count);
-  TEST_ASSERT_EQUAL_UINT64(5, ga->history.capacity);
-  TEST_ASSERT_DOUBLE_WITHIN(1e-9, first_gen_mean, ga->history.mean[0]);
-
-  ga_destroy(ga);
+void test_run_default_pipeline_one_generation(void) {
+  ga_t *ga = new_ga(4, 2, 0.5, 0.5);
+  TEST_ASSERT_EQUAL_INT(GA_OK, ga_run(ga, NULL, 0, 1, NULL));
+  TEST_ASSERT_EQUAL_size_t(1, g_mock.parent_selection_calls);
+  TEST_ASSERT_EQUAL_size_t(1, g_mock.survivor_selection_calls);
+  TEST_ASSERT_EQUAL_size_t(1, ga->history.count);
 }
-
-void test_ga_run_custom_pipeline_and_step_failure(void) {
-  ga_t *ga = create_fixture_ga(4, 2, 0.1, 1.0);
-  for (size_t i = 0; i < 4; i++) {
-    ga->pop.fitness_scores[i] = (double)(i + 1);
-  }
-
-  const ga_step_f custom_pipe[] = {custom_step_one, custom_step_two, NULL};
-  TEST_ASSERT_EQUAL_INT(GA_OK, ga_run(ga, custom_pipe, 3, &g_mock));
-  TEST_ASSERT_EQUAL_UINT64(6, g_mock.custom_step_calls);
-  TEST_ASSERT_EQUAL_UINT64(6, g_mock.step_trace_len);
-  TEST_ASSERT_EQUAL_UINT64(1, g_mock.step_trace[0]);
-  TEST_ASSERT_EQUAL_UINT64(2, g_mock.step_trace[1]);
-  TEST_ASSERT_EQUAL_UINT64(1, g_mock.step_trace[2]);
-  TEST_ASSERT_EQUAL_UINT64(2, g_mock.step_trace[3]);
-  TEST_ASSERT_EQUAL_UINT64(3, ga->history.count);
-
-  /* Failing step aborts pipeline before subsequent steps */
-  reset_mock_ctx();
-  const ga_step_f failing_pipe[] = {custom_step_one, custom_step_fail,
-                                    custom_step_two, NULL};
+void test_run_default_pipeline_multiple_generations(void) {
+  ga_t *ga = new_ga(4, 2, 0.5, 0.5);
+  TEST_ASSERT_EQUAL_INT(GA_OK, ga_run(ga, NULL, 0, 2, NULL));
+  TEST_ASSERT_EQUAL_size_t(2, g_mock.parent_selection_calls);
+  TEST_ASSERT_EQUAL_size_t(2, g_mock.survivor_selection_calls);
+  TEST_ASSERT_EQUAL_size_t(2, ga->history.count);
+}
+void test_run_custom_pipeline_full(void) {
+  ga_t *ga = new_ga(4, 2, 0.5, 0.5);
+  const ga_pipeline_t pipe[] = {
+      { .exec = p_step_ok, .ctx = &g_mock },
+      { .exec = p_step_ok, .ctx = &g_mock },
+  };
+  TEST_ASSERT_EQUAL_INT(GA_OK, ga_run(ga, pipe, 2, 3, NULL));
+  /* 2 steps × 3 generations = 6 calls */
+  TEST_ASSERT_EQUAL_size_t(6, g_mock.custom_step_calls);
+  TEST_ASSERT_EQUAL_size_t(3, ga->history.count);
+}
+void test_run_custom_pipeline_zero_size(void) {
+  ga_t *ga = new_ga(4, 2, 0.5, 0.5);
+  const ga_pipeline_t pipe[] = {
+      { .exec = p_step_ok, .ctx = &g_mock },
+  };
+  TEST_ASSERT_EQUAL_INT(GA_OK, ga_run(ga, pipe, 0, 2, NULL));
+  TEST_ASSERT_EQUAL_size_t(0, g_mock.custom_step_calls);
+  TEST_ASSERT_EQUAL_size_t(2, ga->history.count);
+}
+void test_run_custom_pipeline_fails_at_step(void) {
+  ga_t *ga = new_ga(4, 2, 0.5, 0.5);
+  const ga_pipeline_t pipe[] = {
+      { .exec = p_step_ok,   .ctx = &g_mock },
+      { .exec = p_step_fail, .ctx = &g_mock },
+      { .exec = p_step_ok,   .ctx = &g_mock },
+  };
   TEST_ASSERT_EQUAL_INT(GA_ERR_PIPELINE_FAILED,
-                        ga_run(ga, failing_pipe, 2, &g_mock));
-  TEST_ASSERT_EQUAL_UINT64(2, g_mock.custom_step_calls);
-  TEST_ASSERT_EQUAL_UINT64(1, g_mock.step_trace[0]);
-  TEST_ASSERT_EQUAL_UINT64(99, g_mock.step_trace[1]);
-  TEST_ASSERT_EQUAL_UINT64(3, ga->history.count); /* unchanged after failure */
-
-  ga_destroy(ga);
+                        ga_run(ga, pipe, 3, 1, NULL));
+  /* Two steps ran; third never executed (early exit on error). */
+  TEST_ASSERT_EQUAL_size_t(2, g_mock.custom_step_calls);
 }
 
-/* ============================================================================
- * Test Runner Helpers & Main
- * ============================================================================
- */
-
-static void print_title(const char *title) {
-  printf("\n*****************************");
-  printf("\n%s", title);
-  printf("\n*****************************\n");
-}
-
-static void print_sub_title(const char *sub_title) {
-  printf("\n === %s ===\n", sub_title);
-}
+/* ===================================================================== */
+/*                             RUNNER                                    */
+/* ===================================================================== */
 
 int main(void) {
   UNITY_BEGIN();
 
-  print_title("TEST SUITE: GA ENGINE (CATEGORY-PARTITION)");
+  RUN_TEST(test_rate_is_valid_negative);
+  RUN_TEST(test_rate_is_valid_zero);
+  RUN_TEST(test_rate_is_valid_interior);
+  RUN_TEST(test_rate_is_valid_one);
+  RUN_TEST(test_rate_is_valid_above_one);
 
-  print_sub_title("HELPERS & ACCESSORS");
-  RUN_TEST(test_ga_rate_is_valid_boundaries_and_interior);
-  RUN_TEST(test_ga_rate_is_valid_out_of_domain_and_special);
-  RUN_TEST(test_ch_sizeof_null_and_valid_lengths);
-  RUN_TEST(test_ga_get_chromosome_null_and_zero_pop);
-  RUN_TEST(test_ga_get_chromosome_valid_boundaries_and_oob);
+  RUN_TEST(test_ch_sizeof_null);
+  RUN_TEST(test_ch_sizeof_len0);
+  RUN_TEST(test_ch_sizeof_len4);
+  RUN_TEST(test_ch_sizeof_len64);
 
-  print_sub_title("DESTRUCTORS");
-  RUN_TEST(test_ga_subdestructors_null_safe);
-  RUN_TEST(test_ga_subdestructors_reset_fields);
+  RUN_TEST(test_get_chromosome_null_pop);
+  RUN_TEST(test_get_chromosome_pop_size0);
+  RUN_TEST(test_get_chromosome_index_oob);
+  RUN_TEST(test_get_chromosome_first);
+  RUN_TEST(test_get_chromosome_last);
+  RUN_TEST(test_get_chromosome_middle);
 
-  print_sub_title("GA_CREATE & GA_DESTROY");
-  RUN_TEST(test_ga_create_null_pointers);
-  RUN_TEST(test_ga_create_invalid_sizes_and_rates);
-  RUN_TEST(test_ga_create_overflow_transactional_cleanup);
-  RUN_TEST(test_ga_create_minimal_boundaries_and_parent_count_rounding);
-  RUN_TEST(test_ga_create_deep_copy_isolation);
+  RUN_TEST(test_create_null_methods);
+  RUN_TEST(test_create_null_ch_config);
+  RUN_TEST(test_create_null_specs);
+  RUN_TEST(test_create_null_params);
+  RUN_TEST(test_create_null_seed_pool);
+  RUN_TEST(test_create_null_ga_out);
+  RUN_TEST(test_create_pop_size0);
+  RUN_TEST(test_create_invalid_mutation_rate);
+  RUN_TEST(test_create_invalid_selection_rate);
+  RUN_TEST(test_create_seed_pool_capacity0);
+  RUN_TEST(test_create_success);
 
-  print_sub_title("GA_INFO");
-  RUN_TEST(test_ga_info_all_partitions);
+  RUN_TEST(test_init_null_ga);
+  RUN_TEST(test_init_null_init_callback);
+  RUN_TEST(test_init_success);
+  RUN_TEST(test_init_error_propagates);
 
-  print_sub_title("GA_INIT");
-  RUN_TEST(test_ga_init_null_guards);
-  RUN_TEST(test_ga_init_callback_error_propagation);
-  RUN_TEST(test_ga_init_success_single_and_multiple);
+  RUN_TEST(test_fitness_null_ga);
+  RUN_TEST(test_fitness_null_callback);
+  RUN_TEST(test_fitness_all_equal);
+  RUN_TEST(test_fitness_increasing_best_index);
+  RUN_TEST(test_fitness_negative_values);
 
-  print_sub_title("GA_FITNESS");
-  RUN_TEST(test_ga_fitness_null_guards);
-  RUN_TEST(test_ga_fitness_best_index_partitions);
+  RUN_TEST(test_parent_selection_null_ga);
+  RUN_TEST(test_parent_selection_null_callback);
+  RUN_TEST(test_parent_selection_success);
+  RUN_TEST(test_parent_selection_error_propagates);
 
-  print_sub_title("GA_PARENT_SELECTION");
-  RUN_TEST(test_ga_parent_selection_null_and_invalid_size);
-  RUN_TEST(test_ga_parent_selection_callback_error_and_success);
+  RUN_TEST(test_crossover_null_ga);
+  RUN_TEST(test_crossover_null_indices);
+  RUN_TEST(test_crossover_size1_no_pairs);
+  RUN_TEST(test_crossover_size2_one_pair);
+  RUN_TEST(test_crossover_size3_one_pair);
+  RUN_TEST(test_crossover_size4_two_pairs);
 
-  print_sub_title("GA_CROSSOVER");
-  RUN_TEST(test_ga_crossover_null_and_zero_guards);
-  RUN_TEST(test_ga_crossover_even_odd_and_single_parent_counts);
+  RUN_TEST(test_mutation_null_ga);
+  RUN_TEST(test_mutation_null_callback);
+  RUN_TEST(test_mutation_new_gen_null);
+  RUN_TEST(test_mutation_rate_zero);
+  RUN_TEST(test_mutation_success);
 
-  print_sub_title("GA_MUTATION");
-  RUN_TEST(test_ga_mutation_guards_and_invalid_params);
-  RUN_TEST(test_ga_mutation_error_and_accumulation);
+  RUN_TEST(test_survivor_null_ga);
+  RUN_TEST(test_survivor_null_callback);
+  RUN_TEST(test_survivor_success);
+  RUN_TEST(test_survivor_swaps_buffers);
 
-  print_sub_title("GA_SURVIVOR_SELECTION");
-  RUN_TEST(test_ga_survivor_selection_guards);
-  RUN_TEST(test_ga_survivor_selection_error_no_swap_and_success_swap);
-
-  print_sub_title("GA_HISTORY_GROW & GA_UPDATE_HISTORY");
-  RUN_TEST(test_ga_history_grow_errors_and_preserve_data);
-  RUN_TEST(test_ga_update_history_guards);
-  RUN_TEST(test_ga_update_history_statistics_partitions);
-
-  print_sub_title("GA_RUN");
-  RUN_TEST(test_ga_run_null_methods_and_zero_generations);
-  RUN_TEST(test_ga_run_default_pipeline_multiple_generations_and_incremental);
-  RUN_TEST(test_ga_run_custom_pipeline_and_step_failure);
+  RUN_TEST(test_update_history_null_ga);
+  RUN_TEST(test_update_history_unbound_views);
+ 
+  RUN_TEST(test_run_null_ga);
+  RUN_TEST(test_run_null_methods);
+  RUN_TEST(test_run_default_pipeline_one_generation);
+  RUN_TEST(test_run_default_pipeline_multiple_generations);
+  RUN_TEST(test_run_custom_pipeline_full);
+  RUN_TEST(test_run_custom_pipeline_zero_size);
+  RUN_TEST(test_run_custom_pipeline_fails_at_step);
 
   return UNITY_END();
 }

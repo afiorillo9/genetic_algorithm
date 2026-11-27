@@ -37,6 +37,7 @@
  */
 void ga_shuffle_indices(size_t *indices, size_t size, prng_range_u_f prng,
                         size_t *seed) {
+  if(indices == NULL || size < 1 || prng == NULL || seed == NULL) return;
   for (size_t i = size - 1; i > 0; i--) {
     size_t j = prng(seed, 0, i);
     size_t temp = indices[i];
@@ -44,6 +45,9 @@ void ga_shuffle_indices(size_t *indices, size_t size, prng_range_u_f prng,
     indices[j] = temp;
   }
 }
+
+
+
 
 /**
  * @brief Finds the index of the individual with the highest fitness in a
@@ -68,7 +72,7 @@ size_t ga_find_tournament_winner_k(const double *fitness, const size_t *pool,
  * @brief Core parameterized implementation of k-tournament selection without
  * replacement.
  */
-ga_status_t _ga_parent_selection_tournament_k(double *fitness_scores,
+static inline ga_status_t parent_selection_tournament_k(double *fitness_scores,
                                               size_t pop_size,
                                               size_t *index_list,
                                               size_t *count_ret, size_t k,
@@ -113,20 +117,20 @@ ga_status_t _ga_parent_selection_tournament_k(double *fitness_scores,
 ga_status_t ga_parent_selection_tournament_2(double *fitness, size_t size,
                                              size_t *indices, size_t *count,
                                              void *user_data) {
-  return _ga_parent_selection_tournament_k(fitness, size, indices, count, 2,
+  return parent_selection_tournament_k(fitness, size, indices, count, 2,
                                            user_data);
 }
 
 ga_status_t ga_parent_selection_tournament_3(double *fitness, size_t size,
                                              size_t *indices, size_t *count,
                                              void *user_data) {
-  return _ga_parent_selection_tournament_k(fitness, size, indices, count, 3,
+  return parent_selection_tournament_k(fitness, size, indices, count, 3,
                                            user_data);
 }
 
 ga_status_t ga_parent_selection_tournament_4(double *fitness, size_t size,
                                              size_t *indices, size_t *count,
                                              void *user_data) {
-  return _ga_parent_selection_tournament_k(fitness, size, indices, count, 4,
+  return parent_selection_tournament_k(fitness, size, indices, count, 4,
                                            user_data);
 }

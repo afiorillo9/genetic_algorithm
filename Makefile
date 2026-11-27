@@ -136,16 +136,22 @@ format:
 coverage:
 	@echo "--- Pulizia e Ricompilazione per Code Coverage ---"
 	@$(MAKE) clean
-	@echo "--- Compilazione con flag di coverage (--coverage) ---"
+	@echo "--- Compilazione con flag di coverage ---"
 	@$(MAKE) CFLAGS="$(CFLAGS) --coverage" LDFLAGS="$(LDFLAGS) --coverage" test
 	@echo "--- Estrazione metriche e generazione report HTML ---"
 	@mkdir -p coverage_report
-	@lcov --capture --directory . --output-file coverage_report/coverage.info --rc lcov_branch_coverage=1 --quiet
-	@lcov --remove coverage_report/coverage.info '/usr/*' 'tests/*' --output-file coverage_report/coverage.info --quiet
-	@genhtml coverage_report/coverage.info --output-directory coverage_report/html --rc lcov_branch_coverage=1 --quiet
+	@lcov --capture --directory . \
+	      --output-file coverage_report/coverage.info \
+	      --rc branch_coverage=1 --quiet
+	@lcov --remove coverage_report/coverage.info '/usr/*' 'tests/*' \
+	      --output-file coverage_report/coverage.info \
+	      --rc branch_coverage=1 --quiet
+	@genhtml coverage_report/coverage.info \
+	         --output-directory coverage_report/html \
+	         --branch-coverage --quiet
 	@echo "-> Report di Code Coverage generato con successo!"
 	@echo "-> Apri il file: coverage_report/html/index.html nel tuo browser."
-
+	
 # Pulizia completa
 clean:
 	rm -rf $(OBJDIR) $(BINDIR) $(TARGET_NAME) coverage_report *.gcno *.gcda *.info *.csv *.png examples/heterogeneous/*.csv examples/heterogeneous/*.png

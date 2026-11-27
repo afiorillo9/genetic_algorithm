@@ -103,17 +103,18 @@ double prng_next_double(size_t *seed) {
 int64_t prng_range_int64(size_t *seed, int64_t min, int64_t max) {
   int64_t val = (int64_t)prng_split_mix_64(seed);
   if (min > max) {
-    int64_t tmp = min;
-    min = max;
-    max = tmp;
+    int64_t tmp = min; min = max; max = tmp;
   }
-  int64_t range = max - min + 1;
-  if (range <= 0) {
-    return min;
+  /* Calcola range in uint64_t per evitare overflow. */
+  uint64_t range_u = (uint64_t)max - (uint64_t)min + 1U;
+  if (range_u == 0) {
+    /* Full 64-bit span: ritorna il valore raw. */
+    return val;
   }
-  int64_t res = val % range;
-  return (res < 0 ? res + range : res) + min;
+  uint64_t res = (uint64_t)val % range_u;
+  return (int64_t)(res + (uint64_t)min);
 }
+
 
 /**
  * @brief Generates a bounded pseudo-random 64-bit unsigned integer in `[min,
@@ -171,7 +172,7 @@ double prng_next_gaussian_std(size_t *seed_ptr) {
   return z0;
 }
 
-double prng_gaussian_2sigma(size_t *seed_ptr, double mean, double sigma,
+static double prng_gaussian_2sigma(size_t *seed_ptr, double mean, double sigma,
                             bool strict_bell) {
   if (sigma <= 0.0) {
     return mean;
