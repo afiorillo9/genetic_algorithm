@@ -190,6 +190,8 @@ double prng_range_d(prng_seed_t* seed, double min, double max);
 
 double prng_next_gaussian_std(prng_seed_t* seed);
 double prng_gaussian_range(prng_seed_t* seed, double min, double max);
+
+prng_seed_t prng_random_seed(void);
 /** @} */
 
 #endif  // PRNG_H__

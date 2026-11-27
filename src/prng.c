@@ -34,6 +34,7 @@
 #include <math.h>
 #include <stdbool.h>
 #include <stdint.h>
+#include <time.h>
 
 /**
  * @brief Advances the seed state using the SplitMix64 algorithm and returns a
@@ -212,4 +213,13 @@ double prng_gaussian_range(prng_seed_t* seed, double min, double max) {
   return prng_gaussian_2sigma(seed, mean, sigma, true);
 }
 
+size_t prng_random_seed(void) {
+  struct timespec ts;
+  clock_gettime(CLOCK_MONOTONIC, &ts);
+  size_t seed = (size_t)ts.tv_nsec;
+  seed ^= (size_t)ts.tv_sec << 32;
+  seed ^= (size_t)getpid();
+  seed ^= (size_t)(uintptr_t)&ts;
+  return seed;
+}
 /** @} */
