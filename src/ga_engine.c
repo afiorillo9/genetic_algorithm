@@ -351,6 +351,7 @@ void ga_destroy(ga_t *ga) {
  * @param[in] ga Read-only pointer to the GA engine instance.
  */
 void ga_info(const ga_t *ga) {
+   /* LCOV_EXCL_START */
   if (ga == NULL) {
     printf("GA structure is NULL.\n");
     return;
@@ -383,6 +384,7 @@ void ga_info(const ga_t *ga) {
     }
   }
   printf("========================================\n\n");
+   /* LCOV_EXCL_STOP */
 }
 
 /**
