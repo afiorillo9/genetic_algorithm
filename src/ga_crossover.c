@@ -208,7 +208,7 @@ ga_status_t ga_crossover_single_point_uniform_random(
   if (ch_config->length <= 1) {
     return GA_ERR_INVALID_PARAM;
   }
-  prng_range_u_f prng = prng_range_uint64;
+  prng_range_u64_f prng = prng_range_u64;
   size_t seed = rand();
   size_t *seed_ptr = &seed;
 
@@ -361,8 +361,8 @@ static inline ga_status_t order_crossover_ox1(const gene_t *parent_a, const gene
     child_a[i] = parent_a[i];
     child_b[i] = parent_b[i];
 
-    seen_a[parent_a[i].val_u] = true;
-    seen_b[parent_b[i].val_u] = true;
+    seen_a[parent_a[i].val_u64] = true;
+    seen_b[parent_b[i].val_u64] = true;
   }
 
   size_t pos_a = cut2 % length;
@@ -373,23 +373,23 @@ static inline ga_status_t order_crossover_ox1(const gene_t *parent_a, const gene
 
   for (size_t filled = 0; filled < length - (cut2 - cut1);) {
     /* fill child_a from parent_b */
-    while (seen_a[parent_b[src_a].val_u]) {
+    while (seen_a[parent_b[src_a].val_u64]) {
       src_a = (src_a + 1) % length;
     }
 
     child_a[pos_a] = parent_b[src_a];
-    seen_a[parent_b[src_a].val_u] = true;
+    seen_a[parent_b[src_a].val_u64] = true;
 
     src_a = (src_a + 1) % length;
     pos_a = (pos_a + 1) % length;
 
     /* fill child_b from parent_a */
-    while (seen_b[parent_a[src_b].val_u]) {
+    while (seen_b[parent_a[src_b].val_u64]) {
       src_b = (src_b + 1) % length;
     }
 
     child_b[pos_b] = parent_a[src_b];
-    seen_b[parent_a[src_b].val_u] = true;
+    seen_b[parent_a[src_b].val_u64] = true;
 
     src_b = (src_b + 1) % length;
     pos_b = (pos_b + 1) % length;
@@ -446,7 +446,7 @@ ga_status_t ga_crossover_permutation(gene_t *parent_a, gene_t *parent_b,
 
   if (length < 2) return GA_ERR_INVALID_PARAM;
 
-  prng_range_u_f prng = prng_range_uint64;
+  prng_range_u64_f prng = prng_range_u64;
   ga_seed_t seed = rand();
   ga_seed_t *seed_ptr = &seed;
 

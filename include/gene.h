@@ -48,17 +48,17 @@
  * specifications for equality.
  */
 #define GENE_EPSILON 1e-6
-
+typedef prng_type_t gene_type_t;
 /**
  * @union gene_t
  * @brief Polymorphic container union holding a single gene allele value.
  *
- * Expands via `TYPE_DEFINITION_PARAM` into members `val_b`, `val_i`, `val_u`,
+ * Expands via `TYPE_DEFINITION_PARAM` into members `val_b`, `val_i64`, `val_u64`,
  * and `val_d`.
  */
 typedef union gene_t {
 #define X(id, type, prefix, format) type val_##prefix;
-  TYPE_DEFINITION_PARAM
+  PRNG_TYPE_DEFINITION_PARAM
 #undef X
 } gene_t;
 
@@ -67,7 +67,7 @@ typedef union gene_t {
  * @brief Configuration specifications and boundaries for a gene position.
  */
 typedef struct gene_specs_t {
-  type_t type; /**< Primitive type tag (`TYPE_BOOL`, `TYPE_INT`, `TYPE_UINT`,
+  prng_type_t type; /**< Primitive type tag (`TYPE_BOOL`, `TYPE_INT`, `TYPE_UINT`,
                   `TYPE_DOUBLE`). */
   gene_t min;  /**< Lower bound allele value (inclusive). */
   gene_t max;  /**< Upper bound allele value (inclusive). */
@@ -77,21 +77,15 @@ typedef struct gene_specs_t {
 
 #define GENE_BOOL \
   { .type = TYPE_BOOL, .min.val_b = 0, .max.val_b = 1, .step.val_b = 1 }
-#define GENE_INT(_min, _max)                                    \
-  {                                                             \
-    .type = TYPE_INT, .min.val_i = (_min), .max.val_i = (_max), \
-    .step.val_i = 1                                             \
-  }
-#define GENE_UINT(_min, _max)                                    \
-  {                                                              \
-    .type = TYPE_UINT, .min.val_u = (_min), .max.val_u = (_max), \
-    .step.val_u = 1                                              \
-  }
-#define GENE_DOUBLE(_min, _max)                                    \
-  {                                                                \
-    .type = TYPE_DOUBLE, .min.val_d = (_min), .max.val_d = (_max), \
-    .step.val_d = GENE_EPSILON                                     \
-  }
+
+  #define GENE_INT(_min, _max) \
+  {.type = TYPE_INT, .min.val_i64 = (_min), .max.val_i64 = (_max),.step.val_i64 = 1}
+
+#define GENE_UINT(_min, _max) \
+  {.type = TYPE_UINT, .min.val_u64 = (_min), .max.val_u64 = (_max),.step.val_u64 = 1}
+
+#define GENE_DOUBLE(_min, _max) \
+  {.type = TYPE_DOUBLE, .min.val_d = (_min), .max.val_d = (_max),.step.val_d = GENE_EPSILON}
 
 /**
  * @typedef prng_gene_f
@@ -103,9 +97,9 @@ typedef void (*prng_gene_f)(size_t *seed, gene_t *out, gene_t min, gene_t max);
 /**
  * @typedef prng_dispatcher_f
  * @brief Function pointer type resolving a gene generator callback
- * (`prng_gene_f`) for a given `type_t`.
+ * (`prng_gene_f`) for a given `prng_type_t`.
  */
-typedef prng_gene_f (*prng_dispatcher_f)(type_t type);
+typedef prng_gene_f (*prng_dispatcher_f)(prng_type_t type);
 
 /* --- Specialized PRNG Generator Functions --- */
 
@@ -116,7 +110,7 @@ typedef prng_gene_f (*prng_dispatcher_f)(type_t type);
  * @param[in]     min  Lower bound specification.
  * @param[in]     max  Upper bound specification.
  */
-void gene_prng_bool(size_t *seed, gene_t *out, gene_t min, gene_t max);
+void gene_prng_b(size_t *seed, gene_t *out, gene_t min, gene_t max);
 
 /**
  * @brief Generates a signed 64-bit integer gene value within `[min.val_i,
@@ -126,7 +120,7 @@ void gene_prng_bool(size_t *seed, gene_t *out, gene_t min, gene_t max);
  * @param[in]     min  Lower bound specification.
  * @param[in]     max  Upper bound specification.
  */
-void gene_prng_int64(size_t *seed, gene_t *out, gene_t min, gene_t max);
+void gene_prng_i64(size_t *seed, gene_t *out, gene_t min, gene_t max);
 
 /**
  * @brief Generates an unsigned 64-bit integer gene value within `[min.val_u,
@@ -137,7 +131,7 @@ void gene_prng_int64(size_t *seed, gene_t *out, gene_t min, gene_t max);
  * @param[in]     min  Lower bound specification.
  * @param[in]     max  Upper bound specification.
  */
-void gene_prng_uint64(size_t *seed, gene_t *out, gene_t min, gene_t max);
+void gene_prng_u64(size_t *seed, gene_t *out, gene_t min, gene_t max);
 
 /**
  * @brief Generates a floating-point (`double`) gene value within `[min.val_d,
@@ -147,14 +141,14 @@ void gene_prng_uint64(size_t *seed, gene_t *out, gene_t min, gene_t max);
  * @param[in]     min  Lower bound specification.
  * @param[in]     max  Upper bound specification.
  */
-void gene_prng_double(size_t *seed, gene_t *out, gene_t min, gene_t max);
+void gene_prng_d(size_t *seed, gene_t *out, gene_t min, gene_t max);
 
 /**
  * @brief Resolves the default PRNG gene generator for a given gene type.
- * @param[in] type Gene type identifier (`type_t`).
+ * @param[in] type Gene type identifier (`prng_type_t`).
  * @return Generator callback pointer, or `NULL` if `type` is out of range.
  */
-prng_gene_f prng_dispatch_default(type_t type);
+prng_gene_f prng_dispatch_default(prng_type_t type);
 
 /* --- Utility Functions --- */
 
@@ -187,7 +181,7 @@ void gene_print(const gene_t gene, const gene_specs_t *specs);
  * @param[in] type Type tag identifying the active member of `gene`.
  * @return Converted `double` value, or `0.0` if `type` is unrecognized.
  */
-double gene_to_double(gene_t gene, type_t type);
+double gene_to_double(gene_t gene, prng_type_t type);
 
 /**
  * @brief Compares two gene alleles and their specifications for equality.

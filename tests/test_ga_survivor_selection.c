@@ -204,7 +204,7 @@ static uint64_t det_prng_u64(size_t *s, uint64_t lo, uint64_t hi) {
   if (hi <= lo) return lo;
   return lo + (det_state % (hi - lo + 1));
 }
-static prng_range_u_f det_prng_fn = det_prng_u64;
+static prng_range_u64_f det_prng_fn = det_prng_u64;
 
 void setUp(void) {
   memset(pop,     0, sizeof pop);
@@ -220,7 +220,7 @@ void tearDown(void) {}
 static void fill_pop(size_t pop_size, size_t ch_len) {
   for (size_t p = 0; p < pop_size; ++p) {
     for (size_t g = 0; g < ch_len; ++g) {
-      pop[p * ch_len + g].val_i = (int)(p * 100 + g);
+      pop[p * ch_len + g].val_i64 = (int)(p * 100 + g);
     }
   }
 }
@@ -229,7 +229,7 @@ static void fill_pop(size_t pop_size, size_t ch_len) {
 static void fill_new_gen(size_t pop_size, size_t ch_len) {
   for (size_t p = 0; p < pop_size; ++p) {
     for (size_t g = 0; g < ch_len; ++g) {
-      new_gen[p * ch_len + g].val_i = -1;
+      new_gen[p * ch_len + g].val_i64 = -1;
     }
   }
 }
@@ -244,7 +244,7 @@ static void assert_copy_matches(size_t new_gen_idx, size_t pop_idx,
                                 size_t ch_len) {
   for (size_t g = 0; g < ch_len; ++g) {
     TEST_ASSERT_EQUAL_INT((int)(pop_idx * 100 + g),
-                          new_gen[new_gen_idx * ch_len + g].val_i);
+                          new_gen[new_gen_idx * ch_len + g].val_i64);
   }
 }
 
@@ -493,7 +493,7 @@ void test_tourn_zero_slots(void) {
   assert_copy_matches(7, 7, 2);
   /* All other new_gen entries remain sentinel (-1) since only elite copied. */
   for (size_t i = 0; i < 7; ++i) {
-    TEST_ASSERT_EQUAL_INT(-1, new_gen[i * 2].val_i);
+    TEST_ASSERT_EQUAL_INT(-1, new_gen[i * 2].val_i64);
   }
 }
 
@@ -513,7 +513,7 @@ void test_tourn_partial_generation(void) {
   for (size_t i = 4; i < 7; ++i) {
     bool is_sentinel = true;
     for (size_t g = 0; g < 2; ++g) {
-      if (new_gen[i * 2 + g].val_i != -1) is_sentinel = false;
+      if (new_gen[i * 2 + g].val_i64 != -1) is_sentinel = false;
     }
     TEST_ASSERT_FALSE_MESSAGE(is_sentinel, "slot unfilled by tournament");
   }
@@ -589,7 +589,7 @@ void test_tourn_large_pop(void) {
   for (size_t i = 16; i < 31; ++i) {
     bool is_sentinel = true;
     for (size_t g = 0; g < 4; ++g) {
-      if (new_gen[i * 4 + g].val_i != -1) is_sentinel = false;
+      if (new_gen[i * 4 + g].val_i64 != -1) is_sentinel = false;
     }
     TEST_ASSERT_FALSE(is_sentinel);
   }
@@ -627,7 +627,7 @@ void test_new_gen_count_prefix_untouched(void) {
   ga_survivor_selection_random(pop, fitness, 8, new_gen, 4, 2, &ctx);
   for (size_t i = 0; i < 4; ++i) {
     for (size_t g = 0; g < 2; ++g) {
-      TEST_ASSERT_EQUAL_INT(-1, new_gen[i * 2 + g].val_i);
+      TEST_ASSERT_EQUAL_INT(-1, new_gen[i * 2 + g].val_i64);
     }
   }
 
@@ -635,7 +635,7 @@ void test_new_gen_count_prefix_untouched(void) {
   ga_survivor_selection_tournament(pop, fitness, 8, new_gen, 4, 2, &ctx);
   for (size_t i = 0; i < 4; ++i) {
     for (size_t g = 0; g < 2; ++g) {
-      TEST_ASSERT_EQUAL_INT(-1, new_gen[i * 2 + g].val_i);
+      TEST_ASSERT_EQUAL_INT(-1, new_gen[i * 2 + g].val_i64);
     }
   }
 }

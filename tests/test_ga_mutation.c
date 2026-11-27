@@ -198,14 +198,14 @@ void setUp(void) {
 void tearDown(void) {}
 
 /* Build a uniform config of given length and type. */
-static void make_cfg_uniform(size_t len, type_t type) {
+static void make_cfg_uniform(size_t len, gene_type_t type) {
   cfg.length = len;
   for (size_t i = 0; i < len; ++i) {
     specs[i].type = type;
     switch (type) {
       case TYPE_BOOL:   specs[i].min.val_b = false; specs[i].max.val_b = true;  break;
-      case TYPE_INT:    specs[i].min.val_i = 0;     specs[i].max.val_i = 100;   break;
-      case TYPE_UINT:   specs[i].min.val_u = 0;     specs[i].max.val_u = 100;   break;
+      case TYPE_INT:    specs[i].min.val_i64 = 0;     specs[i].max.val_i64 = 100;   break;
+      case TYPE_UINT:   specs[i].min.val_u64 = 0;     specs[i].max.val_u64 = 100;   break;
       case TYPE_DOUBLE: specs[i].min.val_d = 0.0;   specs[i].max.val_d = 1.0;   break;
       default: break;
     }
@@ -214,21 +214,21 @@ static void make_cfg_uniform(size_t len, type_t type) {
 
 /* Fill chromosome with recognizable values. */
 static void fill_chromosome(size_t len, int base) {
-  for (size_t i = 0; i < len; ++i) ch[i].val_i = base + (int)i;
+  for (size_t i = 0; i < len; ++i) ch[i].val_i64 = base + (int)i;
 }
 
 /* Fill chromosome as a permutation 0..len-1. */
 static void fill_permutation(size_t len) {
-  for (size_t i = 0; i < len; ++i) ch[i].val_u = i;
+  for (size_t i = 0; i < len; ++i) ch[i].val_u64 = i;
 }
 
 /* Assert ch is a valid permutation of [0, len). */
 static void assert_permutation(const gene_t *c, size_t len) {
   bool seen[MAX_LEN] = {0};
   for (size_t i = 0; i < len; ++i) {
-    TEST_ASSERT_TRUE(c[i].val_u < len);
-    TEST_ASSERT_FALSE(seen[c[i].val_u]);
-    seen[c[i].val_u] = true;
+    TEST_ASSERT_TRUE(c[i].val_u64 < len);
+    TEST_ASSERT_FALSE(seen[c[i].val_u64]);
+    seen[c[i].val_u64] = true;
   }
 }
 
@@ -264,7 +264,7 @@ void test_urr_len1(void) {
   fill_chromosome(1, 10);
   TEST_ASSERT_EQUAL(GA_OK, ga_mutation_urr(ch, &cfg, 1.0, &mc, NULL));
   TEST_ASSERT_EQUAL_size_t(1, mc);
-  TEST_ASSERT_TRUE(ch[0].val_i >= 0 && ch[0].val_i <= 100);
+  TEST_ASSERT_TRUE(ch[0].val_i64 >= 0 && ch[0].val_i64 <= 100);
 }
 
 /* C5 = 1.0: every locus mutates exactly once (mc == len). */
@@ -275,7 +275,7 @@ void test_urr_rate_1_all_mutated(void) {
   TEST_ASSERT_EQUAL(GA_OK, ga_mutation_urr(ch, &cfg, 1.0, &mc, &ctx));
   TEST_ASSERT_EQUAL_size_t(16, mc);
   for (size_t i = 0; i < 16; ++i)
-    TEST_ASSERT_TRUE(ch[i].val_i >= 0 && ch[i].val_i <= 100);
+    TEST_ASSERT_TRUE(ch[i].val_i64 >= 0 && ch[i].val_i64 <= 100);
 }
 
 /* C5 = 0.0: nothing mutates (since rate > 0.0 always unless prng returns <0). */
@@ -283,13 +283,13 @@ void test_urr_rate_0_none_mutated(void) {
   make_cfg_uniform(16, TYPE_INT);
   fill_chromosome(16, 0);
   int before[MAX_LEN];
-  for (size_t i = 0; i < 16; ++i) before[i] = ch[i].val_i;
+  for (size_t i = 0; i < 16; ++i) before[i] = ch[i].val_i64;
   ga_mutation_ctx_t ctx = {.prng_double = const_half_prng, .seed = &seed};
   /* rate = 0.5 > 0.0 => rate > mutation_rate => skip all */
   TEST_ASSERT_EQUAL(GA_OK, ga_mutation_urr(ch, &cfg, 0.0, &mc, &ctx));
   TEST_ASSERT_EQUAL_size_t(0, mc);
   for (size_t i = 0; i < 16; ++i)
-    TEST_ASSERT_EQUAL_INT(before[i], ch[i].val_i);
+    TEST_ASSERT_EQUAL_INT(before[i], ch[i].val_i64);
 }
 
 /* C5 = 0.5: probabilistic, some loci mutate, some don't over many runs. */
@@ -322,7 +322,7 @@ void test_urr_uint_type(void) {
   TEST_ASSERT_EQUAL(GA_OK, ga_mutation_urr(ch, &cfg, 1.0, &mc, &ctx));
   TEST_ASSERT_EQUAL_size_t(8, mc);
   for (size_t i = 0; i < 8; ++i)
-    TEST_ASSERT_TRUE(ch[i].val_u <= 100);
+    TEST_ASSERT_TRUE(ch[i].val_u64 <= 100);
 }
 
 /* C4 = TYPE_DOUBLE */
@@ -339,8 +339,8 @@ void test_urr_double_type(void) {
 void test_urr_mixed_types(void) {
   cfg.length = 4;
   specs[0].type = TYPE_BOOL;   specs[0].min.val_b = false; specs[0].max.val_b = true;
-  specs[1].type = TYPE_INT;    specs[1].min.val_i = 0;     specs[1].max.val_i = 10;
-  specs[2].type = TYPE_UINT;   specs[2].min.val_u = 0;     specs[2].max.val_u = 10;
+  specs[1].type = TYPE_INT;    specs[1].min.val_i64 = 0;     specs[1].max.val_i64 = 10;
+  specs[2].type = TYPE_UINT;   specs[2].min.val_u64 = 0;     specs[2].max.val_u64 = 10;
   specs[3].type = TYPE_DOUBLE; specs[3].min.val_d = 0.0;   specs[3].max.val_d = 1.0;
   ga_mutation_ctx_t ctx = {.prng_double = const_zero_prng, .seed = &seed};
   TEST_ASSERT_EQUAL(GA_OK, ga_mutation_urr(ch, &cfg, 1.0, &mc, &ctx));
@@ -350,7 +350,7 @@ void test_urr_mixed_types(void) {
 /* C4 = unknown type: dispatcher returns NULL → GA_ERR_INVALID_PARAM. */
 void test_urr_unknown_type(void) {
   cfg.length = 1;
-  specs[0].type = (type_t)TYPE_COUNT;
+  specs[0].type = (gene_type_t)TYPE_COUNT;
   ga_mutation_ctx_t ctx = {.prng_double = const_zero_prng, .seed = &seed};
   TEST_ASSERT_EQUAL(GA_ERR_INVALID_PARAM,
                     ga_mutation_urr(ch, &cfg, 1.0, &mc, &ctx));
@@ -378,7 +378,7 @@ void test_urr_ctx_no_seed(void) {
 }
 
 /* C7 = ctx with custom dispatcher that returns NULL for any type → error. */
-static prng_gene_f null_dispatcher(type_t type) { (void)type; return NULL; }
+static prng_gene_f null_dispatcher(gene_type_t type) { (void)type; return NULL; }
 
 void test_urr_ctx_bad_dispatcher(void) {
   make_cfg_uniform(2, TYPE_INT);
@@ -422,7 +422,7 @@ void test_perm_len1(void) {
   TEST_ASSERT_EQUAL(GA_OK,
                     ga_mutation_permutation(ch, &cfg, 1.0, &mc, NULL));
   TEST_ASSERT_EQUAL_size_t(0, mc);
-  TEST_ASSERT_EQUAL_UINT64(0, ch[0].val_u);
+  TEST_ASSERT_EQUAL_UINT64(0, ch[0].val_u64);
 }
 
 /* C3 = 2: single possible swap when rate hits. */
@@ -471,7 +471,7 @@ void test_perm_rate0_no_change(void) {
 /* C7 = non-permutation input: smoke test, must terminate. */
 void test_perm_non_permutation_smoke(void) {
   make_cfg_uniform(4, TYPE_UINT);
-  for (int i = 0; i < 4; ++i) ch[i].val_u = 0;   /* all equal */
+  for (int i = 0; i < 4; ++i) ch[i].val_u64 = 0;   /* all equal */
   ga_mutation_ctx_t ctx = {.prng_double = const_zero_prng, .seed = &seed};
   /* Must not infinite-loop; result is undefined but no crash expected. */
   ga_mutation_permutation(ch, &cfg, 1.0, &mc, &ctx);
@@ -561,9 +561,9 @@ void test_inv_rate1_forces_reversal(void) {
 /* We can't easily force i == j without controlling the dispatcher's uint
  * draw; instead we rely on a custom dispatcher that always returns the
  * SAME uint value. In that case i == j always. */
-static prng_gene_f same_uint_dispatcher(type_t type) {
+static prng_gene_f same_uint_dispatcher(gene_type_t type) {
   (void)type;
-  return gene_prng_uint64;   /* uses bounds, so we need min==max below */
+  return gene_prng_u64;   /* uses bounds, so we need min==max below */
 }
 
 void test_inv_equal_indices_no_op(void) {

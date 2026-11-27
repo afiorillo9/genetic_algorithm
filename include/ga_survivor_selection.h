@@ -35,7 +35,7 @@
  * @brief Execution context passed to survivor selection callbacks.
  */
 typedef struct ga_survivor_selection_ctx_t {
-  prng_range_u_f prng; /**< Bounded unsigned PRNG function pointer. */
+  prng_range_u64_f prng; /**< Bounded unsigned PRNG function pointer. */
   size_t *seed;        /**< Pointer to the parent selection PRNG seed state. */
   void *user_data;     /**< Optional caller-supplied context pointer. */
 } ga_survivor_selection_ctx_t;

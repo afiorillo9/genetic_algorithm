@@ -96,7 +96,7 @@ typedef struct ga_crossover_ctx_t {
 
   /** @brief PRNG range function used to sample cut positions.
    *  @details If `NULL`, ::prng_range_uint64 is used. */
-  prng_range_u_f prng;
+  prng_range_u64_f prng;
 
   /** @brief Pointer to the PRNG state/seed.
    *  @details If `NULL`, a temporary seed derived from `rand()` is used. */

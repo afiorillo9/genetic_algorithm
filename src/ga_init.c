@@ -103,23 +103,23 @@ ga_status_t init_random(gene_t *chromosome, ch_config_t *ch_config,
  *
  * @note Lossy for `TYPE_BOOL` (`val & 1`).
  */
-gene_t i_to_gene(type_t type, int val) {
+gene_t i_to_gene(gene_type_t type, int64_t val) {
   gene_t ret = {0};
   switch (type) {
     case TYPE_BOOL: {
       ret.val_b = (val & 1);
     } break;
     case TYPE_INT: {
-      ret.val_i = val;
+      ret.val_i64 = val;
     } break;
     case TYPE_UINT: {
-      ret.val_u = (uint64_t)val;
+      ret.val_u64 = (uint64_t)val;
     } break;
     case TYPE_DOUBLE: {
       ret.val_d = (double)val;
     } break;
     default:
-      ret.val_u = 0;
+      ret.val_u64 = 0;
   }
   return ret;
 }
@@ -170,7 +170,7 @@ ga_status_t init_permutation(gene_t *chromosome, ch_config_t *ch_config,
   if (ch_config->length < 1) return GA_ERR_INVALID_PARAM;
 
   size_t seed = rand();
-  prng_range_u_f prng_range = prng_range_uint64;
+  prng_range_u64_f prng_range = prng_range_u64;
   size_t *seed_ptr = &seed;
 
   ga_init_ctx_t *ctx = (ga_init_ctx_t *)user_data;

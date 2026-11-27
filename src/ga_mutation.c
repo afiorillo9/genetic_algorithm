@@ -40,7 +40,7 @@ ga_status_t ga_mutation_urr(gene_t *ch, ch_config_t *config,
   }
 
   prng_dispatcher_f prng_dispatcher = prng_dispatch_default;
-  prng_range_d_f prng_double = prng_range_double;
+  prng_range_d_f prng_double = prng_range_d;
   size_t seed = rand();
   size_t *seed_ptr = &seed;
 
@@ -73,10 +73,10 @@ ga_status_t ga_mutation_urr(gene_t *ch, ch_config_t *config,
 uint64_t wrap_prng_u(prng_dispatcher_f dispantcher, ga_seed_t *seed,
                      uint64_t min, uint64_t max) {
   prng_gene_f prng = dispantcher(TYPE_UINT);
-  gene_specs_t specs = {.min.val_u = min, .max.val_u = max};
+  gene_specs_t specs = {.min.val_u64 = min, .max.val_u64 = max};
   gene_t ret = {0};
   prng(seed, &ret, specs.min, specs.max);
-  return ret.val_u;
+  return ret.val_u64;
 }
 
 ga_status_t ga_mutation_permutation(gene_t *ch, ch_config_t *config,
@@ -87,7 +87,7 @@ ga_status_t ga_mutation_permutation(gene_t *ch, ch_config_t *config,
   }
 
   prng_dispatcher_f dispatcher = prng_dispatch_default;
-  prng_range_d_f prng_double = prng_range_double;
+  prng_range_d_f prng_double = prng_range_d;
   size_t seed = rand();
   size_t *seed_ptr = &seed;
 
@@ -125,7 +125,7 @@ ga_status_t ga_mutation_inversion(gene_t *ch, ch_config_t *config,
   }
 
   prng_dispatcher_f dispatcher = prng_dispatch_default;
-  prng_range_d_f prng_double = prng_range_double;
+  prng_range_d_f prng_double = prng_range_d;
   ga_seed_t seed = (ga_seed_t)rand();
   ga_seed_t *seed_ptr = &seed;
 

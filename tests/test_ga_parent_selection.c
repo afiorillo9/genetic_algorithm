@@ -163,7 +163,7 @@ static uint64_t det_prng_u64(size_t *s, uint64_t lo, uint64_t hi) {
   if (hi <= lo) return lo;
   return lo + (det_state % (hi - lo + 1));
 }
-static prng_range_u_f det_prng_fn = det_prng_u64;
+static prng_range_u64_f det_prng_fn = det_prng_u64;
 
 void setUp(void) {
   memset(fitness, 0, sizeof fitness);

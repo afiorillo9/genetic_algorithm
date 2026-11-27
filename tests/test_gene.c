@@ -55,13 +55,13 @@ static void capture_print(const gene_t g, const gene_specs_t *specs,
 }
 
 /* Helper: build a spec of the given type. */
-static void make_spec(gene_specs_t *s, type_t type) {
+static void make_spec(gene_specs_t *s, gene_type_t type) {
   memset(s, 0, sizeof *s);
   s->type = type;
 }
 
 /* Helper: custom dispatcher that returns NULL. */
-static prng_gene_f null_dispatcher(type_t type) { (void)type; return NULL; }
+static prng_gene_f null_dispatcher(gene_type_t type) { (void)type; return NULL; }
 
 /* ===================================================================== */
 /*   1. gene_prng_bool — C1 x C2 x C3 x C4                               */
@@ -71,7 +71,7 @@ static prng_gene_f null_dispatcher(type_t type) { (void)type; return NULL; }
 void test_prng_bool_fixed_false(void) {
   gene_t min = {.val_b = false}, max = {.val_b = false};
   size_t s_before = seed;
-  gene_prng_bool(&seed, &g_out, min, max);
+  gene_prng_b(&seed, &g_out, min, max);
   TEST_ASSERT_FALSE(g_out.val_b);
   TEST_ASSERT_EQUAL_UINT64(s_before, seed);
 }
@@ -80,7 +80,7 @@ void test_prng_bool_fixed_false(void) {
 void test_prng_bool_fixed_true(void) {
   gene_t min = {.val_b = true}, max = {.val_b = true};
   size_t s_before = seed;
-  gene_prng_bool(&seed, &g_out, min, max);
+  gene_prng_b(&seed, &g_out, min, max);
   TEST_ASSERT_TRUE(g_out.val_b);
   TEST_ASSERT_EQUAL_UINT64(s_before, seed);
 }
@@ -90,7 +90,7 @@ void test_prng_bool_variable_reaches_both(void) {
   gene_t min = {.val_b = false}, max = {.val_b = true};
   bool seen_false = false, seen_true = false;
   for (int i = 0; i < 200 && !(seen_false && seen_true); ++i) {
-    gene_prng_bool(&seed, &g_out, min, max);
+    gene_prng_b(&seed, &g_out, min, max);
     if (g_out.val_b) seen_true = true; else seen_false = true;
   }
   TEST_ASSERT_TRUE(seen_false && seen_true);
@@ -99,122 +99,122 @@ void test_prng_bool_variable_reaches_both(void) {
 /* C1 = NULL seed → UINT64_MAX & 1 == 1 → true. */
 void test_prng_bool_null_seed(void) {
   gene_t min = {.val_b = false}, max = {.val_b = true};
-  gene_prng_bool(NULL, &g_out, min, max);
+  gene_prng_b(NULL, &g_out, min, max);
   TEST_ASSERT_TRUE(g_out.val_b);
 }
 
 /* ===================================================================== */
-/*   2. gene_prng_int64 — C1 x C2 x C3                                   */
+/*   2. gene_prng_i64 — C1 x C2 x C3                                   */
 /* ===================================================================== */
 
 void test_prng_int64_normal_range(void) {
-  gene_t min = {.val_i = 0}, max = {.val_i = 100};
+  gene_t min = {.val_i64 = 0}, max = {.val_i64 = 100};
   for (int i = 0; i < 50; ++i) {
-    gene_prng_int64(&seed, &g_out, min, max);
-    TEST_ASSERT_TRUE(g_out.val_i >= 0 && g_out.val_i <= 100);
+    gene_prng_i64(&seed, &g_out, min, max);
+    TEST_ASSERT_TRUE(g_out.val_i64 >= 0 && g_out.val_i64 <= 100);
   }
 }
 
 void test_prng_int64_singleton(void) {
-  gene_t min = {.val_i = 42}, max = {.val_i = 42};
-  gene_prng_int64(&seed, &g_out, min, max);
-  TEST_ASSERT_EQUAL_INT64(42, g_out.val_i);
+  gene_t min = {.val_i64 = 42}, max = {.val_i64 = 42};
+  gene_prng_i64(&seed, &g_out, min, max);
+  TEST_ASSERT_EQUAL_INT64(42, g_out.val_i64);
 }
 
 void test_prng_int64_inverted_range(void) {
-  gene_t min = {.val_i = 100}, max = {.val_i = 0};
+  gene_t min = {.val_i64 = 100}, max = {.val_i64 = 0};
   for (int i = 0; i < 50; ++i) {
-    gene_prng_int64(&seed, &g_out, min, max);
-    TEST_ASSERT_TRUE(g_out.val_i >= 0 && g_out.val_i <= 100);
+    gene_prng_i64(&seed, &g_out, min, max);
+    TEST_ASSERT_TRUE(g_out.val_i64 >= 0 && g_out.val_i64 <= 100);
   }
 }
 
 void test_prng_int64_negative_range(void) {
-  gene_t min = {.val_i = -100}, max = {.val_i = -50};
+  gene_t min = {.val_i64 = -100}, max = {.val_i64 = -50};
   for (int i = 0; i < 50; ++i) {
-    gene_prng_int64(&seed, &g_out, min, max);
-    TEST_ASSERT_TRUE(g_out.val_i >= -100 && g_out.val_i <= -50);
+    gene_prng_i64(&seed, &g_out, min, max);
+    TEST_ASSERT_TRUE(g_out.val_i64 >= -100 && g_out.val_i64 <= -50);
   }
 }
 
 void test_prng_int64_mixed_sign_range(void) {
-  gene_t min = {.val_i = -10}, max = {.val_i = 10};
+  gene_t min = {.val_i64 = -10}, max = {.val_i64 = 10};
   for (int i = 0; i < 100; ++i) {
-    gene_prng_int64(&seed, &g_out, min, max);
-    TEST_ASSERT_TRUE(g_out.val_i >= -10 && g_out.val_i <= 10);
+    gene_prng_i64(&seed, &g_out, min, max);
+    TEST_ASSERT_TRUE(g_out.val_i64 >= -10 && g_out.val_i64 <= 10);
   }
 }
 
 /* C1 = NULL seed → deterministic result within bounds. */
 void test_prng_int64_null_seed(void) {
-  gene_t min = {.val_i = 0}, max = {.val_i = 10};
-  gene_prng_int64(NULL, &g_out, min, max);
-  TEST_ASSERT_TRUE(g_out.val_i >= 0 && g_out.val_i <= 10);
+  gene_t min = {.val_i64 = 0}, max = {.val_i64 = 10};
+  gene_prng_i64(NULL, &g_out, min, max);
+  TEST_ASSERT_TRUE(g_out.val_i64 >= 0 && g_out.val_i64 <= 10);
 }
 
 /* ===================================================================== */
-/*   3. gene_prng_uint64 — C1 x C2 x C3                                  */
+/*   3. gene_prng_u64 — C1 x C2 x C3                                  */
 /* ===================================================================== */
 
 void test_prng_uint64_normal(void) {
-  gene_t min = {.val_u = 10}, max = {.val_u = 20};
+  gene_t min = {.val_u64 = 10}, max = {.val_u64 = 20};
   for (int i = 0; i < 50; ++i) {
-    gene_prng_uint64(&seed, &g_out, min, max);
-    TEST_ASSERT_TRUE(g_out.val_u >= 10 && g_out.val_u <= 20);
+    gene_prng_u64(&seed, &g_out, min, max);
+    TEST_ASSERT_TRUE(g_out.val_u64 >= 10 && g_out.val_u64 <= 20);
   }
 }
 
 void test_prng_uint64_singleton(void) {
-  gene_t min = {.val_u = 7}, max = {.val_u = 7};
-  gene_prng_uint64(&seed, &g_out, min, max);
-  TEST_ASSERT_EQUAL_UINT64(7, g_out.val_u);
+  gene_t min = {.val_u64 = 7}, max = {.val_u64 = 7};
+  gene_prng_u64(&seed, &g_out, min, max);
+  TEST_ASSERT_EQUAL_UINT64(7, g_out.val_u64);
 }
 
 void test_prng_uint64_inverted(void) {
-  gene_t min = {.val_u = 100}, max = {.val_u = 0};
+  gene_t min = {.val_u64 = 100}, max = {.val_u64 = 0};
   for (int i = 0; i < 50; ++i) {
-    gene_prng_uint64(&seed, &g_out, min, max);
-    TEST_ASSERT_TRUE( g_out.val_u <= 100);
+    gene_prng_u64(&seed, &g_out, min, max);
+    TEST_ASSERT_TRUE( g_out.val_u64 <= 100);
   }
 }
 
 /* C3 = full span: implementation delegates to prng_range_uint64's wrap path. */
 void test_prng_uint64_full_span(void) {
-  gene_t min = {.val_u = 0}, max = {.val_u = UINT64_MAX};
-  gene_prng_uint64(&seed, &g_out, min, max);
+  gene_t min = {.val_u64 = 0}, max = {.val_u64 = UINT64_MAX};
+  gene_prng_u64(&seed, &g_out, min, max);
   /* No constraint on value; verify it terminated and wrote something. */
-  (void)g_out.val_u;
+  (void)g_out.val_u64;
   TEST_PASS();
 }
 
 void test_prng_uint64_null_seed(void) {
-  gene_t min = {.val_u = 0}, max = {.val_u = 10};
-  gene_prng_uint64(NULL, &g_out, min, max);
-  TEST_ASSERT_TRUE(g_out.val_u <= 10);
+  gene_t min = {.val_u64 = 0}, max = {.val_u64 = 10};
+  gene_prng_u64(NULL, &g_out, min, max);
+  TEST_ASSERT_TRUE(g_out.val_u64 <= 10);
 }
 
 /* ===================================================================== */
-/*   4. gene_prng_double — C1 x C2 x C3                                  */
+/*   4. gene_prng_d — C1 x C2 x C3                                  */
 /* ===================================================================== */
 
 void test_prng_double_normal(void) {
   gene_t min = {.val_d = 0.0}, max = {.val_d = 1.0};
   for (int i = 0; i < 50; ++i) {
-    gene_prng_double(&seed, &g_out, min, max);
+    gene_prng_d(&seed, &g_out, min, max);
     TEST_ASSERT_TRUE(g_out.val_d >= 0.0 && g_out.val_d <= 1.0);
   }
 }
 
 void test_prng_double_singleton(void) {
   gene_t min = {.val_d = 3.14}, max = {.val_d = 3.14};
-  gene_prng_double(&seed, &g_out, min, max);
+  gene_prng_d(&seed, &g_out, min, max);
   TEST_ASSERT_EQUAL_DOUBLE(3.14, g_out.val_d);
 }
 
 void test_prng_double_inverted(void) {
   gene_t min = {.val_d = 10.0}, max = {.val_d = 0.0};
   for (int i = 0; i < 50; ++i) {
-    gene_prng_double(&seed, &g_out, min, max);
+    gene_prng_d(&seed, &g_out, min, max);
     TEST_ASSERT_TRUE(g_out.val_d >= 0.0 && g_out.val_d <= 10.0);
   }
 }
@@ -222,14 +222,14 @@ void test_prng_double_inverted(void) {
 void test_prng_double_negative_range(void) {
   gene_t min = {.val_d = -5.0}, max = {.val_d = -1.0};
   for (int i = 0; i < 50; ++i) {
-    gene_prng_double(&seed, &g_out, min, max);
+    gene_prng_d(&seed, &g_out, min, max);
     TEST_ASSERT_TRUE(g_out.val_d >= -5.0 && g_out.val_d <= -1.0);
   }
 }
 
 void test_prng_double_null_seed(void) {
   gene_t min = {.val_d = 1.0}, max = {.val_d = 5.0};
-  gene_prng_double(NULL, &g_out, min, max);
+  gene_prng_d(NULL, &g_out, min, max);
   TEST_ASSERT_EQUAL_DOUBLE(5.0, g_out.val_d); /* NULL → norm == 1.0 */
 }
 
@@ -238,28 +238,28 @@ void test_prng_double_null_seed(void) {
 /* ===================================================================== */
 
 void test_dispatch_bool(void) {
-  TEST_ASSERT_EQUAL_PTR(gene_prng_bool, prng_dispatch_default(TYPE_BOOL));
+  TEST_ASSERT_EQUAL_PTR(gene_prng_b, prng_dispatch_default(TYPE_BOOL));
 }
 
 void test_dispatch_int(void) {
-  TEST_ASSERT_EQUAL_PTR(gene_prng_int64, prng_dispatch_default(TYPE_INT));
+  TEST_ASSERT_EQUAL_PTR(gene_prng_i64, prng_dispatch_default(TYPE_INT));
 }
 
 void test_dispatch_uint(void) {
-  TEST_ASSERT_EQUAL_PTR(gene_prng_uint64, prng_dispatch_default(TYPE_UINT));
+  TEST_ASSERT_EQUAL_PTR(gene_prng_u64, prng_dispatch_default(TYPE_UINT));
 }
 
 void test_dispatch_double(void) {
-  TEST_ASSERT_EQUAL_PTR(gene_prng_double, prng_dispatch_default(TYPE_DOUBLE));
+  TEST_ASSERT_EQUAL_PTR(gene_prng_d, prng_dispatch_default(TYPE_DOUBLE));
 }
 
 /* C1 = out-of-range: negative and >= TYPE_COUNT must return NULL. */
 void test_dispatch_out_of_range_negative(void) {
-  TEST_ASSERT_NULL(prng_dispatch_default((type_t)-1));
+  TEST_ASSERT_NULL(prng_dispatch_default((gene_type_t)-1));
 }
 
 void test_dispatch_out_of_range_count(void) {
-  TEST_ASSERT_NULL(prng_dispatch_default((type_t)TYPE_COUNT));
+  TEST_ASSERT_NULL(prng_dispatch_default((gene_type_t)TYPE_COUNT));
 }
 
 /* ===================================================================== */
@@ -301,16 +301,16 @@ void test_init_bool_ok(void) {
 
 void test_init_int_ok(void) {
   make_spec(&specs_a, TYPE_INT);
-  specs_a.min.val_i = 0; specs_a.max.val_i = 100;
+  specs_a.min.val_i64 = 0; specs_a.max.val_i64 = 100;
   TEST_ASSERT_EQUAL_INT(0, gene_init(&seed, &specs_a, prng_dispatch_default, &g_out));
-  TEST_ASSERT_TRUE(g_out.val_i >= 0 && g_out.val_i <= 100);
+  TEST_ASSERT_TRUE(g_out.val_i64 >= 0 && g_out.val_i64 <= 100);
 }
 
 void test_init_uint_ok(void) {
   make_spec(&specs_a, TYPE_UINT);
-  specs_a.min.val_u = 10; specs_a.max.val_u = 20;
+  specs_a.min.val_u64 = 10; specs_a.max.val_u64 = 20;
   TEST_ASSERT_EQUAL_INT(0, gene_init(&seed, &specs_a, prng_dispatch_default, &g_out));
-  TEST_ASSERT_TRUE(g_out.val_u >= 10 && g_out.val_u <= 20);
+  TEST_ASSERT_TRUE(g_out.val_u64 >= 10 && g_out.val_u64 <= 20);
 }
 
 void test_init_double_ok(void) {
@@ -322,7 +322,7 @@ void test_init_double_ok(void) {
 
 /* C5 = unknown type: prng_dispatch_default returns NULL → 1. */
 void test_init_unknown_type(void) {
-  specs_a.type = (type_t)TYPE_COUNT;
+  specs_a.type = (gene_type_t)TYPE_COUNT;
   TEST_ASSERT_EQUAL_INT(1, gene_init(&seed, &specs_a, prng_dispatch_default, &g_out));
 }
 
@@ -333,7 +333,7 @@ void test_init_unknown_type(void) {
 /* C1 = NULL specs → prints "?". */
 void test_print_null_specs(void) {
   char buf[16];
-  gene_t g = {.val_i = 42};
+  gene_t g = {.val_i64 = 42};
   capture_print(g, NULL, buf, sizeof buf);
   TEST_ASSERT_EQUAL_STRING("?", buf);
 }
@@ -349,7 +349,7 @@ void test_print_bool(void) {
 
 void test_print_int(void) {
   char buf[32];
-  gene_t g = {.val_i = -42};
+  gene_t g = {.val_i64 = -42};
   make_spec(&specs_a, TYPE_INT);
   capture_print(g, &specs_a, buf, sizeof buf);
   TEST_ASSERT_EQUAL_STRING("-42", buf);
@@ -357,7 +357,7 @@ void test_print_int(void) {
 
 void test_print_uint(void) {
   char buf[32];
-  gene_t g = {.val_u = 1000};
+  gene_t g = {.val_u64 = 1000};
   make_spec(&specs_a, TYPE_UINT);
   capture_print(g, &specs_a, buf, sizeof buf);
   TEST_ASSERT_EQUAL_STRING("1000", buf);
@@ -375,8 +375,8 @@ void test_print_double(void) {
 /* C2 = unknown type → "?". */
 void test_print_unknown_type(void) {
   char buf[16];
-  gene_t g = {.val_i = 42};
-  specs_a.type = (type_t)TYPE_COUNT;
+  gene_t g = {.val_i64 = 42};
+  specs_a.type = (gene_type_t)TYPE_COUNT;
   capture_print(g, &specs_a, buf, sizeof buf);
   TEST_ASSERT_EQUAL_STRING("?", buf);
 }
@@ -396,17 +396,17 @@ void test_to_double_bool_true(void) {
 }
 
 void test_to_double_int_positive(void) {
-  gene_t g = {.val_i = 42};
+  gene_t g = {.val_i64 = 42};
   TEST_ASSERT_EQUAL_DOUBLE(42.0, gene_to_double(g, TYPE_INT));
 }
 
 void test_to_double_int_negative(void) {
-  gene_t g = {.val_i = -7};
+  gene_t g = {.val_i64 = -7};
   TEST_ASSERT_EQUAL_DOUBLE(-7.0, gene_to_double(g, TYPE_INT));
 }
 
 void test_to_double_uint(void) {
-  gene_t g = {.val_u = 1000};
+  gene_t g = {.val_u64 = 1000};
   TEST_ASSERT_EQUAL_DOUBLE(1000.0, gene_to_double(g, TYPE_UINT));
 }
 
@@ -417,8 +417,8 @@ void test_to_double_double_fractional(void) {
 
 /* C1 = unknown type → 0.0. */
 void test_to_double_unknown(void) {
-  gene_t g = {.val_i = 42};
-  TEST_ASSERT_EQUAL_DOUBLE(0.0, gene_to_double(g, (type_t)TYPE_COUNT));
+  gene_t g = {.val_i64 = 42};
+  TEST_ASSERT_EQUAL_DOUBLE(0.0, gene_to_double(g, (gene_type_t)TYPE_COUNT));
 }
 
 /* ===================================================================== */
@@ -471,9 +471,9 @@ void test_b_unequal_step(void) {
 
 static void make_uint_specs(uint64_t min, uint64_t max, uint64_t step) {
   make_spec(&specs_a, TYPE_UINT); make_spec(&specs_b, TYPE_UINT);
-  specs_a.min.val_u = specs_b.min.val_u = min;
-  specs_a.max.val_u = specs_b.max.val_u = max;
-  specs_a.step.val_u = specs_b.step.val_u = step;
+  specs_a.min.val_u64 = specs_b.min.val_u64 = min;
+  specs_a.max.val_u64 = specs_b.max.val_u64 = max;
+  specs_a.step.val_u64 = specs_b.step.val_u64 = step;
 }
 
 
@@ -481,9 +481,9 @@ static void make_uint_specs(uint64_t min, uint64_t max, uint64_t step) {
 
 static void make_int_specs(int64_t min, int64_t max, int64_t step) {
   make_spec(&specs_a, TYPE_INT); make_spec(&specs_b, TYPE_INT);
-  specs_a.min.val_i = specs_b.min.val_i = min;
-  specs_a.max.val_i = specs_b.max.val_i = max;
-  specs_a.step.val_i = specs_b.step.val_i = step;
+  specs_a.min.val_i64 = specs_b.min.val_i64 = min;
+  specs_a.max.val_i64 = specs_b.max.val_i64 = max;
+  specs_a.step.val_i64 = specs_b.step.val_i64 = step;
 }
 
 
@@ -503,21 +503,21 @@ static void make_double_specs(double min, double max, double step) {
 
 /* C1 = specs_a NULL. */
 void test_is_equal_null_specs_a(void) {
-  gene_t a = {.val_i = 1}, b = {.val_i = 1};
+  gene_t a = {.val_i64 = 1}, b = {.val_i64 = 1};
   make_spec(&specs_b, TYPE_INT);
   TEST_ASSERT_FALSE(gene_is_equal(a, NULL, b, &specs_b));
 }
 
 /* C2 = specs_b NULL. */
 void test_is_equal_null_specs_b(void) {
-  gene_t a = {.val_i = 1}, b = {.val_i = 1};
+  gene_t a = {.val_i64 = 1}, b = {.val_i64 = 1};
   make_spec(&specs_a, TYPE_INT);
   TEST_ASSERT_FALSE(gene_is_equal(a, &specs_a, b, NULL));
 }
 
 /* C3 = different types → false. */
 void test_is_equal_type_mismatch(void) {
-  gene_t a = {.val_i = 1}, b = {.val_u = 1};
+  gene_t a = {.val_i64 = 1}, b = {.val_u64 = 1};
   make_spec(&specs_a, TYPE_INT);
   make_spec(&specs_b, TYPE_UINT);
   TEST_ASSERT_FALSE(gene_is_equal(a, &specs_a, b, &specs_b));
@@ -532,13 +532,13 @@ void test_is_equal_dispatches_bool(void) {
 
 void test_is_equal_dispatches_uint(void) {
   make_uint_specs(0, 100, 1);
-  gene_t a = {.val_u = 5}, b = {.val_u = 5};
+  gene_t a = {.val_u64 = 5}, b = {.val_u64 = 5};
   TEST_ASSERT_TRUE(gene_is_equal(a, &specs_a, b, &specs_b));
 }
 
 void test_is_equal_dispatches_int(void) {
   make_int_specs(-10, 10, 1);
-  gene_t a = {.val_i = 5}, b = {.val_i = 5};
+  gene_t a = {.val_i64 = 5}, b = {.val_i64 = 5};
   TEST_ASSERT_TRUE(gene_is_equal(a, &specs_a, b, &specs_b));
 }
 
@@ -556,15 +556,15 @@ void test_dispatch_table_matches_xmacro(void) {
 #define X(id, type, prefix, format)                                  \
     TEST_ASSERT_NOT_NULL_MESSAGE(prng_dispatch_default(id),          \
                                  "MISSING dispatch entry for " #id);
-  TYPE_DEFINITION_PARAM
+  PRNG_TYPE_DEFINITION_PARAM
 #undef X
 }
 
 /* C4 = unknown type → false. */
 void test_is_equal_unknown_type(void) {
-  make_spec(&specs_a, (type_t)TYPE_COUNT);
-  make_spec(&specs_b, (type_t)TYPE_COUNT);
-  gene_t a = {.val_i = 1}, b = {.val_i = 1};
+  make_spec(&specs_a, (gene_type_t)TYPE_COUNT);
+  make_spec(&specs_b, (gene_type_t)TYPE_COUNT);
+  gene_t a = {.val_i64 = 1}, b = {.val_i64 = 1};
   TEST_ASSERT_FALSE(gene_is_equal(a, &specs_a, b, &specs_b));
 }
 
@@ -573,17 +573,17 @@ void test_is_equal_unknown_type(void) {
 /* ===================================================================== */
 
 void test_swap_distinct(void) {
-  gene_t a = {.val_i = 1}, b = {.val_i = 2};
+  gene_t a = {.val_i64 = 1}, b = {.val_i64 = 2};
   gene_swap(&a, &b);
-  TEST_ASSERT_EQUAL_INT(2, a.val_i);
-  TEST_ASSERT_EQUAL_INT(1, b.val_i);
+  TEST_ASSERT_EQUAL_INT(2, a.val_i64);
+  TEST_ASSERT_EQUAL_INT(1, b.val_i64);
 }
 
 void test_swap_equal(void) {
-  gene_t a = {.val_i = 5}, b = {.val_i = 5};
+  gene_t a = {.val_i64 = 5}, b = {.val_i64 = 5};
   gene_swap(&a, &b);
-  TEST_ASSERT_EQUAL_INT(5, a.val_i);
-  TEST_ASSERT_EQUAL_INT(5, b.val_i);
+  TEST_ASSERT_EQUAL_INT(5, a.val_i64);
+  TEST_ASSERT_EQUAL_INT(5, b.val_i64);
 }
 
 void test_swap_double(void) {
@@ -599,7 +599,7 @@ void test_swap_double(void) {
 
 void test_roundtrip_int_to_double(void) {
   make_spec(&specs_a, TYPE_INT);
-  specs_a.min.val_i = 100; specs_a.max.val_i = 200;
+  specs_a.min.val_i64 = 100; specs_a.max.val_i64 = 200;
   TEST_ASSERT_EQUAL_INT(0, gene_init(&seed, &specs_a, prng_dispatch_default, &g_out));
   double d = gene_to_double(g_out, TYPE_INT);
   TEST_ASSERT_TRUE(d >= 100.0 && d <= 200.0);
@@ -618,7 +618,7 @@ int main(void) {
   RUN_TEST(test_prng_bool_variable_reaches_both);
   RUN_TEST(test_prng_bool_null_seed);
 
-  /* 2. gene_prng_int64 */
+  /* 2. gene_prng_i64 */
   RUN_TEST(test_prng_int64_normal_range);
   RUN_TEST(test_prng_int64_singleton);
   RUN_TEST(test_prng_int64_inverted_range);
@@ -626,14 +626,14 @@ int main(void) {
   RUN_TEST(test_prng_int64_mixed_sign_range);
   RUN_TEST(test_prng_int64_null_seed);
 
-  /* 3. gene_prng_uint64 */
+  /* 3. gene_prng_u64 */
   RUN_TEST(test_prng_uint64_normal);
   RUN_TEST(test_prng_uint64_singleton);
   RUN_TEST(test_prng_uint64_inverted);
   RUN_TEST(test_prng_uint64_full_span);
   RUN_TEST(test_prng_uint64_null_seed);
 
-  /* 4. gene_prng_double */
+  /* 4. gene_prng_d */
   RUN_TEST(test_prng_double_normal);
   RUN_TEST(test_prng_double_singleton);
   RUN_TEST(test_prng_double_inverted);

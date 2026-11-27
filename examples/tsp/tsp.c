@@ -109,7 +109,7 @@ double tsp_fitness(gene_t *chromosome, ch_config_t *ch_config, void *user_data) 
     double total_dist = 0.0;
 
     for (size_t i = 0; i < ch_config->length; i++) {
-        size_t next_city = (size_t)chromosome[i].val_u + 1;
+        size_t next_city = (size_t)chromosome[i].val_u64 + 1;
         if (next_city == 0 || next_city >= prob->num_cities) {
             return -DBL_MAX;
         }

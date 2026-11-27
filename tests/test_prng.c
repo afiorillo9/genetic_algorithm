@@ -86,54 +86,54 @@ void test_splitmix_no_collisions(void) {
 }
 
 /* ===================================================================== */
-/*        2. prng_next_bool — C1 x C2                                    */
+/*        2. prng_range_b — C1 x C2                                    */
 /* ===================================================================== */
 
 void test_next_bool_null(void) {
   /* SplitMix returns UINT64_MAX (all bits set) when seed is NULL → LSB = 1. */
-  TEST_ASSERT_TRUE(prng_next_bool(NULL));
+  TEST_ASSERT_TRUE(prng_next_b(NULL));
 }
 
 void test_next_bool_single(void) {
-  bool b = prng_next_bool(&seed);
+  bool b = prng_next_b(&seed);
   TEST_ASSERT_TRUE(b == false || b == true);
 }
 
 /* C2 = many calls → bit balance within 20% of 50/50 over 10k samples. */
 void test_next_bool_balance(void) {
   int ones = 0;
-  for (int i = 0; i < 10000; ++i) ones += prng_next_bool(&seed) ? 1 : 0;
+  for (int i = 0; i < 10000; ++i) ones += prng_next_b(&seed) ? 1 : 0;
   TEST_ASSERT_INT_WITHIN(200, 5000, ones); /* 4800..5200 */
 }
 
 /* ===================================================================== */
-/*  3. prng_next_int64 / prng_next_uint64 / prng_next_double             */
+/*  3. prng_range_i64 / prng_range_u64 / prng_range_d             */
 /* ===================================================================== */
 
 void test_next_int64_null_returns_minus_one(void) {
   /* UINT64_MAX cast to int64_t == -1. */
-  TEST_ASSERT_EQUAL_INT64(-1, prng_next_int64(NULL));
+  TEST_ASSERT_EQUAL_INT64(-1, prng_next_i64(NULL));
 }
 
 void test_next_uint64_null_returns_max(void) {
-  TEST_ASSERT_EQUAL_UINT64(UINT64_MAX, prng_next_uint64(NULL));
+  TEST_ASSERT_EQUAL_UINT64(UINT64_MAX, prng_next_u64(NULL));
 }
 
 void test_next_uint64_matches_splitmix(void) {
   size_t s = seed;
-  TEST_ASSERT_EQUAL_UINT64(prng_split_mix_64(&s), prng_next_uint64(&seed));
+  TEST_ASSERT_EQUAL_UINT64(prng_split_mix_64(&s), prng_next_u64(&seed));
 }
 
 void test_next_double_null_is_one(void) {
   /* UINT64_MAX / (double)UINT64_MAX == 1.0. */
-  TEST_ASSERT_EQUAL_DOUBLE(1.0, prng_next_double(NULL));
+  TEST_ASSERT_EQUAL_DOUBLE(1.0, prng_next_d(NULL));
 }
 
 /* Distribution: mean over 10k samples should be ~0.5. */
 void test_next_double_unit_interval(void) {
   double sum = 0.0;
   for (int i = 0; i < 10000; ++i) {
-    double v = prng_next_double(&seed);
+    double v = prng_next_d(&seed);
     TEST_ASSERT_TRUE(v >= 0.0 && v <= 1.0);
     sum += v;
   }
@@ -141,25 +141,25 @@ void test_next_double_unit_interval(void) {
 }
 
 /* ===================================================================== */
-/*  4. prng_range_int64 — C1 x C2 x C3 x C4                              */
+/*  4. prng_range_i64 — C1 x C2 x C3 x C4                              */
 /* ===================================================================== */
 
 void test_range_int64_null_seed_min_gt_max(void) {
   /* NULL seed → val = UINT64_MAX → as int64_t = -1. Inverted range swaps. */
-  int64_t v = prng_range_int64(NULL, 10, -10);
+  int64_t v = prng_range_i64(NULL, 10, -10);
   TEST_ASSERT_TRUE(v >= -10 && v <= 10);
 }
 
 /* C2 = min == max (singleton) */
 void test_range_int64_singleton(void) {
-  int64_t v = prng_range_int64(&seed, 42, 42);
+  int64_t v = prng_range_i64(&seed, 42, 42);
   TEST_ASSERT_EQUAL_INT64(42, v);
 }
 
 /* C2 = min > max (swap) */
 void test_range_int64_inverted_range(void) {
   for (int i = 0; i < 100; ++i) {
-    int64_t v = prng_range_int64(&seed, 10, 0);
+    int64_t v = prng_range_i64(&seed, 10, 0);
     TEST_ASSERT_TRUE(v >= 0 && v <= 10);
   }
 }
@@ -168,7 +168,7 @@ void test_range_int64_inverted_range(void) {
 void test_range_int64_two_values(void) {
   bool seen0 = false, seen1 = false;
   for (int i = 0; i < 100 && !(seen0 && seen1); ++i) {
-    int64_t v = prng_range_int64(&seed, 0, 1);
+    int64_t v = prng_range_i64(&seed, 0, 1);
     TEST_ASSERT_TRUE(v == 0 || v == 1);
     if (v == 0) seen0 = true;
     if (v == 1) seen1 = true;
@@ -182,14 +182,14 @@ void test_range_int64_full_span_overflow(void) {
   uint64_t expected_raw = prng_split_mix_64(&s_expected);
   int64_t expected = (int64_t)expected_raw;
 
-  int64_t actual = prng_range_int64(&seed, INT64_MIN, INT64_MAX);
+  int64_t actual = prng_range_i64(&seed, INT64_MIN, INT64_MAX);
   TEST_ASSERT_EQUAL_INT64(expected, actual);
 }
 
 /* C4 = both negative */
 void test_range_int64_negative_span(void) {
   for (int i = 0; i < 50; ++i) {
-    int64_t v = prng_range_int64(&seed, -100, -50);
+    int64_t v = prng_range_i64(&seed, -100, -50);
     TEST_ASSERT_TRUE(v >= -100 && v <= -50);
   }
 }
@@ -197,7 +197,7 @@ void test_range_int64_negative_span(void) {
 /* C4 = mixed signs */
 void test_range_int64_mixed_sign_span(void) {
   for (int i = 0; i < 100; ++i) {
-    int64_t v = prng_range_int64(&seed, -50, 50);
+    int64_t v = prng_range_i64(&seed, -50, 50);
     TEST_ASSERT_TRUE(v >= -50 && v <= 50);
   }
 }
@@ -206,7 +206,7 @@ void test_range_int64_mixed_sign_span(void) {
 void test_range_int64_covers_span(void) {
   bool hit[6] = {0};
   for (int i = 0; i < 1000; ++i) {
-    int64_t v = prng_range_int64(&seed, 0, 5);
+    int64_t v = prng_range_i64(&seed, 0, 5);
     TEST_ASSERT_TRUE(v >= 0 && v <= 5);
     hit[v] = true;
   }
@@ -214,17 +214,17 @@ void test_range_int64_covers_span(void) {
 }
 
 /* ===================================================================== */
-/*  5. prng_range_uint64 — C1 x C2 x C3                                  */
+/*  5. prng_range_u64 — C1 x C2 x C3                                  */
 /* ===================================================================== */
 
 void test_range_uint64_singleton(void) {
-  uint64_t v = prng_range_uint64(&seed, 7, 7);
+  uint64_t v = prng_range_u64(&seed, 7, 7);
   TEST_ASSERT_EQUAL_UINT64(7, v);
 }
 
 void test_range_uint64_inverted(void) {
   for (int i = 0; i < 100; ++i) {
-    uint64_t v = prng_range_uint64(&seed, 100, 10);
+    uint64_t v = prng_range_u64(&seed, 100, 10);
     TEST_ASSERT_TRUE(v >= 10 && v <= 100);
   }
 }
@@ -233,61 +233,61 @@ void test_range_uint64_inverted(void) {
 void test_range_uint64_full_span_wrap(void) {
   size_t s1 = seed;
   uint64_t raw = prng_split_mix_64(&s1);
-  TEST_ASSERT_EQUAL_UINT64(raw, prng_range_uint64(&seed, 0, UINT64_MAX));
+  TEST_ASSERT_EQUAL_UINT64(raw, prng_range_u64(&seed, 0, UINT64_MAX));
 }
 
 void test_range_uint64_normal_span(void) {
   for (int i = 0; i < 100; ++i) {
-    uint64_t v = prng_range_uint64(&seed, 10, 20);
+    uint64_t v = prng_range_u64(&seed, 10, 20);
     TEST_ASSERT_TRUE(v >= 10 && v <= 20);
   }
 }
 
 /* NULL seed → deterministic single value: (UINT64_MAX % 11) + 0 = 10. */
 void test_range_uint64_null_seed(void) {
-  TEST_ASSERT_EQUAL_UINT64(4, prng_range_uint64(NULL, 0, 10));
+  TEST_ASSERT_EQUAL_UINT64(4, prng_range_u64(NULL, 0, 10));
 }
 
 /* ===================================================================== */
-/*  6. prng_range_double — C1 x C2 x C3                                  */
+/*  6. prng_range_d — C1 x C2 x C3                                  */
 /* ===================================================================== */
 
 void test_range_double_inverted(void) {
   for (int i = 0; i < 50; ++i) {
-    double v = prng_range_double(&seed, 10.0, 0.0);
+    double v = prng_range_d(&seed, 10.0, 0.0);
     TEST_ASSERT_TRUE(v >= 0.0 && v <= 10.0);
   }
 }
 
 void test_range_double_singleton(void) {
-  double v = prng_range_double(&seed, 3.14, 3.14);
+  double v = prng_range_d(&seed, 3.14, 3.14);
   TEST_ASSERT_EQUAL_DOUBLE(3.14, v);
 }
 
 void test_range_double_negative_interval(void) {
   for (int i = 0; i < 100; ++i) {
-    double v = prng_range_double(&seed, -10.0, -5.0);
+    double v = prng_range_d(&seed, -10.0, -5.0);
     TEST_ASSERT_TRUE(v >= -10.0 && v <= -5.0);
   }
 }
 
 void test_range_double_mixed_interval(void) {
   for (int i = 0; i < 100; ++i) {
-    double v = prng_range_double(&seed, -1.0, 1.0);
+    double v = prng_range_d(&seed, -1.0, 1.0);
     TEST_ASSERT_TRUE(v >= -1.0 && v <= 1.0);
   }
 }
 
 void test_range_double_null_seed_returns_max(void) {
   /* NULL seed → norm = UINT64_MAX / UINT64_MAX = 1.0 → range*1 + min = max. */
-  double v = prng_range_double(NULL, 1.0, 5.0);
+  double v = prng_range_d(NULL, 1.0, 5.0);
   TEST_ASSERT_EQUAL_DOUBLE(5.0, v);
 }
 
 /* Distribution: mean of [0, 10] over 10k samples ≈ 5. */
 void test_range_double_mean(void) {
   double sum = 0.0;
-  for (int i = 0; i < 10000; ++i) sum += prng_range_double(&seed, 0.0, 10.0);
+  for (int i = 0; i < 10000; ++i) sum += prng_range_d(&seed, 0.0, 10.0);
   TEST_ASSERT_DOUBLE_WITHIN(0.2, 5.0, sum / 10000.0);
 }
 
@@ -295,7 +295,7 @@ void test_range_double_mean(void) {
 /*  7. prng_next_gaussian_std                                            */
 /* ===================================================================== */
 
-/* NULL seed propagation: u1 = prng_range_double(NULL,0,1) = 1.0
+/* NULL seed propagation: u1 = prng_range_d(NULL,0,1) = 1.0
  * u2 = 1.0. mag = sqrt(-2 * log(1.0)) = 0 → z0 = 0. */
 void test_gaussian_std_null_seed(void) {
   TEST_ASSERT_EQUAL_DOUBLE(0.0, prng_next_gaussian_std(NULL));
