@@ -95,12 +95,12 @@
  * @param[in]     min  Lower bound gene specification.
  * @param[in]     max  Upper bound gene specification.
  */
-void gene_prng_bool(size_t *seed, gene_t *out, gene_t min, gene_t max) {
+void gene_prng_b(size_t *seed, gene_t *out, gene_t min, gene_t max) {
   if (min.val_b == max.val_b) {
     out->val_b = min.val_b;
     return;
   }
-  out->val_b = prng_next_bool(seed);
+  out->val_b = prng_next_b(seed);
 }
 
 /**
@@ -111,8 +111,8 @@ void gene_prng_bool(size_t *seed, gene_t *out, gene_t min, gene_t max) {
  * @param[in]     min  Lower bound gene specification.
  * @param[in]     max  Upper bound gene specification.
  */
-void gene_prng_int64(size_t *seed, gene_t *out, gene_t min, gene_t max) {
-  out->val_i = prng_range_int64(seed, min.val_i, max.val_i);
+void gene_prng_i64(size_t *seed, gene_t *out, gene_t min, gene_t max) {
+  out->val_i64 = prng_range_i64(seed, min.val_i64, max.val_i64);
 }
 
 /**
@@ -124,8 +124,8 @@ void gene_prng_int64(size_t *seed, gene_t *out, gene_t min, gene_t max) {
  * @param[in]     min  Lower bound gene specification.
  * @param[in]     max  Upper bound gene specification.
  */
-void gene_prng_uint64(size_t *seed, gene_t *out, gene_t min, gene_t max) {
-  out->val_u = prng_range_uint64(seed, min.val_u, max.val_u);
+void gene_prng_u64(size_t *seed, gene_t *out, gene_t min, gene_t max) {
+  out->val_u64 = prng_range_u64(seed, min.val_u64, max.val_u64);
 }
 
 /**
@@ -136,19 +136,9 @@ void gene_prng_uint64(size_t *seed, gene_t *out, gene_t min, gene_t max) {
  * @param[in]     min  Lower bound gene specification.
  * @param[in]     max  Upper bound gene specification.
  */
-void gene_prng_double(size_t *seed, gene_t *out, gene_t min, gene_t max) {
-  out->val_d = prng_range_double(seed, min.val_d, max.val_d);
+void gene_prng_d(size_t *seed, gene_t *out, gene_t min, gene_t max) {
+  out->val_d = prng_range_d(seed, min.val_d, max.val_d);
 }
-
-/**
- * @brief Default lookup table mapping each `type_t` enum value to its gene
- * generator callback.
- */
-static const prng_gene_f PRNG_DISPATCH_TABLE[TYPE_COUNT] = {
-    [TYPE_BOOL] = gene_prng_bool,
-    [TYPE_INT] = gene_prng_int64,
-    [TYPE_UINT] = gene_prng_uint64,
-    [TYPE_DOUBLE] = gene_prng_double};
 
 /**
  * @brief Resolves the default PRNG gene generator function for a given gene
@@ -157,11 +147,13 @@ static const prng_gene_f PRNG_DISPATCH_TABLE[TYPE_COUNT] = {
  * @return Generator callback pointer if `type` is valid, or `NULL` if out of
  * range.
  */
-prng_gene_f prng_dispatch_default(type_t type) {
-  if (0 <= type && type < TYPE_COUNT) {
-    return PRNG_DISPATCH_TABLE[type];
+prng_gene_f prng_dispatch_default(gene_type_t type) {
+  switch(type){
+    #define X(id, t, prefix, fmt) case id : return gene_prng_##prefix;
+    PRNG_TYPE_DEFINITION_PARAM
+    #undef X
+    default : return NULL;
   }
-  return NULL;
 }
 
 /**
@@ -209,7 +201,7 @@ void gene_print(const gene_t gene, const gene_specs_t *specs) {
   case id:                             \
     printf(format, gene.val_##prefix); \
     break;
-    TYPE_DEFINITION_PARAM
+    PRNG_TYPE_DEFINITION_PARAM
 #undef X
     default:
       printf("?");
@@ -223,12 +215,12 @@ void gene_print(const gene_t gene, const gene_specs_t *specs) {
  * @param[in] type Active type tag of `gene`.
  * @return Converted `double` value, or `0.0` if `type` is unrecognized.
  */
-double gene_to_double(gene_t gene, type_t type) {
+double gene_to_double(gene_t gene, gene_type_t type) {
   switch (type) {
 #define X(id, type, prefix, format) \
   case id:                          \
     return (double)gene.val_##prefix;
-    TYPE_DEFINITION_PARAM
+    PRNG_TYPE_DEFINITION_PARAM
 #undef X
     default:
       return 0.0;
@@ -268,9 +260,9 @@ bool gene_b_is_equal(gene_t aa, gene_specs_t *specs_a, gene_t bb,
  * @param[in] specs_b Specification of the second gene (must be non-`NULL`).
  * @return `true` if value and bounds match, `false` otherwise.
  */
-static inline bool gene_u_is_equal(gene_t a, gene_specs_t *specs_a, gene_t b,
+static inline bool gene_u64_is_equal(gene_t a, gene_specs_t *specs_a, gene_t b,
                      gene_specs_t *specs_b) {
-  return GENE_X_IS_EQUAL(u, a, specs_a, b, specs_b);
+  return GENE_X_IS_EQUAL(u64, a, specs_a, b, specs_b);
 }
 
 /**
@@ -282,9 +274,9 @@ static inline bool gene_u_is_equal(gene_t a, gene_specs_t *specs_a, gene_t b,
  * @param[in] specs_b Specification of the second gene (must be non-`NULL`).
  * @return `true` if value and bounds match, `false` otherwise.
  */
-static inline bool gene_i_is_equal(gene_t a, gene_specs_t *specs_a, gene_t b,
+static inline bool gene_i64_is_equal(gene_t a, gene_specs_t *specs_a, gene_t b,
                      gene_specs_t *specs_b) {
-  return GENE_X_IS_EQUAL(i, a, specs_a, b, specs_b);
+  return GENE_X_IS_EQUAL(i64, a, specs_a, b, specs_b);
 }
 
 /**
@@ -326,7 +318,7 @@ bool gene_is_equal(gene_t a, gene_specs_t *specs_a, gene_t b,
 #define X(id, type, prefix, format) \
   case id:                          \
     return gene_##prefix##_is_equal(a, specs_a, b, specs_b);
-    TYPE_DEFINITION_PARAM
+    PRNG_TYPE_DEFINITION_PARAM
 #undef X
     default:
       return false;
