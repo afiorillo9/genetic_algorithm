@@ -507,11 +507,6 @@ ga_status_t ga_crossover(ga_t *ga, void *user_data) {
     return GA_ERR_NULL_POINTER;
   }
 
-  // ga_crossover_ctx_t *ctx = NULL;
-  // if(user_data == NULL) return GA_ERR_INVALID_PARAM;
-  // if(user_data != NULL)
-  //     ctx = (ga_crossover_ctx_t*)user_data;
-
   size_t childs_count = 0;
   for (size_t i = 0; i < ga->params.parent_selection_size; i += 2) {
     if (i + 1 >= ga->params.parent_selection_size) {
@@ -532,11 +527,6 @@ ga_status_t ga_crossover(ga_t *ga, void *user_data) {
 
     ga->methods.crossover(parent_a, parent_b, child_a, child_b, &ga->ch_config,
                           user_data);
-
-    // ga->pop.new_fitness_scores[childs_count - 2] =
-    // ga->methods.fitness(child_a, &ga->ch_config, ctx->user_data);
-    // ga->pop.new_fitness_scores[childs_count - 1] =
-    // ga->methods.fitness(child_b, &ga->ch_config, ctx->user_data);
   }
   return GA_OK;
 }

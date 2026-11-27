@@ -62,9 +62,9 @@
  * - i_to_gene zero-initializes the full union — The line gene_t ret = {0} ensures 
  * every byte of the union is zeroed before the switch. t
  * est_i_to_gene_unknown_returns_zero verifies this by reading all four union views 
- * (val_b, val_i, val_u, val_d) and asserting each is zero. A regression that changed 
+ * (val_b, val_i64, val_u64, val_d) and asserting each is zero. A regression that changed 
  * gene_t ret = {0} to gene_t ret; (no initializer) would leave the unknown-type case 
- * with garbage in val_u and pass a naive test that only checks val_u; the full-union 
+ * with garbage in val_u64 and pass a naive test that only checks val_u64; the full-union 
  * check catches it.
  * - init_permutation custom PRNG determinism — test_perm_determinism uses 
  * det_prng_fn and the same seed twice, then compares outputs byte-for-byte. The 
@@ -104,8 +104,8 @@
  * trials and counting distinct permutations.
  * - test_random_custom_dispatcher mismatch scenario — The test uses a TYPE_UINT 
  * config but a dispatcher that always returns gene_prng_int64. This is a misuse of 
- * the API: init_random passes specs[i].min.val_u/max.val_u to gene_prng_int64, 
- * which reads them as val_i. The test verifies this does not crash and produces 
+ * the API: init_random passes specs[i].min.val_u64/max.val_u64 to gene_prng_int64, 
+ * which reads them as val_i64. The test verifies this does not crash and produces 
  * values that happen to be in [0, 100] (the UINT bounds interpreted as int64 happen 
  * to be the same for non-negative values). The test documents the fragility: if the 
  * caller misconfigures the dispatcher/spec pair, the behavior is "defined but 
@@ -124,9 +124,9 @@
  * A future refactor that swapped the ctx field names would be caught by the 
  * respective tests.
  * - test_i_to_gene_full_union_init union aliasing — The test verifies that gene_t 
- * g = i_to_gene(TYPE_INT, 42) produces g.val_u == 42. This relies on the aliased 
- * union behavior: writing val_i = 42 on a little-endian machine results 
- * in val_u == 42 for non-negative values. On a big-endian machine, the byte order 
+ * g = i_to_gene(TYPE_INT, 42) produces g.val_u64 == 42. This relies on the aliased 
+ * union behavior: writing val_i64 = 42 on a little-endian machine results 
+ * in val_u64 == 42 for non-negative values. On a big-endian machine, the byte order 
  * differs but the numeric value is still 42 because both int64_t and uint64_t are 8 
  * bytes with the same bit pattern for non-negative values. This is portable across 
  * architectures, but the test is technically architecture-dependent (it would fail 
@@ -167,7 +167,7 @@ static uint64_t det_prng_u64(size_t *s, uint64_t lo, uint64_t hi) {
   if (hi <= lo) return lo;
   return lo + (det_state % (hi - lo + 1));
 }
-static prng_range_u_f det_prng_fn = det_prng_u64;
+static prng_range_u64_f det_prng_fn = det_prng_u64;
 
 void setUp(void) {
   memset(&cfg,        0, sizeof cfg);
@@ -182,37 +182,37 @@ void setUp(void) {
 void tearDown(void) {}
 
 /* Build a uniform config of given length and type. */
-static void make_cfg_uniform(size_t len, type_t type) {
+static void make_cfg_uniform(size_t len, gene_type_t type) {
   cfg.length = len;
   for (size_t i = 0; i < len; ++i) {
     specs[i].type = type;
     switch (type) {
       case TYPE_BOOL:   specs[i].min.val_b = false; specs[i].max.val_b = true; break;
-      case TYPE_INT:    specs[i].min.val_i = 0;     specs[i].max.val_i = 100;  break;
-      case TYPE_UINT:   specs[i].min.val_u = 0;     specs[i].max.val_u = 100;  break;
+      case TYPE_INT:    specs[i].min.val_i64 = 0;     specs[i].max.val_i64 = 100;  break;
+      case TYPE_UINT:   specs[i].min.val_u64 = 0;     specs[i].max.val_u64 = 100;  break;
       case TYPE_DOUBLE: specs[i].min.val_d = 0.0;   specs[i].max.val_d = 1.0;  break;
       default: break;
     }
   }
 }
 
-/* Verify a permutation of [0, len) represented as val_u. */
+/* Verify a permutation of [0, len) represented as val_u64. */
 static void assert_permutation_u(const gene_t *c, size_t len) {
   bool seen[MAX_LEN] = {0};
   for (size_t i = 0; i < len; ++i) {
-    TEST_ASSERT_TRUE(c[i].val_u < len);
-    TEST_ASSERT_FALSE(seen[c[i].val_u]);
-    seen[c[i].val_u] = true;
+    TEST_ASSERT_TRUE(c[i].val_u64 < len);
+    TEST_ASSERT_FALSE(seen[c[i].val_u64]);
+    seen[c[i].val_u64] = true;
   }
 }
 
-/* Verify a permutation of [0, len) represented as val_i. */
+/* Verify a permutation of [0, len) represented as val_i64. */
 static void assert_permutation_i(const gene_t *c, size_t len) {
   bool seen[MAX_LEN] = {0};
   for (size_t i = 0; i < len; ++i) {
-    TEST_ASSERT_TRUE(c[i].val_i >= 0 && c[i].val_i < (int64_t)len);
-    TEST_ASSERT_FALSE(seen[c[i].val_i]);
-    seen[c[i].val_i] = true;
+    TEST_ASSERT_TRUE(c[i].val_i64 >= 0 && c[i].val_i64 < (int64_t)len);
+    TEST_ASSERT_FALSE(seen[c[i].val_i64]);
+    seen[c[i].val_i64] = true;
   }
 }
 
@@ -245,7 +245,7 @@ void test_random_len0(void) {
 void test_random_len1(void) {
   make_cfg_uniform(1, TYPE_INT);
   TEST_ASSERT_EQUAL(GA_OK, init_random(chromosome, &cfg, NULL));
-  TEST_ASSERT_TRUE(chromosome[0].val_i >= 0 && chromosome[0].val_i <= 100);
+  TEST_ASSERT_TRUE(chromosome[0].val_i64 >= 0 && chromosome[0].val_i64 <= 100);
 }
 
 /* C4 = TYPE_BOOL: all loci are bool-valued. */
@@ -262,7 +262,7 @@ void test_random_int(void) {
   make_cfg_uniform(8, TYPE_INT);
   TEST_ASSERT_EQUAL(GA_OK, init_random(chromosome, &cfg, NULL));
   for (size_t i = 0; i < 8; ++i) {
-    TEST_ASSERT_TRUE(chromosome[i].val_i >= 0 && chromosome[i].val_i <= 100);
+    TEST_ASSERT_TRUE(chromosome[i].val_i64 >= 0 && chromosome[i].val_i64 <= 100);
   }
 }
 
@@ -271,7 +271,7 @@ void test_random_uint(void) {
   make_cfg_uniform(8, TYPE_UINT);
   TEST_ASSERT_EQUAL(GA_OK, init_random(chromosome, &cfg, NULL));
   for (size_t i = 0; i < 8; ++i) {
-    TEST_ASSERT_TRUE(chromosome[i].val_u <= 100);
+    TEST_ASSERT_TRUE(chromosome[i].val_u64 <= 100);
   }
 }
 
@@ -288,13 +288,13 @@ void test_random_double(void) {
 void test_random_mixed(void) {
   cfg.length = 4;
   specs[0].type = TYPE_BOOL;   specs[0].min.val_b = false; specs[0].max.val_b = true;
-  specs[1].type = TYPE_INT;    specs[1].min.val_i = 0;     specs[1].max.val_i = 10;
-  specs[2].type = TYPE_UINT;   specs[2].min.val_u = 0;     specs[2].max.val_u = 10;
+  specs[1].type = TYPE_INT;    specs[1].min.val_i64 = 0;     specs[1].max.val_i64 = 10;
+  specs[2].type = TYPE_UINT;   specs[2].min.val_u64 = 0;     specs[2].max.val_u64 = 10;
   specs[3].type = TYPE_DOUBLE; specs[3].min.val_d = 0.0;   specs[3].max.val_d = 1.0;
   TEST_ASSERT_EQUAL(GA_OK, init_random(chromosome, &cfg, NULL));
   TEST_ASSERT_TRUE(chromosome[0].val_b == 0 || chromosome[0].val_b == 1);
-  TEST_ASSERT_TRUE(chromosome[1].val_i >= 0 && chromosome[1].val_i <= 10);
-  TEST_ASSERT_TRUE(chromosome[2].val_u <= 10);
+  TEST_ASSERT_TRUE(chromosome[1].val_i64 >= 0 && chromosome[1].val_i64 <= 10);
+  TEST_ASSERT_TRUE(chromosome[2].val_u64 <= 10);
   TEST_ASSERT_TRUE(chromosome[3].val_d >= 0.0 && chromosome[3].val_d <= 1.0);
 }
 
@@ -303,7 +303,7 @@ void test_random_mixed(void) {
  * propagate gene_init failures). */
 void test_random_unknown_type(void) {
   cfg.length = 1;
-  specs[0].type = (type_t)TYPE_COUNT;
+  specs[0].type = (gene_type_t)TYPE_COUNT;
   /* gene_init returns 1 for this, but init_random ignores it. */
   TEST_ASSERT_EQUAL(GA_OK, init_random(chromosome, &cfg, NULL));
   /* The chromosome slot may be unmodified (undefined by contract). */
@@ -315,14 +315,14 @@ void test_random_null_ctx(void) {
   make_cfg_uniform(4, TYPE_INT);
   TEST_ASSERT_EQUAL(GA_OK, init_random(chromosome, &cfg, NULL));
   for (size_t i = 0; i < 4; ++i) {
-    TEST_ASSERT_TRUE(chromosome[i].val_i >= 0 && chromosome[i].val_i <= 100);
+    TEST_ASSERT_TRUE(chromosome[i].val_i64 >= 0 && chromosome[i].val_i64 <= 100);
   }
 }
 
 /* C5 = ctx present with custom dispatcher: honored. */
-static prng_gene_f const_int_dispatcher(type_t type) {
+static prng_gene_f const_int_dispatcher(gene_type_t type) {
   (void)type;
-  return gene_prng_int64;
+  return gene_prng_i64;
 }
 
 void test_random_custom_dispatcher(void) {
@@ -332,10 +332,10 @@ void test_random_custom_dispatcher(void) {
       .seed_ptr   = &seed,
   };
   TEST_ASSERT_EQUAL(GA_OK, init_random(chromosome, &cfg, &ctx));
-  /* gene_prng_int64 writes val_i; bounds come from specs[i].min/max interpreted
+  /* gene_prng_int64 writes val_i64; bounds come from specs[i].min/max interpreted
    * as int64 — but the spec has UINT bounds. This is the caller's mismatch. */
   for (size_t i = 0; i < 4; ++i) {
-    TEST_ASSERT_TRUE(chromosome[i].val_i >= 0 && chromosome[i].val_i <= 100);
+    TEST_ASSERT_TRUE(chromosome[i].val_i64 >= 0 && chromosome[i].val_i64 <= 100);
   }
 }
 
@@ -345,7 +345,7 @@ void test_random_ctx_no_seed(void) {
   ga_init_ctx_t ctx = {.dispatcher = prng_dispatch_default};
   TEST_ASSERT_EQUAL(GA_OK, init_random(chromosome, &cfg, &ctx));
   for (size_t i = 0; i < 4; ++i) {
-    TEST_ASSERT_TRUE(chromosome[i].val_i >= 0 && chromosome[i].val_i <= 100);
+    TEST_ASSERT_TRUE(chromosome[i].val_i64 >= 0 && chromosome[i].val_i64 <= 100);
   }
 }
 
@@ -360,7 +360,7 @@ void test_random_determinism(void) {
   ga_init_ctx_t ctx2 = {.dispatcher = prng_dispatch_default, .seed_ptr = &s2};
   init_random(c2, &cfg, &ctx2);
   for (size_t i = 0; i < 8; ++i) {
-    TEST_ASSERT_EQUAL_INT64(c1[i].val_i, c2[i].val_i);
+    TEST_ASSERT_EQUAL_INT64(c1[i].val_i64, c2[i].val_i64);
   }
 }
 
@@ -389,37 +389,37 @@ void test_i_to_gene_bool_negative_odd(void) {
 /* C1 = TYPE_INT: exact value preserved. */
 void test_i_to_gene_int(void) {
   gene_t g = i_to_gene(TYPE_INT, 42);
-  TEST_ASSERT_EQUAL_INT64(42, g.val_i);
+  TEST_ASSERT_EQUAL_INT64(42, g.val_i64);
 }
 
 /* C1 = TYPE_INT, C2 = INT_MIN: no truncation. */
 void test_i_to_gene_int_min(void) {
   gene_t g = i_to_gene(TYPE_INT, INT_MIN);
-  TEST_ASSERT_EQUAL_INT64(INT_MIN, g.val_i);
+  TEST_ASSERT_EQUAL_INT64(INT_MIN, g.val_i64);
 }
 
 /* C1 = TYPE_INT, C2 = INT_MAX: no truncation. */
 void test_i_to_gene_int_max(void) {
   gene_t g = i_to_gene(TYPE_INT, INT_MAX);
-  TEST_ASSERT_EQUAL_INT64(INT_MAX, g.val_i);
+  TEST_ASSERT_EQUAL_INT64(INT_MAX, g.val_i64);
 }
 
 /* C1 = TYPE_INT, C2 = -1: exact. */
 void test_i_to_gene_int_neg(void) {
   gene_t g = i_to_gene(TYPE_INT, -100);
-  TEST_ASSERT_EQUAL_INT64(-100, g.val_i);
+  TEST_ASSERT_EQUAL_INT64(-100, g.val_i64);
 }
 
 /* C1 = TYPE_UINT: non-negative preserved. */
 void test_i_to_gene_uint(void) {
   gene_t g = i_to_gene(TYPE_UINT, 1000);
-  TEST_ASSERT_EQUAL_UINT64(1000, g.val_u);
+  TEST_ASSERT_EQUAL_UINT64(1000, g.val_u64);
 }
 
 /* C1 = TYPE_UINT, C2 = 0. */
 void test_i_to_gene_uint_zero(void) {
   gene_t g = i_to_gene(TYPE_UINT, 0);
-  TEST_ASSERT_EQUAL_UINT64(0, g.val_u);
+  TEST_ASSERT_EQUAL_UINT64(0, g.val_u64);
 }
 
 /* C1 = TYPE_DOUBLE: exact for small ints. */
@@ -442,18 +442,18 @@ void test_i_to_gene_double_neg(void) {
 
 /* C1 = unknown: all union bytes must be zero (zero-init). */
 void test_i_to_gene_unknown_returns_zero(void) {
-  gene_t g = i_to_gene((type_t)TYPE_COUNT, 42);
-  /* Verify full union is zeroed (val_u == 0 and every other view also 0). */
-  TEST_ASSERT_EQUAL_UINT64(0, g.val_u);
-  TEST_ASSERT_EQUAL_INT64(0, g.val_i);
+  gene_t g = i_to_gene((gene_type_t)TYPE_COUNT, 42);
+  /* Verify full union is zeroed (val_u64 == 0 and every other view also 0). */
+  TEST_ASSERT_EQUAL_UINT64(0, g.val_u64);
+  TEST_ASSERT_EQUAL_INT64(0, g.val_i64);
   TEST_ASSERT_EQUAL_DOUBLE(0.0, g.val_d);
   TEST_ASSERT_EQUAL_INT(0, g.val_b);
 }
 
 /* C1 = negative enum: also treated as unknown. */
 void test_i_to_gene_negative_type(void) {
-  gene_t g = i_to_gene((type_t)-1, 42);
-  TEST_ASSERT_EQUAL_UINT64(0, g.val_u);
+  gene_t g = i_to_gene((gene_type_t)-1, 42);
+  TEST_ASSERT_EQUAL_UINT64(0, g.val_u64);
 }
 
 /* ===================================================================== */
@@ -490,7 +490,7 @@ void test_perm_len0(void) {
 void test_perm_len1(void) {
   make_cfg_uniform(1, TYPE_UINT);
   TEST_ASSERT_EQUAL(GA_OK, init_permutation(chromosome, &cfg, NULL));
-  TEST_ASSERT_EQUAL_UINT64(0, chromosome[0].val_u);
+  TEST_ASSERT_EQUAL_UINT64(0, chromosome[0].val_u64);
 }
 
 /* C4 = 2: permutation of {0, 1}. */
@@ -514,7 +514,7 @@ void test_perm_len32(void) {
   assert_permutation_u(chromosome, 32);
 }
 
-/* C6 = TYPE_INT: permutation as val_i. */
+/* C6 = TYPE_INT: permutation as val_i64. */
 void test_perm_int_type(void) {
   make_cfg_uniform(8, TYPE_INT);
   TEST_ASSERT_EQUAL(GA_OK, init_permutation(chromosome, &cfg, NULL));
@@ -627,19 +627,19 @@ void test_perm_tail_untouched(void) {
   /* First 4 slots are overwritten by permutation; slots 4..MAX_LEN-1 remain
    * at sentinel. */
   for (size_t i = 4; i < MAX_LEN; ++i) {
-    TEST_ASSERT_EQUAL_INT((int)(sentinel[i].val_i & 0xFF),
-                          (int)(chromosome[i].val_i & 0xFF));
+    TEST_ASSERT_EQUAL_INT((int)(sentinel[i].val_i64 & 0xFF),
+                          (int)(chromosome[i].val_i64 & 0xFF));
   }
 }
 
 /* i_to_gene zero-initializes the full union for every non-unknown type:
  * verify that the written member is set AND the other views reflect it
- * consistently (e.g. val_i=42 → val_u=42 for non-negative). */
+ * consistently (e.g. val_i64=42 → val_u64=42 for non-negative). */
 void test_i_to_gene_full_union_init(void) {
   gene_t g = i_to_gene(TYPE_INT, 42);
-  TEST_ASSERT_EQUAL_INT64(42, g.val_i);
-  /* Union is aliased, so val_u also == 42 for non-negative int. */
-  TEST_ASSERT_EQUAL_UINT64(42, g.val_u);
+  TEST_ASSERT_EQUAL_INT64(42, g.val_i64);
+  /* Union is aliased, so val_u64 also == 42 for non-negative int. */
+  TEST_ASSERT_EQUAL_UINT64(42, g.val_u64);
 }
 
 /* ===================================================================== */

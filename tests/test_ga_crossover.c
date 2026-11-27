@@ -64,7 +64,7 @@ static uint64_t test_prng(ga_seed_t *s, uint64_t lo, uint64_t hi) {
   if (hi <= lo) return lo;
   return lo + (test_prng_state % (hi - lo + 1));
 }
-static prng_range_u_f test_prng_fn = test_prng;
+static prng_range_u64_f test_prng_fn = test_prng;
 
 void setUp(void) {
   memset(&cfg, 0, sizeof cfg);
@@ -86,24 +86,24 @@ static void make_cfg(size_t len) {
   cfg.length = len;
   for (size_t i = 0; i < len; ++i) {
     specs[i].type = TYPE_INT;
-    specs[i].min.val_i = 0;
-    specs[i].max.val_i = 1000;
+    specs[i].min.val_i64 = 0;
+    specs[i].max.val_i64 = 1000;
   }
 }
 
 /* Helper: fill parents with distinct recognizable values. */
 static void fill_parents(size_t len) {
   for (size_t i = 0; i < len; ++i) {
-    pa[i].val_i = (int)(100 + i);
-    pb[i].val_i = (int)(200 + i);
+    pa[i].val_i64 = (int)(100 + i);
+    pb[i].val_i64 = (int)(200 + i);
   }
 }
 
 /* Helper: fill parents as permutations 0..len-1 (pa=identity, pb=shifted). */
 static void fill_perm_parents(size_t len) {
   for (size_t i = 0; i < len; ++i) {
-    pa[i].val_u = i;
-    pb[i].val_u = (i + 1) % len;
+    pa[i].val_u64 = i;
+    pb[i].val_u64 = (i + 1) % len;
   }
 }
 
@@ -111,9 +111,9 @@ static void fill_perm_parents(size_t len) {
 static void assert_permutation(const gene_t *c, size_t len) {
   bool seen[MAX_LEN] = {0};
   for (size_t i = 0; i < len; ++i) {
-    TEST_ASSERT_TRUE_MESSAGE(c[i].val_u < len, "gene index out of range");
-    TEST_ASSERT_FALSE_MESSAGE(seen[c[i].val_u], "duplicate gene in child");
-    seen[c[i].val_u] = true;
+    TEST_ASSERT_TRUE_MESSAGE(c[i].val_u64 < len, "gene index out of range");
+    TEST_ASSERT_FALSE_MESSAGE(seen[c[i].val_u64], "duplicate gene in child");
+    seen[c[i].val_u64] = true;
   }
 }
 
@@ -160,8 +160,8 @@ void test_single_point_len1(void) {
   TEST_ASSERT_EQUAL(GA_OK,
                     ga_crossover_single_point(pa, pb, ca, cb, &cfg, NULL));
   /* point = 0, so child_a = parent_b, child_b = parent_a */
-  TEST_ASSERT_EQUAL_INT(200, ca[0].val_i);
-  TEST_ASSERT_EQUAL_INT(100, cb[0].val_i);
+  TEST_ASSERT_EQUAL_INT(200, ca[0].val_i64);
+  TEST_ASSERT_EQUAL_INT(100, cb[0].val_i64);
 }
 
 /* --- C6: length = 2 (min for meaningful midpoint split) --- */
@@ -171,10 +171,10 @@ void test_single_point_len2(void) {
   TEST_ASSERT_EQUAL(GA_OK,
                     ga_crossover_single_point(pa, pb, ca, cb, &cfg, NULL));
   /* point = 1 */
-  TEST_ASSERT_EQUAL_INT(100, ca[0].val_i);
-  TEST_ASSERT_EQUAL_INT(201, ca[1].val_i);
-  TEST_ASSERT_EQUAL_INT(200, cb[0].val_i);
-  TEST_ASSERT_EQUAL_INT(101, cb[1].val_i);
+  TEST_ASSERT_EQUAL_INT(100, ca[0].val_i64);
+  TEST_ASSERT_EQUAL_INT(201, ca[1].val_i64);
+  TEST_ASSERT_EQUAL_INT(200, cb[0].val_i64);
+  TEST_ASSERT_EQUAL_INT(101, cb[1].val_i64);
 }
 
 /* --- C6: length odd (>2) --- */
@@ -184,11 +184,11 @@ void test_single_point_len_odd(void) {
   TEST_ASSERT_EQUAL(GA_OK,
                     ga_crossover_single_point(pa, pb, ca, cb, &cfg, NULL));
   /* point = 2 */
-  TEST_ASSERT_EQUAL_INT(100, ca[0].val_i);
-  TEST_ASSERT_EQUAL_INT(101, ca[1].val_i);
-  TEST_ASSERT_EQUAL_INT(202, ca[2].val_i);
-  TEST_ASSERT_EQUAL_INT(203, ca[3].val_i);
-  TEST_ASSERT_EQUAL_INT(204, ca[4].val_i);
+  TEST_ASSERT_EQUAL_INT(100, ca[0].val_i64);
+  TEST_ASSERT_EQUAL_INT(101, ca[1].val_i64);
+  TEST_ASSERT_EQUAL_INT(202, ca[2].val_i64);
+  TEST_ASSERT_EQUAL_INT(203, ca[3].val_i64);
+  TEST_ASSERT_EQUAL_INT(204, ca[4].val_i64);
 }
 
 /* --- C6: length even (>2) --- */
@@ -199,12 +199,12 @@ void test_single_point_len_even(void) {
                     ga_crossover_single_point(pa, pb, ca, cb, &cfg, NULL));
   /* point = 3 */
   for (int i = 0; i < 3; ++i) {
-    TEST_ASSERT_EQUAL_INT(100 + i, ca[i].val_i);
-    TEST_ASSERT_EQUAL_INT(200 + i, cb[i].val_i);
+    TEST_ASSERT_EQUAL_INT(100 + i, ca[i].val_i64);
+    TEST_ASSERT_EQUAL_INT(200 + i, cb[i].val_i64);
   }
   for (int i = 3; i < 6; ++i) {
-    TEST_ASSERT_EQUAL_INT(200 + i, ca[i].val_i);
-    TEST_ASSERT_EQUAL_INT(100 + i, cb[i].val_i);
+    TEST_ASSERT_EQUAL_INT(200 + i, ca[i].val_i64);
+    TEST_ASSERT_EQUAL_INT(100 + i, cb[i].val_i64);
   }
 }
 
@@ -247,10 +247,10 @@ void test_uniform_random_null_ctx(void) {
                         pa, pb, ca, cb, &cfg, NULL));
   /* Verify each child is a concatenation of parent segments. */
   size_t cut = 0;
-  while (cut < 4 && ca[cut].val_i == 100 + (int)cut) ++cut;
+  while (cut < 4 && ca[cut].val_i64 == 100 + (int)cut) ++cut;
   TEST_ASSERT_TRUE(cut >= 1 && cut <= 3); /* cut in [1,3] */
-  for (size_t i = 0; i < cut; ++i) TEST_ASSERT_EQUAL_INT(100 + (int)i, ca[i].val_i);
-  for (size_t i = cut; i < 4; ++i) TEST_ASSERT_EQUAL_INT(200 + (int)i, ca[i].val_i);
+  for (size_t i = 0; i < cut; ++i) TEST_ASSERT_EQUAL_INT(100 + (int)i, ca[i].val_i64);
+  for (size_t i = cut; i < 4; ++i) TEST_ASSERT_EQUAL_INT(200 + (int)i, ca[i].val_i64);
 }
 
 /* --- C7: ctx with custom PRNG --- */
@@ -268,7 +268,7 @@ void test_uniform_random_custom_prng(void) {
   /* Verify at least one segment boundary exists. */
   bool found_boundary = false;
   for (size_t i = 1; i < 8; ++i) {
-    if (ca[i].val_i != 100 + (int)i && ca[i].val_i == 200 + (int)i) {
+    if (ca[i].val_i64 != 100 + (int)i && ca[i].val_i64 == 200 + (int)i) {
       found_boundary = true; break;
     }
   }
@@ -310,9 +310,9 @@ void test_double_point_len3(void) {
   TEST_ASSERT_EQUAL(GA_OK,
                     ga_crossover_double_point(pa, pb, ca, cb, &cfg, NULL));
   /* points = {1, 2}; segment 0:[0,1) seg 1:[1,2) seg 2:[2,3) */
-  TEST_ASSERT_EQUAL_INT(200, ca[0].val_i); /* seg0 child_a <- parent_b */
-  TEST_ASSERT_EQUAL_INT(101, ca[1].val_i); /* seg1 child_a <- parent_a */
-  TEST_ASSERT_EQUAL_INT(202, ca[2].val_i); /* seg2 child_a <- parent_b */
+  TEST_ASSERT_EQUAL_INT(200, ca[0].val_i64); /* seg0 child_a <- parent_b */
+  TEST_ASSERT_EQUAL_INT(101, ca[1].val_i64); /* seg1 child_a <- parent_a */
+  TEST_ASSERT_EQUAL_INT(202, ca[2].val_i64); /* seg2 child_a <- parent_b */
 }
 
 /* --- C6: length = 6 (typical) --- */
@@ -322,9 +322,9 @@ void test_double_point_len6(void) {
   TEST_ASSERT_EQUAL(GA_OK,
                     ga_crossover_double_point(pa, pb, ca, cb, &cfg, NULL));
   /* points = {2, 4} */
-  for (int i = 0; i < 2; ++i) TEST_ASSERT_EQUAL_INT(200 + i, ca[i].val_i);
-  for (int i = 2; i < 4; ++i) TEST_ASSERT_EQUAL_INT(100 + i, ca[i].val_i);
-  for (int i = 4; i < 6; ++i) TEST_ASSERT_EQUAL_INT(200 + i, ca[i].val_i);
+  for (int i = 0; i < 2; ++i) TEST_ASSERT_EQUAL_INT(200 + i, ca[i].val_i64);
+  for (int i = 2; i < 4; ++i) TEST_ASSERT_EQUAL_INT(100 + i, ca[i].val_i64);
+  for (int i = 4; i < 6; ++i) TEST_ASSERT_EQUAL_INT(200 + i, ca[i].val_i64);
 }
 
 /* ===================================================================== */
@@ -346,10 +346,10 @@ void test_triple_point_len4(void) {
   TEST_ASSERT_EQUAL(GA_OK,
                     ga_crossover_triple_point(pa, pb, ca, cb, &cfg, NULL));
   /* points = {1,2,3} */
-  TEST_ASSERT_EQUAL_INT(200, ca[0].val_i);
-  TEST_ASSERT_EQUAL_INT(101, ca[1].val_i);
-  TEST_ASSERT_EQUAL_INT(202, ca[2].val_i);
-  TEST_ASSERT_EQUAL_INT(103, ca[3].val_i);
+  TEST_ASSERT_EQUAL_INT(200, ca[0].val_i64);
+  TEST_ASSERT_EQUAL_INT(101, ca[1].val_i64);
+  TEST_ASSERT_EQUAL_INT(202, ca[2].val_i64);
+  TEST_ASSERT_EQUAL_INT(103, ca[3].val_i64);
 }
 
 /* --- C6: length = 8 --- */
@@ -359,10 +359,10 @@ void test_triple_point_len8(void) {
   TEST_ASSERT_EQUAL(GA_OK,
                     ga_crossover_triple_point(pa, pb, ca, cb, &cfg, NULL));
   /* points = {2,4,6}; alternating segments of width 2 */
-  for (int i = 0; i < 2; ++i) TEST_ASSERT_EQUAL_INT(200 + i, ca[i].val_i);
-  for (int i = 2; i < 4; ++i) TEST_ASSERT_EQUAL_INT(100 + i, ca[i].val_i);
-  for (int i = 4; i < 6; ++i) TEST_ASSERT_EQUAL_INT(200 + i, ca[i].val_i);
-  for (int i = 6; i < 8; ++i) TEST_ASSERT_EQUAL_INT(100 + i, ca[i].val_i);
+  for (int i = 0; i < 2; ++i) TEST_ASSERT_EQUAL_INT(200 + i, ca[i].val_i64);
+  for (int i = 2; i < 4; ++i) TEST_ASSERT_EQUAL_INT(100 + i, ca[i].val_i64);
+  for (int i = 4; i < 6; ++i) TEST_ASSERT_EQUAL_INT(200 + i, ca[i].val_i64);
+  for (int i = 6; i < 8; ++i) TEST_ASSERT_EQUAL_INT(100 + i, ca[i].val_i64);
 }
 
 /* --- NULL pointer partition --- */
@@ -450,7 +450,7 @@ void test_permutation_duplicate_parents_undefined(void) {
    * OX1 still terminates on a small bad input (no infinite loop).
    */
   make_cfg(4);
-  for (int i = 0; i < 4; ++i) { pa[i].val_u = 0; pb[i].val_u = 0; }
+  for (int i = 0; i < 4; ++i) { pa[i].val_u64 = 0; pb[i].val_u64 = 0; }
   ga_crossover_permutation(pa, pb, ca, cb, &cfg, NULL);
   TEST_PASS();
 }

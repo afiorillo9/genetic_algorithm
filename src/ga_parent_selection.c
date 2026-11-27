@@ -35,7 +35,7 @@
 /**
  * @brief Fisher-Yates shuffle algorithm for population indices.
  */
-void ga_shuffle_indices(size_t *indices, size_t size, prng_range_u_f prng,
+void ga_shuffle_indices(size_t *indices, size_t size, prng_range_u64_f prng,
                         size_t *seed) {
   if(indices == NULL || size < 1 || prng == NULL || seed == NULL) return;
   for (size_t i = size - 1; i > 0; i--) {
@@ -45,9 +45,6 @@ void ga_shuffle_indices(size_t *indices, size_t size, prng_range_u_f prng,
     indices[j] = temp;
   }
 }
-
-
-
 
 /**
  * @brief Finds the index of the individual with the highest fitness in a
@@ -84,7 +81,7 @@ static inline ga_status_t parent_selection_tournament_k(double *fitness_scores,
     return GA_ERR_INVALID_PARAM;
   }
 
-  prng_range_u_f prng = prng_range_uint64;
+  prng_range_u64_f prng = prng_range_u64;
   size_t seed = (size_t)rand();
   size_t *seed_ptr = &seed;
 

@@ -223,29 +223,29 @@ int main(void) {
 
     ga_init_ctx_t init_ctx = {
         .seed_ptr = &seeds[GA_SEED_INIT],
-        .prng_range = prng_range_uint64,
+        .prng_range = prng_range_u64,
         .dispatcher = prng_dispatch_default,
         .user_data = &problem
     };
 
     ga_parent_selection_ctx_t parent_ctx = {
-        .prng = prng_range_uint64,
+        .prng = prng_range_u64,
         .seed = &seeds[GA_SEED_PARENT_SELECTION],
         .user_data = NULL
     };
     ga_crossover_ctx_t crossover_ctx = {
         .user_data = &problem,
-        .prng = prng_range_uint64,
+        .prng = prng_range_u64,
         .seed = &seeds[GA_SEED_CROSSOVER]
     };
     ga_mutation_ctx_t mutation_ctx = {
-        .prng_double = prng_range_double,
+        .prng_double = prng_range_d,
         .dispatcher = prng_dispatch_default,
         .seed = &seeds[GA_SEED_MUTATION],
         .user_data = NULL
     };
     ga_survivor_selection_ctx_t survivor_ctx = {
-        .prng = prng_range_uint64,
+        .prng = prng_range_u64,
         .seed = &seeds[GA_SEED_SURVIVOR_SELECTION],
         .user_data = NULL
     };
@@ -389,10 +389,10 @@ static hpo_hyperparams_t decode_hyperparams(const gene_t *ch) {
     hpo_hyperparams_t hp;
     hp.use_standardization = ch[GENE_IDX_USE_STD].val_b;
     hp.use_momentum = ch[GENE_IDX_USE_MOMENTUM].val_b;
-    hp.lr_exponent = ch[GENE_IDX_LR_EXPONENT].val_i;
-    hp.poly_degree = ch[GENE_IDX_POLY_DEGREE].val_u;
-    hp.batch_size = ch[GENE_IDX_BATCH_SIZE].val_u;
-    hp.epochs = ch[GENE_IDX_EPOCHS].val_u;
+    hp.lr_exponent = ch[GENE_IDX_LR_EXPONENT].val_i64;
+    hp.poly_degree = ch[GENE_IDX_POLY_DEGREE].val_u64;
+    hp.batch_size = ch[GENE_IDX_BATCH_SIZE].val_u64;
+    hp.epochs = ch[GENE_IDX_EPOCHS].val_u64;
     hp.lr_mantissa = ch[GENE_IDX_LR_MANTISSA].val_d;
     hp.l2_lambda = ch[GENE_IDX_L2_LAMBDA].val_d;
     hp.momentum_beta = ch[GENE_IDX_MOMENTUM_BETA].val_d;

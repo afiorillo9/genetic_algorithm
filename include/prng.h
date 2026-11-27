@@ -49,21 +49,23 @@
  *
  * Format: `X(enum_id, c_type, prefix, format_string)`
  */
-#define TYPE_DEFINITION_PARAM      \
+#define PRNG_TYPE_DEFINITION_PARAM      \
   X(TYPE_BOOL, bool, b, "%d")      \
-  X(TYPE_INT, int64_t, i, "%ld")   \
-  X(TYPE_UINT, uint64_t, u, "%lu") \
+  X(TYPE_INT, int64_t, i64, "%ld")   \
+  X(TYPE_UINT, uint64_t, u64, "%lu") \
   X(TYPE_DOUBLE, double, d, "%f")
 
 /**
  * @brief Supported primitive value types across genes and PRNG helpers.
  */
-typedef enum type_t {
+typedef enum prng_type_t {
 #define X(id, type, prefix, format) id,
-  TYPE_DEFINITION_PARAM
+  PRNG_TYPE_DEFINITION_PARAM
 #undef X
       TYPE_COUNT, /**< Total number of supported primitive types. */
-} type_t;
+} prng_type_t;
+
+typedef size_t prng_seed_t;
 
 /**
  * @typedef prng_b_f
@@ -71,12 +73,12 @@ typedef enum type_t {
  * seed.
  */
 /**
- * @typedef prng_i_f
+ * @typedef prng_i64_f
  * @brief Function pointer type for generating a raw `int64_t` value from a
  * mutable seed.
  */
 /**
- * @typedef prng_u_f
+ * @typedef prng_u64_f
  * @brief Function pointer type for generating a raw `uint64_t` value from a
  * mutable seed.
  */
@@ -87,7 +89,7 @@ typedef enum type_t {
  */
 #define X(id, type, prefix, format) \
   typedef type (*prng_##prefix##_f)(size_t * seed);
-TYPE_DEFINITION_PARAM
+PRNG_TYPE_DEFINITION_PARAM
 #undef X
 
 /**
@@ -112,7 +114,7 @@ TYPE_DEFINITION_PARAM
  */
 #define X(id, type, prefix, format) \
   typedef type (*prng_range_##prefix##_f)(size_t * seed, type min, type max);
-TYPE_DEFINITION_PARAM
+PRNG_TYPE_DEFINITION_PARAM
 #undef X
 
 /**
@@ -121,7 +123,7 @@ TYPE_DEFINITION_PARAM
  * @param[in,out] seed Pointer to the mutable PRNG state.
  * @return 64-bit pseudo-random value, or `UINT64_MAX` if `seed` is `NULL`.
  */
-uint64_t prng_split_mix_64(size_t *seed);
+uint64_t prng_split_mix_64(prng_seed_t* seed);
 
 /* --- Primitive Generators --- */
 
@@ -130,30 +132,30 @@ uint64_t prng_split_mix_64(size_t *seed);
  * @param[in,out] seed Pointer to the mutable PRNG state.
  * @return Generated boolean value.
  */
-bool prng_next_bool(size_t *seed);
+bool prng_next_b(prng_seed_t* seed);
 
 /**
  * @brief Generates a pseudo-random signed 64-bit integer.
  * @param[in,out] seed Pointer to the mutable PRNG state.
  * @return Generated `int64_t` value.
  */
-int64_t prng_next_int64(size_t *seed);
+int64_t prng_next_i64(prng_seed_t* seed);
 
 /**
  * @brief Generates a pseudo-random unsigned 64-bit integer.
  * @param[in,out] seed Pointer to the mutable PRNG state.
  * @return Generated `uint64_t` value.
  */
-uint64_t prng_next_uint64(size_t *seed);
+uint64_t prng_next_u64(prng_seed_t* seed);
 
 /**
  * @brief Generates a normalized pseudo-random `double` in `[0.0, 1.0]`.
  * @param[in,out] seed Pointer to the mutable PRNG state.
  * @return Generated `double` value.
  */
-double prng_next_double(size_t *seed);
+double prng_next_d(prng_seed_t* seed);
 
-double prng_next_gaussian_std(size_t *seed_ptr);
+double prng_next_gaussian_std(prng_seed_t* seed_ptr);
 
 /* --- Bounded Range Generators --- */
 
@@ -165,7 +167,7 @@ double prng_next_gaussian_std(size_t *seed_ptr);
  * @param[in]     max  Upper bound (inclusive).
  * @return Bounded `int64_t` value.
  */
-int64_t prng_range_int64(size_t *seed, int64_t min, int64_t max);
+int64_t prng_range_i64(prng_seed_t* seed, int64_t min, int64_t max);
 
 /**
  * @brief Generates an unsigned 64-bit integer bounded between `min` and `max`
@@ -175,7 +177,7 @@ int64_t prng_range_int64(size_t *seed, int64_t min, int64_t max);
  * @param[in]     max  Upper bound (inclusive).
  * @return Bounded `uint64_t` value.
  */
-uint64_t prng_range_uint64(size_t *seed, uint64_t min, uint64_t max);
+uint64_t prng_range_u64(prng_seed_t* seed, uint64_t min, uint64_t max);
 
 /**
  * @brief Generates a `double` bounded between `min` and `max`.
@@ -184,9 +186,10 @@ uint64_t prng_range_uint64(size_t *seed, uint64_t min, uint64_t max);
  * @param[in]     max  Upper bound.
  * @return Bounded `double` value.
  */
-double prng_range_double(size_t *seed, double min, double max);
+double prng_range_d(prng_seed_t* seed, double min, double max);
 
-double prng_gaussian_range(size_t *seed_ptr, double min, double max);
+double prng_next_gaussian_std(prng_seed_t* seed);
+double prng_gaussian_range(prng_seed_t* seed, double min, double max);
 /** @} */
 
 #endif  // PRNG_H__

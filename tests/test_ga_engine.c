@@ -106,8 +106,8 @@ void tearDown(void) {
 static void make_cfg(size_t length) {
   for (size_t i = 0; i < length && i < 8; ++i) {
     g_gene_specs[i].type      = TYPE_INT;
-    g_gene_specs[i].min.val_i = 0;
-    g_gene_specs[i].max.val_i = 100;
+    g_gene_specs[i].min.val_i64 = 0;
+    g_gene_specs[i].max.val_i64 = 100;
   }
 }
 
@@ -262,15 +262,15 @@ void test_get_chromosome_index_oob(void) {
 }
 void test_get_chromosome_first(void) {
   gene_t buf[8] = {0};
-  buf[0].val_i = 111;
+  buf[0].val_i64 = 111;
   TEST_ASSERT_EQUAL_PTR(&buf[0], ga_get_chromosome(buf, 4, 2, 0));
-  TEST_ASSERT_EQUAL_INT64(111, ga_get_chromosome(buf, 4, 2, 0)[0].val_i);
+  TEST_ASSERT_EQUAL_INT64(111, ga_get_chromosome(buf, 4, 2, 0)[0].val_i64);
 }
 void test_get_chromosome_last(void) {
   gene_t buf[8] = {0};
-  buf[6].val_i = 999;
+  buf[6].val_i64 = 999;
   TEST_ASSERT_EQUAL_PTR(&buf[6], ga_get_chromosome(buf, 4, 2, 3));
-  TEST_ASSERT_EQUAL_INT64(999, ga_get_chromosome(buf, 4, 2, 3)[0].val_i);
+  TEST_ASSERT_EQUAL_INT64(999, ga_get_chromosome(buf, 4, 2, 3)[0].val_i64);
 }
 void test_get_chromosome_middle(void) {
   gene_t buf[8] = {0};

@@ -105,7 +105,7 @@ typedef struct ga_init_ctx_t {
    *           ::prng_range_uint64 is used.
    *  @note Only consulted by ::init_permutation; ::init_random uses the
    *        ::prng_dispatcher_f field via ::gene_init. */
-  prng_range_u_f prng_range;
+  prng_range_u64_f prng_range;
 
   /** @brief PRNG dispatcher used to sample per-locus allele values.
    *  @details Signature matches ::prng_dispatcher_f. If `NULL`,
@@ -228,7 +228,7 @@ ga_status_t init_permutation(gene_t *chromosome, ch_config_t *ch_config,
  * @note Lossy by design for `TYPE_BOOL` (`val & 1`); no error is raised for
  *       overflow of narrower targets.
  */
-gene_t i_to_gene(type_t type, int val);
+gene_t i_to_gene(gene_type_t type, int64_t val);
 
 /** @} */  // end of ga_init group
 
