@@ -178,9 +178,8 @@ ga_status_t ga_crossover_single_point(gene_t *parent_a, gene_t *parent_b,
  *
  * @details Uses the PRNG described by the supplied ::ga_crossover_ctx_t to
  * sample the cut position. If `user_data` is `NULL` (or its `prng`/`seed`
- * fields are `NULL`), the function falls back to ::prng_range_uint64 and a
- * `rand()`-derived local seed — note that this fallback is **not**
- * reproducible and should be avoided in production runs.
+ * fields are `NULL`), the function falls back to ::prng_range_u64 and a
+ * prng_random_seed()()
  *
  * @param[in]  parent_a  First parent chromosome.
  * @param[in]  parent_b  Second parent chromosome.
@@ -209,7 +208,7 @@ ga_status_t ga_crossover_single_point_uniform_random(
     return GA_ERR_INVALID_PARAM;
   }
   prng_range_u64_f prng = prng_range_u64;
-  size_t seed = rand();
+  size_t seed = prng_random_seed();
   size_t *seed_ptr = &seed;
 
   ga_crossover_ctx_t *ctx = (ga_crossover_ctx_t *)user_data;
@@ -410,7 +409,7 @@ static inline ga_status_t order_crossover_ox1(const gene_t *parent_a, const gene
  * from `[0, length - 1]` using the PRNG described by the supplied
  * ::ga_crossover_ctx_t, then delegates to ::order_crossover_ox1. If `user_data`
  * is `NULL` (or its `prng`/`seed` fields are `NULL`), the default
- * ::prng_range_uint64 and a `rand()`-derived local seed are used.
+ * ::prng_range_uint64 and a `prng_random_seed()`-derived local seed are used.
  *
  * The two cut points are drawn as:
  * 1. `cut1 = U[0, length - 1]`
@@ -447,7 +446,7 @@ ga_status_t ga_crossover_permutation(gene_t *parent_a, gene_t *parent_b,
   if (length < 2) return GA_ERR_INVALID_PARAM;
 
   prng_range_u64_f prng = prng_range_u64;
-  ga_seed_t seed = rand();
+  ga_seed_t seed = prng_random_seed();
   ga_seed_t *seed_ptr = &seed;
 
   ga_crossover_ctx_t *ctx = (ga_crossover_ctx_t *)user_data;

@@ -305,7 +305,8 @@ int main(void) {
     memset(phase_fitness, 0, sizeof(phase_fitness));
 
     size_t current_gen = 0;
-    size_t best_idx = rand() % ga->pop.size;
+    size_t seed = prng_random_seed();
+    size_t best_idx = prng_range_u64(&seed, 0, ga->pop.size);
     for (size_t s = 0; s < HPO_NUM_PHASES; s++) {
         const gene_t *best_ch = ga_get_chromosome(
             ga->pop.chromosomes, ga->pop.size, ga->ch_config.length, best_idx);
