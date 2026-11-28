@@ -41,7 +41,7 @@ ga_status_t ga_mutation_urr(gene_t *ch, ch_config_t *config,
 
   prng_dispatcher_f prng_dispatcher = prng_dispatch_default;
   prng_range_d_f prng_double = prng_range_d;
-  size_t seed = rand();
+  size_t seed = prng_random_seed();
   size_t *seed_ptr = &seed;
 
   ga_mutation_ctx_t *ctx = (ga_mutation_ctx_t *)user_data;
@@ -88,7 +88,7 @@ ga_status_t ga_mutation_permutation(gene_t *ch, ch_config_t *config,
 
   prng_dispatcher_f dispatcher = prng_dispatch_default;
   prng_range_d_f prng_double = prng_range_d;
-  size_t seed = rand();
+  size_t seed = prng_random_seed();
   size_t *seed_ptr = &seed;
 
   ga_mutation_ctx_t *ctx = (ga_mutation_ctx_t *)user_data;
@@ -126,7 +126,7 @@ ga_status_t ga_mutation_inversion(gene_t *ch, ch_config_t *config,
 
   prng_dispatcher_f dispatcher = prng_dispatch_default;
   prng_range_d_f prng_double = prng_range_d;
-  ga_seed_t seed = (ga_seed_t)rand();
+  ga_seed_t seed = (ga_seed_t)prng_random_seed();
   ga_seed_t *seed_ptr = &seed;
 
   ga_mutation_ctx_t *ctx = (ga_mutation_ctx_t *)user_data;

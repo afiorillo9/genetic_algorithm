@@ -59,7 +59,7 @@ ga_status_t ga_survivor_selection_random(gene_t *pop, double *fitness_scores,
     return GA_ERR_INVALID_PARAM;
   }
 
-  ga_seed_t seed = rand();
+  ga_seed_t seed = prng_random_seed();
   ga_seed_t *seed_ptr = &seed;
   prng_range_u64_f prng = prng_range_u64;
 
@@ -166,7 +166,7 @@ ga_status_t ga_survivor_selection_tournament(
   }
 
   prng_range_u64_f prng = prng_range_u64;
-  ga_seed_t seed = rand();
+  ga_seed_t seed = prng_random_seed();
   size_t *seed_ptr = &seed;
 
   ga_survivor_selection_ctx_t *ctx = (ga_survivor_selection_ctx_t *)user_data;

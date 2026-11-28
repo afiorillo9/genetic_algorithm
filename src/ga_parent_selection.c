@@ -82,7 +82,7 @@ static inline ga_status_t parent_selection_tournament_k(double *fitness_scores,
   }
 
   prng_range_u64_f prng = prng_range_u64;
-  size_t seed = (size_t)rand();
+  size_t seed = (size_t)prng_random_seed();
   size_t *seed_ptr = &seed;
 
   ga_parent_selection_ctx_t *ctx = (ga_parent_selection_ctx_t *)user_data;

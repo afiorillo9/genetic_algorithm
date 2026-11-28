@@ -51,7 +51,7 @@
  * - `dispatcher` ← `ctx->dispatcher` if non-`NULL`, else
  *   ::prng_dispatch_default.
  * - `seed_ptr`   ← `ctx->seed_ptr`   if non-`NULL`, else address of a local
- *   seed derived from `rand()`.
+ *   seed derived from `prng_random_seed()`.
  *
  * ### Complexity
  * - Time:  `O(length · cost_of_gene_init)`
@@ -73,7 +73,7 @@ ga_status_t init_random(gene_t *chromosome, ch_config_t *ch_config,
   if (chromosome == NULL || ch_config == NULL) {
     return GA_ERR_NULL_POINTER;
   }
-  size_t seed = rand();
+  size_t seed = prng_random_seed();
   size_t *seed_ptr = &seed;
   prng_dispatcher_f dispatcher = prng_dispatch_default;
   ga_init_ctx_t *ctx = (ga_init_ctx_t *)user_data;
@@ -142,7 +142,7 @@ gene_t i_to_gene(gene_type_t type, int64_t val) {
  * - `prng_range` ← `ctx->prng_range` if non-`NULL`, else
  *   ::prng_range_uint64.
  * - `seed_ptr`  ← `ctx->seed_ptr`   if non-`NULL`, else address of a local
- *   seed derived from `rand()`.
+ *   seed derived from `prng_random_seed()`.
  *
  * ### Complexity
  * - Time:  `O(length)` expected.
@@ -169,7 +169,7 @@ ga_status_t init_permutation(gene_t *chromosome, ch_config_t *ch_config,
   }
   if (ch_config->length < 1) return GA_ERR_INVALID_PARAM;
 
-  size_t seed = rand();
+  size_t seed = prng_random_seed();
   prng_range_u64_f prng_range = prng_range_u64;
   size_t *seed_ptr = &seed;
 
