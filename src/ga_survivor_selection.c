@@ -28,6 +28,7 @@
 #include <string.h>
 
 #include "ga_engine.h"
+#include "ga_utility.h"
 #include "ga_parent_selection.h"
 
 static inline ga_status_t ga_copy_chromosome(gene_t *dst, const gene_t *src,
@@ -128,7 +129,7 @@ static ga_status_t ga_fill_tournament_survivor_indices(
     return GA_ERR_INVALID_PARAM;
   }
 
-  size_t *pool = malloc(pop_size * sizeof(size_t));
+  size_t *pool = ga_malloc(pop_size * sizeof(size_t));
   if (pool == NULL) {
     return GA_ERR_ALLOCATION_FAILED;
   }
@@ -150,7 +151,7 @@ static ga_status_t ga_fill_tournament_survivor_indices(
     pool_idx += k;
   }
 
-  free(pool);
+  ga_free(pool);
   return GA_OK;
 }
 
@@ -190,7 +191,7 @@ ga_status_t ga_survivor_selection_tournament(
       (new_gen_count < pop_size - 1) ? (pop_size - 1 - new_gen_count) : 0;
 
   if (tournament_slots > 0) {
-    size_t *selected_indices = malloc(tournament_slots * sizeof(size_t));
+    size_t *selected_indices = ga_malloc(tournament_slots * sizeof(size_t));
     if (selected_indices == NULL) {
       return GA_ERR_ALLOCATION_FAILED;
     }
@@ -202,7 +203,7 @@ ga_status_t ga_survivor_selection_tournament(
         fitness_scores, pop_size, selected_indices, tournament_slots, k, prng,
         seed_ptr);
     if (status != GA_OK) {
-      free(selected_indices);
+      ga_free(selected_indices);
       return status;
     }
 
@@ -212,19 +213,19 @@ ga_status_t ga_survivor_selection_tournament(
           ga_get_chromosome(pop, pop_size, ch_length, selected_indices[i]);
       gene_t *dst = ga_get_chromosome(new_gen, pop_size, ch_length, dst_idx);
       if (src == NULL || dst == NULL) {
-        free(selected_indices);
+        ga_free(selected_indices);
         return GA_ERR_NULL_POINTER;
       }
 
       status = ga_copy_chromosome(dst, src, ch_length);
       if (status != GA_OK) {
-        free(selected_indices);
+        ga_free(selected_indices);
         fprintf(stderr, "\nERROR: %s", ga_strerror(status));
         return status;
       }
     }
 
-    free(selected_indices);
+    ga_free(selected_indices);
   }
 
   // elitism

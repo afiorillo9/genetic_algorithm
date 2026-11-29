@@ -50,6 +50,7 @@
 
 #include "ga_crossover.h"
 #include "ga_init.h"
+#include "ga_utility.h"
 #include "prng.h"
 
 /**
@@ -97,7 +98,7 @@ gene_t *ga_get_chromosome(gene_t *pop, size_t pop_size, size_t ch_length,
  */
 static inline void ga_config_destroy(ch_config_t *ch_config) {
   if (ch_config != NULL) {
-    free(ch_config->specs);
+    ga_free(ch_config->specs);
     ch_config->specs = NULL;
   }
 }
@@ -109,7 +110,7 @@ static inline void ga_config_destroy(ch_config_t *ch_config) {
  */
 static inline void ga_population_destroy(ga_population_t *pop) {
   if (pop != NULL) {
-    free(pop->block);
+    ga_free(pop->block);
     pop->fitness_scores = NULL;
     pop->chromosomes = NULL;
     pop->new_gen = NULL;
@@ -124,7 +125,7 @@ static inline void ga_population_destroy(ga_population_t *pop) {
  */
 static inline void ga_history_destroy(ga_history_t *history) {
   if (history != NULL) {
-    free(history->block);
+    ga_free(history->block);
     history->block = NULL;
   }
 }
@@ -136,7 +137,7 @@ static inline void ga_history_destroy(ga_history_t *history) {
  */
 static inline void ga_params_destroy(ga_params_t *params) {
   if (params != NULL) {
-    free(params->parent_selection_indices);
+    ga_free(params->parent_selection_indices);
     params->mutation_rate = 0.0;
     params->parent_selection_rate = 0.0;
     params->parent_selection_size = 0;
@@ -151,7 +152,7 @@ static inline void ga_params_destroy(ga_params_t *params) {
  */
 static inline void ga_seed_pool_destroy(ga_seed_pool_t *seed_pool) {
   if (seed_pool != NULL) {
-    free(seed_pool->seeds);
+    ga_free(seed_pool->seeds);
     seed_pool->capacity = 0;
     seed_pool->seeds = NULL;
   }
@@ -197,7 +198,7 @@ static inline ga_status_t ga_params_init(ga_t *ga, const ga_params_t *params,
     count = 2U;
   }
   ga->params.parent_selection_size = count;
-  ga->params.parent_selection_indices = calloc(count, sizeof(size_t));
+  ga->params.parent_selection_indices = ga_calloc(count, sizeof(size_t));
   if (ga->params.parent_selection_indices == NULL)
     return GA_ERR_ALLOCATION_FAILED;
 
@@ -207,7 +208,7 @@ static inline ga_status_t ga_params_init(ga_t *ga, const ga_params_t *params,
 static inline ga_status_t ga_config_init(ga_t *ga,
                                          const ch_config_t *ch_config) {
   ga->ch_config.length = ch_config->length;
-  ga->ch_config.specs = calloc(ch_config->length, sizeof(gene_specs_t));
+  ga->ch_config.specs = ga_calloc(ch_config->length, sizeof(gene_specs_t));
   if (ga->ch_config.specs == NULL) {
     return GA_ERR_ALLOCATION_FAILED;
   }
@@ -232,7 +233,7 @@ static inline ga_status_t ga_population_init(ga_t *ga, size_t ch_length,
   size_t total_bytes = gene_bytes + fit_bytes;
 
   ga->pop.size = population_size;
-  ga->pop.block = malloc(total_bytes);
+  ga->pop.block = ga_malloc(total_bytes);
   if (ga->pop.block == NULL) {
     return GA_ERR_ALLOCATION_FAILED;
   }
@@ -260,7 +261,7 @@ static inline ga_status_t ga_history_init(ga_t *ga) {
 static inline ga_status_t ga_seed_pool_init(ga_t *ga,
                                             const ga_seed_pool_t *seed_pool) {
   ga->seed_pool.capacity = seed_pool->capacity;
-  ga->seed_pool.seeds = calloc(seed_pool->capacity, sizeof(ga_seed_t));
+  ga->seed_pool.seeds = ga_calloc(seed_pool->capacity, sizeof(ga_seed_t));
   if (ga->seed_pool.seeds == NULL) {
     return GA_ERR_ALLOCATION_FAILED;
   }
@@ -304,7 +305,7 @@ ga_status_t ga_create(size_t population_size, const ga_methods_t *methods,
       population_size, methods, ch_config, params, seed_pool, ga_out);
   if (status != GA_OK) return status;
 
-  ga_t *ga = calloc(1, sizeof(ga_t));
+  ga_t *ga = ga_calloc(1, sizeof(ga_t));
   if (ga == NULL) return GA_ERR_ALLOCATION_FAILED;
 
   status = ga_methods_init(ga, methods);
@@ -341,7 +342,7 @@ void ga_destroy(ga_t *ga) {
     ga_history_destroy(&ga->history);
     ga_params_destroy(&ga->params);
     ga_seed_pool_destroy(&ga->seed_pool);
-    free(ga);
+    ga_free(ga);
   }
 }
 
@@ -633,7 +634,7 @@ static inline ga_status_t ga_history_grow(ga_t *ga, size_t additional_generation
   }
 
   size_t total_bytes = new_capacity * GA_HISTORY_METRICS_COUNT * sizeof(double);
-  double *new_block = realloc(ga->history.block, total_bytes);
+  double *new_block = ga_calloc(ga->history.block, total_bytes);
   if (new_block == NULL) {
     return GA_ERR_ALLOCATION_FAILED;
   }
