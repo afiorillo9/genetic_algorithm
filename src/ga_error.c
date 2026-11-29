@@ -33,6 +33,7 @@
  */
 
 #include "ga_error.h"
+#include "ga_utility.h"
 
 /**
  * @brief Lookup table of human-readable error messages generated from
@@ -43,6 +44,7 @@ static const char* GA_ERROR_MESSAGES[] = {
     GA_ERROR_LIST
 #undef X
 };
+
 
 /**
  * @brief Converts a `ga_status_t` status code into a human-readable message
