@@ -46,7 +46,7 @@ void *ga_calloc__impl(size_t nmemb, size_t size){
 void *ga_realloc_impl(void *ptr, size_t size){
     return realloc(ptr, size);
 }
-void ga_free(void* ptr){
+void ga_free_impl(void* ptr){
     free(ptr);
 }
 
@@ -65,7 +65,7 @@ void *ga_realloc_debug(void *ptr, size_t size){
     ga_print(stderr,"[DEBUG - %s %d]ga_realloc (%p  %lu)",__FILE__, __LINE__, ptr, size);
     return realloc(ptr, size);
 }
-void ga_free(void* ptr){
+void ga_free_debug(void* ptr){
     ga_print(stderr,"[DEBUG - %s %d]ga_free (%p)",__FILE__, __LINE__, ptr);
     free(ptr);
 }

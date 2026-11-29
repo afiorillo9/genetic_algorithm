@@ -31,6 +31,7 @@
  */
 
 #include "ga_crossover.h"
+#include "ga_utility.h"
 
 /* ===================================================================== */
 /*                        Internal Helper Functions                      */
@@ -347,12 +348,12 @@ ga_status_t ga_crossover_triple_point(gene_t *parent_a, gene_t *parent_b,
 static inline ga_status_t order_crossover_ox1(const gene_t *parent_a, const gene_t *parent_b,
                                 gene_t *child_a, gene_t *child_b, size_t length,
                                 size_t cut1, size_t cut2) {
-  bool *seen_a = calloc(length, sizeof(*seen_a));
-  bool *seen_b = calloc(length, sizeof(*seen_b));
+  bool *seen_a = ga_calloc(length, sizeof(*seen_a));
+  bool *seen_b = ga_calloc(length, sizeof(*seen_b));
 
   if (seen_a == NULL || seen_b == NULL) {
-    free(seen_a);
-    free(seen_b);
+    ga_free(seen_a);
+    ga_free(seen_b);
     return GA_ERR_ALLOCATION_FAILED;
   }
 
@@ -396,8 +397,8 @@ static inline ga_status_t order_crossover_ox1(const gene_t *parent_a, const gene
     ++filled;
   }
 
-  free(seen_a);
-  free(seen_b);
+  ga_free(seen_a);
+  ga_free(seen_b);
 
   return GA_OK;
 }
