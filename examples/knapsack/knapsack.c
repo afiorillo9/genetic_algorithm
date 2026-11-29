@@ -179,10 +179,9 @@ int main(void) {
   struct timespec bf_start, bf_end;
   ga_t *ga = NULL;
   ga_status_t status = GA_OK;
-  srand((unsigned int)time(NULL));
   clock_gettime(CLOCK_MONOTONIC, &ga_start);
-  if ((status = ga_create(500, &methods, &config, &params, &seed_pool, &ga)) !=
-      GA_OK) {
+  status = ga_create(500, &methods, &config, &params, &seed_pool, &ga);
+  if (status != GA_OK) {
     fprintf(stderr, "\n %s", ga_strerror(status));
     return 1;
   }
@@ -196,7 +195,8 @@ int main(void) {
 
   size_t pipeline_size = sizeof(pipeline) / sizeof(pipeline[0]);
   clock_gettime(CLOCK_MONOTONIC, &run_start);
-  if ((status = ga_run(ga, pipeline, pipeline_size, 10, NULL)) != GA_OK) {
+  status = ga_run(ga, pipeline, pipeline_size, 10, NULL);
+  if (status != GA_OK) {
     fprintf(stderr, "\n %s", ga_strerror(status));
     ga_destroy(ga);
     return 1;

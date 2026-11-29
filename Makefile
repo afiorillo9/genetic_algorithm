@@ -1,7 +1,7 @@
-# Nome dell'eseguibile finale dell'applicazione
+# Final executable name of the application
 TARGET_NAME = ga_program
 
-# Directory del progetto
+# Project directories
 SRCDIR = src
 INCDIR = include
 OBJDIR = obj
@@ -18,82 +18,82 @@ EX_TSP_BIN = $(BINDIR)/examples/tsp
 EX_HETEROGENEOUS_SRC = examples/heterogeneous/heterogeneous.c
 EX_HETEROGENEOUS_BIN = $(BINDIR)/examples/heterogeneous
 
-# Percorso finale dell'eseguibile dentro bin/
+# Final executable path inside bin/
 TARGET = $(BINDIR)/$(TARGET_NAME)
 
-# Compilatore
+# Compiler
 CC = gcc
 
-# Flag di compilazione e sanificazione di base (con supporto float/double per Unity)
+# Base compile and sanitizer flags (with float/double support for Unity)
 CFLAGS = -Wall -Wextra -g -O1 -I$(INCDIR) -I$(UNITYDIR) -DUNITY_INCLUDE_FLOAT -DUNITY_INCLUDE_DOUBLE -fsanitize=address -fsanitize=undefined
 LDFLAGS = -fsanitize=address -fsanitize=undefined -lm
 
-# Individua automaticamente tutti i file .c nella cartella src/
+# Automatically find all .c files in src/
 SRCS = $(wildcard $(SRCDIR)/*.c)
-# Genera i percorsi dei file .o dentro la cartella obj/
+# Generate .o file paths inside obj/
 OBJS = $(patsubst $(SRCDIR)/%.c, $(OBJDIR)/%.o, $(SRCS))
 
-# Oggetti specifici di Unity
+# Unity-specific object
 UNITY_OBJ = $(OBJDIR)/unity.o
 
-# Individua tutti i file di test (.c) in tests/ escludendo la cartella unity/
+# Find all test files (.c) in tests/ excluding the unity/ directory
 TEST_SRCS = $(filter-out $(UNITYDIR)/%, $(wildcard $(TESTDIR)/*.c $(TESTDIR)/**/*.c))
-# Genera i percorsi dei binari di test dentro bin/
+# Generate test binary paths inside bin/
 TEST_TARGETS = $(patsubst $(TESTDIR)/%.c, $(BINDIR)/%, $(TEST_SRCS))
 
-.PHONY: all clean run test knapsack run-knapsack format coverage
+.PHONY: all clean run test knapsack run-knapsack tsp run-tsp heterogeneous run-heterogeneous format coverage
 
 all: $(TARGET)
 
-# Compilazione ed esecuzione dei test unitari con Unity
+# Compile and run unit tests with Unity
 test: $(OBJS) $(UNITY_OBJ) $(TEST_TARGETS)
-	@echo "--- Esecuzione di tutti i Test con Unity ---"
+	@echo "--- Running tests with Unity ---"
 	@for test_exe in $(TEST_TARGETS); do \
-		echo "Esecuzione di $$test_exe..."; \
+		echo "Running $$test_exe..."; \
 		./$$test_exe || exit 1; \
 	done
-	@echo "-> Tutti i test sono passati con successo!"
+	@echo "-> All tests passed successfully!"
 
-# Regola per compilare i singoli file di test linkandoli con gli oggetti del progetto e Unity
+# Rule to compile individual test files and link them with project objects and Unity
 $(BINDIR)/%: $(TESTDIR)/%.c $(OBJS) $(UNITY_OBJ) | $(BINDIR)
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) $< $(OBJS) $(UNITY_OBJ) -o $@ $(LDFLAGS)
 
-# Compilazione del file sorgente di Unity in un oggetto (.o)
+# Compile the Unity source file into an object (.o)
 $(UNITY_OBJ): $(UNITYDIR)/unity.c | $(OBJDIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-# Link dell'eseguibile finale dell'applicazione
+# Link the final application executable
 $(TARGET): $(OBJS) | $(BINDIR)
 	@if nm $(OBJS) 2>/dev/null | grep -q " T main"; then \
 		$(CC) $(OBJS) -o $(TARGET) $(LDFLAGS); \
 		ln -sf $(TARGET) $(TARGET_NAME); \
-		echo "-> Creato collegamento dell'eseguibile nella root: ./$(TARGET_NAME)"; \
+		echo "-> Created executable symlink at root: ./$(TARGET_NAME)"; \
 	else \
-		echo "-> Nota: Nessun 'main' globale trovato in '$(SRCDIR)/'. Eseguibile principale saltato."; \
+		echo "-> Note: no 'main' found in '$(SRCDIR)/'. Main executable skipped."; \
 	fi
 
-# Compilazione dei file .c in .o standard
+# Compile .c files into standard .o objects
 $(OBJDIR)/%.o: $(SRCDIR)/%.c | $(OBJDIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-# Regole di supporto per creare le cartelle se non esistono
+# Support rules to create directories if they don't exist
 $(OBJDIR):
 	mkdir -p $(OBJDIR)
 
 $(BINDIR):
 	mkdir -p $(BINDIR)
 
-# Esecuzione del programma standard
+# Run the standard program
 run: all
 	@if [ -f ./$(TARGET_NAME) ]; then \
-		echo "--- Esecuzione con Sanitizer attivi ---"; \
+		echo "--- Running with active Sanitizers ---"; \
 		./$(TARGET_NAME); \
 	else \
-		echo "Errore: Compila prima l'eseguibile con un main valido."; \
+		echo "Error: compile the main executable first."; \
 	fi
 
-# Compilazione ed esecuzione dell'esempio Knapsack
+# Compile and run the Knapsack example
 $(EX_KNAPSACK_BIN): $(EX_KNAPSACK_SRC) $(OBJS) | $(BINDIR)
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) $< $(OBJS) -o $@ $(LDFLAGS)
@@ -101,11 +101,10 @@ $(EX_KNAPSACK_BIN): $(EX_KNAPSACK_SRC) $(OBJS) | $(BINDIR)
 knapsack: $(EX_KNAPSACK_BIN)
 
 run-knapsack: knapsack
-	@echo "--- Esecuzione esempio Knapsack ---"
+	@echo "--- Running Knapsack example ---"
 	./$(EX_KNAPSACK_BIN)
 
-
-# Compilazione ed esecuzione dell'esempio TSP
+# Compile and run the TSP example
 $(EX_TSP_BIN): $(EX_TSP_SRC) $(OBJS) | $(BINDIR)
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) $< $(OBJS) -o $@ $(LDFLAGS)
@@ -113,10 +112,10 @@ $(EX_TSP_BIN): $(EX_TSP_SRC) $(OBJS) | $(BINDIR)
 tsp: $(EX_TSP_BIN)
 
 run-tsp: tsp
-	@echo "--- Esecuzione esempio Knaptspsack ---"
+	@echo "--- Running TSP example ---"
 	./$(EX_TSP_BIN)
 
-# Compilazione ed esecuzione dell'esempio Heterogeneous
+# Compile and run the Heterogeneous example
 $(EX_HETEROGENEOUS_BIN): $(EX_HETEROGENEOUS_SRC) $(OBJS) | $(BINDIR)
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) $< $(OBJS) -o $@ $(LDFLAGS)
@@ -124,21 +123,21 @@ $(EX_HETEROGENEOUS_BIN): $(EX_HETEROGENEOUS_SRC) $(OBJS) | $(BINDIR)
 heterogeneous: $(EX_HETEROGENEOUS_BIN)
 
 run-heterogeneous: heterogeneous
-	@echo "--- Esecuzione esempio Heterogeneous ---"
+	@echo "--- Running Heterogeneous example ---"
 	./$(EX_HETEROGENEOUS_BIN)
 
-# Formattazione del codice con clang-format (Stile Google)
+# Format code with clang-format (Google style)
 format:
 	clang-format -style=google -i src/*.c include/*.h tests/*.c tests/*/*.c examples/knapsack/*.c
-	@echo "-> Codice formattato secondo le linee guida Google."
+	@echo "-> Code formatted according to Google style guidelines."
 
-# Generazione del report di Code Coverage (Richiede lcov installato: sudo apt install lcov)
+# Generate the Code Coverage report (requires lcov installed: sudo apt install lcov)
 coverage:
-	@echo "--- Pulizia e Ricompilazione per Code Coverage ---"
+	@echo "--- Cleaning and recompiling for code coverage ---"
 	@$(MAKE) clean
-	@echo "--- Compilazione con flag di coverage ---"
+	@echo "--- Compiling with coverage flags ---"
 	@$(MAKE) CFLAGS="$(CFLAGS) --coverage" LDFLAGS="$(LDFLAGS) --coverage" test
-	@echo "--- Estrazione metriche e generazione report HTML ---"
+	@echo "--- Extracting metrics and generating HTML report ---"
 	@mkdir -p coverage_report
 	@lcov --capture --directory . \
 	      --output-file coverage_report/coverage.info \
@@ -149,10 +148,26 @@ coverage:
 	@genhtml coverage_report/coverage.info \
 	         --output-directory coverage_report/html \
 	         --branch-coverage --quiet
-	@echo "-> Report di Code Coverage generato con successo!"
-	@echo "-> Apri il file: coverage_report/html/index.html nel tuo browser."
+	@echo "-> Code coverage report generated successfully!"
+	@echo "-> Open file: coverage_report/html/index.html in your browser."
+
+
+.PHONY: tidy compile-db
+
+TIDY_SRCS := $(wildcard src/*.c)
+TIDY_EXS  := $(wildcard examples/*/*.c)
+
+# Rigenera compile_commands.json senza toccare coverage o output
+compile-db:
+	bear -- $(MAKE) -B all
+
+# Esegue solo l'analisi statica usando il database esistente
+tidy:
+	@test -f compile_commands.json || $(MAKE) compile-db
+	clang-tidy -p . $(TIDY_SRCS) $(TIDY_EXS)
+
 	
-# Pulizia completa
+# Full cleanup
 clean:
 	rm -rf $(OBJDIR) $(BINDIR) $(TARGET_NAME) coverage_report *.gcno *.gcda *.info *.csv *.png examples/heterogeneous/*.csv examples/heterogeneous/*.png
-	@echo "-> Pulizia completata."
+	@echo "-> Cleanup complete."
