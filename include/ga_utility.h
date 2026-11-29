@@ -28,7 +28,7 @@
 
 void *ga_malloc(size_t size);
 void *ga_calloc(size_t nmemb, size_t size);
-void *ga_realloc(void *ptr, size_t nmemb, size_t size);
+void *ga_realloc(void *ptr, size_t size);
 void ga_free(void* ptr);
 
 #define ga_print(stream,fmt, ...) fprintf(stream, fmt, __VA_ARGS__)

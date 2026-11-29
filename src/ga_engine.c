@@ -352,7 +352,8 @@ void ga_destroy(ga_t *ga) {
  * @param[in] ga Read-only pointer to the GA engine instance.
  */
 void ga_info(const ga_t *ga) {
-   /* LCOV_EXCL_START */
+  /* LCOV_EXCL_START */
+  
   if (ga == NULL) {
     printf("GA structure is NULL.\n");
     return;
@@ -634,7 +635,7 @@ static inline ga_status_t ga_history_grow(ga_t *ga, size_t additional_generation
   }
 
   size_t total_bytes = new_capacity * GA_HISTORY_METRICS_COUNT * sizeof(double);
-  double *new_block = ga_calloc(ga->history.block, total_bytes);
+  double *new_block = ga_realloc(ga->history.block, total_bytes);
   if (new_block == NULL) {
     return GA_ERR_ALLOCATION_FAILED;
   }
