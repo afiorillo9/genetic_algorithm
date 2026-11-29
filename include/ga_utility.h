@@ -24,7 +24,7 @@ typedef struct ga_allocator_t{
     ga_free_f free;
 }ga_allocator_t;
 
-extern ga_allocator_t ga_allocator;
+extern _Thread_local ga_allocator_t ga_allocator;
 
 void ga_allocator_reset(void);
 void *ga_malloc(size_t size);
