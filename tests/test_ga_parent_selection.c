@@ -137,6 +137,7 @@
 #include "unity.h"
 #include "ga_parent_selection.h"
 #include "ga_error.h"
+#include "ga_utility.h"
 
 #include <stdint.h>
 #include <stdbool.h>

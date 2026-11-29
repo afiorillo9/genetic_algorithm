@@ -59,7 +59,7 @@
  * @note This function does **not** validate `point`; callers must guarantee
  *       it lies within `[0, length]`.
  */
-static ga_status_t crossover_single_point(gene_t *parent_a,
+ga_status_t crossover_single_point(gene_t *parent_a,
                                           gene_t *parent_b, gene_t *child_a,
                                           gene_t *child_b,
                                           ch_config_t *ch_config,
@@ -111,7 +111,7 @@ static ga_status_t crossover_single_point(gene_t *parent_a,
  *
  * @pre `points` must be strictly ascending (no validation is performed).
  */
-static ga_status_t crossover_k_point(gene_t *parent_a, gene_t *parent_b,
+ga_status_t crossover_k_point(gene_t *parent_a, gene_t *parent_b,
                                      gene_t *child_a, gene_t *child_b,
                                      ch_config_t *ch_config,
                                      const size_t *points,
@@ -345,7 +345,7 @@ ga_status_t ga_crossover_triple_point(gene_t *parent_a, gene_t *parent_b,
  *       parent" pass (useful for randomization, though not typical OX1).
  * @see ga_crossover_permutation
  */
-static inline ga_status_t order_crossover_ox1(const gene_t *parent_a, const gene_t *parent_b,
+ga_status_t order_crossover_ox1(const gene_t *parent_a, const gene_t *parent_b,
                                 gene_t *child_a, gene_t *child_b, size_t length,
                                 size_t cut1, size_t cut2) {
   bool *seen_a = ga_calloc(length, sizeof(*seen_a));
@@ -467,8 +467,7 @@ ga_status_t ga_crossover_permutation(gene_t *parent_a, gene_t *parent_b,
     cut2 = tmp;
   }
 
-  return order_crossover_ox1(parent_a, parent_b, child_a, child_b, length,
-                             cut1, cut2);
+  return order_crossover_ox1(parent_a, parent_b, child_a, child_b, length, cut1, cut2);
 }
 
 /** @} */  // end of ga_crossover group

@@ -21,30 +21,15 @@
  * @note
  */
 
+#include "ga_utility.h"
 #include "ga_survivor_selection.h"
+#include "ga_engine.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-#include "ga_engine.h"
-#include "ga_utility.h"
-#include "ga_parent_selection.h"
 
-static inline ga_status_t ga_copy_chromosome(gene_t *dst, const gene_t *src,
-                               size_t ch_length) {
-  if (dst == NULL || src == NULL) {
-    return GA_ERR_NULL_POINTER;
-  }
-  if (ch_length == 0) {
-    return GA_ERR_INVALID_PARAM;
-  }
-
-  memcpy(dst, src, sizeof(gene_t) * ch_length);
-  return GA_OK;
-}
-
-#include <float.h>
 
 ga_status_t ga_survivor_selection_random(gene_t *pop, double *fitness_scores,
                                          size_t pop_size, gene_t *new_gen,

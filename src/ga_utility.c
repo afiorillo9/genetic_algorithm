@@ -11,9 +11,10 @@
 #include "ga_utility.h"
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 
 
-ga_allocator_t ga_allocator  = {
+_Thread_local ga_allocator_t ga_allocator  = {
   .malloc = malloc,
   .calloc = calloc,
   .realloc = realloc,
@@ -56,4 +57,50 @@ void *ga_realloc(void *ptr, size_t size) {
 
 void ga_free(void *ptr) {
   ga_allocator.free(ptr);
+}
+
+/**
+ * @brief Fisher-Yates shuffle algorithm for population indices.
+ */
+void ga_shuffle_indices(size_t *indices, size_t size, prng_range_u64_f prng,
+                        size_t *seed) {
+  if(indices == NULL || size < 1 || prng == NULL || seed == NULL) return;
+  for (size_t i = size - 1; i > 0; i--) {
+    size_t j = prng(seed, 0, i);
+    size_t temp = indices[i];
+    indices[i] = indices[j];
+    indices[j] = temp;
+  }
+}
+
+/**
+ * @brief Finds the index of the individual with the highest fitness in a
+ * tournament group.
+ */
+size_t ga_find_tournament_winner_k(const double *fitness, const size_t *pool,
+                                   size_t start_idx, size_t k) {
+  size_t best_idx = pool[start_idx];
+  double best_fitness = fitness[best_idx];
+
+  for (size_t j = 1; j < k; j++) {
+    size_t candidate_idx = pool[start_idx + j];
+    if (fitness[candidate_idx] > best_fitness) {
+      best_fitness = fitness[candidate_idx];
+      best_idx = candidate_idx;
+    }
+  }
+  return best_idx;
+}
+
+ga_status_t ga_copy_chromosome(gene_t *dst, const gene_t *src,
+                               size_t ch_length) {
+  if (dst == NULL || src == NULL) {
+    return GA_ERR_NULL_POINTER;
+  }
+  if (ch_length == 0) {
+    return GA_ERR_INVALID_PARAM;
+  }
+
+  memcpy(dst, src, sizeof(gene_t) * ch_length);
+  return GA_OK;
 }

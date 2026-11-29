@@ -70,7 +70,7 @@ ga_status_t ga_mutation_urr(gene_t *ch, ch_config_t *config,
   return GA_OK;
 }
 
-uint64_t wrap_prng_u(prng_dispatcher_f dispantcher, ga_seed_t *seed,
+static inline uint64_t wrap_prng_u64(prng_dispatcher_f dispantcher, ga_seed_t *seed,
                      uint64_t min, uint64_t max) {
   prng_gene_f prng = dispantcher(TYPE_UINT);
   gene_specs_t specs = {.min.val_u64 = min, .max.val_u64 = max};
@@ -103,7 +103,7 @@ ga_status_t ga_mutation_permutation(gene_t *ch, ch_config_t *config,
   for (size_t i = 0; i < config->length; i++) {
     ga_rate_t rate = prng_double(seed_ptr, 0.0, 1.0);
     if (rate <= mutation_rate) {
-      size_t pos = wrap_prng_u(dispatcher, seed_ptr, i, config->length - 1);
+      size_t pos = wrap_prng_u64(dispatcher, seed_ptr, i, config->length - 1);
       if (pos != i) {
         gene_swap(&ch[i], &ch[pos]);
         mc++;
@@ -140,8 +140,8 @@ ga_status_t ga_mutation_inversion(gene_t *ch, ch_config_t *config,
 
   ga_rate_t r = prng_double(seed_ptr, 0.0, 1.0);
   if (r <= mutation_rate) {
-    size_t i = (size_t)wrap_prng_u(dispatcher, seed_ptr, 0, config->length - 1);
-    size_t j = (size_t)wrap_prng_u(dispatcher, seed_ptr, 0, config->length - 1);
+    size_t i = (size_t)wrap_prng_u64(dispatcher, seed_ptr, 0, config->length - 1);
+    size_t j = (size_t)wrap_prng_u64(dispatcher, seed_ptr, 0, config->length - 1);
 
     if (i != j) {
       if (i > j) {

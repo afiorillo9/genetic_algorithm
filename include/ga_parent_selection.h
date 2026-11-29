@@ -44,10 +44,6 @@ typedef struct ga_parent_selection_ctx_t {
   void *user_data;     /**< Optional caller-supplied context pointer. */
 } ga_parent_selection_ctx_t;
 
-void ga_shuffle_indices(size_t *indices, size_t size, prng_range_u64_f prng,
-                        size_t *seed);
-size_t ga_find_tournament_winner_k(const double *fitness, const size_t *pool,
-                                   size_t start_idx, size_t k);
 
 /**
  * @brief Performs 2-tournament selection without replacement.

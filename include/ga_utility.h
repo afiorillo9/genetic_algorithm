@@ -9,7 +9,9 @@
 #ifndef GA_UTILITY_H
 #define GA_UTILITY_H
 
-#include <stdlib.h>
+#include"prng.h"
+#include"gene.h"
+#include"ga_error.h"
 #include <stdio.h>
 
 typedef void *(*ga_malloc_f)(size_t size);
@@ -36,6 +38,11 @@ void ga_allocator_set_malloc(ga_malloc_f new_malloc);
 void ga_allocator_set_calloc(ga_calloc_f new_calloc);
 void ga_allocator_set_realloc(ga_realloc_f new_realloc);
 void ga_allocator_set_free(ga_free_f new_free);
+
+void ga_shuffle_indices(size_t *indices, size_t size, prng_range_u64_f prng, size_t *seed);
+size_t ga_find_tournament_winner_k(const double *fitness, const size_t *pool, size_t start_idx, size_t k);
+
+ga_status_t ga_copy_chromosome(gene_t *dst, const gene_t *src, size_t ch_length);
 
 #define ga_print(stream,fmt, ...) fprintf(stream, fmt, ##__VA_ARGS__)
 

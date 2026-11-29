@@ -24,52 +24,18 @@
  */
 
 #include "ga_parent_selection.h"
+#include "ga_error.h"
+#include "ga_utility.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "ga_error.h"
-
-// --- helper functions ---
-
-/**
- * @brief Fisher-Yates shuffle algorithm for population indices.
- */
-void ga_shuffle_indices(size_t *indices, size_t size, prng_range_u64_f prng,
-                        size_t *seed) {
-  if(indices == NULL || size < 1 || prng == NULL || seed == NULL) return;
-  for (size_t i = size - 1; i > 0; i--) {
-    size_t j = prng(seed, 0, i);
-    size_t temp = indices[i];
-    indices[i] = indices[j];
-    indices[j] = temp;
-  }
-}
-
-/**
- * @brief Finds the index of the individual with the highest fitness in a
- * tournament group.
- */
-size_t ga_find_tournament_winner_k(const double *fitness, const size_t *pool,
-                                   size_t start_idx, size_t k) {
-  size_t best_idx = pool[start_idx];
-  double best_fitness = fitness[best_idx];
-
-  for (size_t j = 1; j < k; j++) {
-    size_t candidate_idx = pool[start_idx + j];
-    if (fitness[candidate_idx] > best_fitness) {
-      best_fitness = fitness[candidate_idx];
-      best_idx = candidate_idx;
-    }
-  }
-  return best_idx;
-}
 
 /**
  * @brief Core parameterized implementation of k-tournament selection without
  * replacement.
  */
-static inline ga_status_t parent_selection_tournament_k(double *fitness_scores,
+ga_status_t parent_selection_tournament_k(double *fitness_scores,
                                               size_t pop_size,
                                               size_t *index_list,
                                               size_t *count_ret, size_t k,
