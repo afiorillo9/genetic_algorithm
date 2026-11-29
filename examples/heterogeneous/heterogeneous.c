@@ -75,7 +75,7 @@ typedef enum hetero_locus_t {
     HETERO_CH_LEN,
 } hetero_locus_t;
 
-typedef struct {
+typedef struct hpo_problem_t{
     double x_train[HPO_TRAIN_SAMPLES];
     double y_train[HPO_TRAIN_SAMPLES];
     double x_val[HPO_VAL_SAMPLES];
@@ -85,9 +85,7 @@ typedef struct {
     size_t evaluations;
 } hpo_problem_t;
 
-typedef struct {
-    bool use_standardization;
-    bool use_momentum;
+typedef struct hpo_hyperparams_t{
     int64_t lr_exponent;
     uint64_t poly_degree;
     uint64_t batch_size;
@@ -96,17 +94,19 @@ typedef struct {
     double l2_lambda;
     double momentum_beta;
     double learning_rate;
+    bool use_standardization; // change order in struct for reduce padding
+    bool use_momentum; // change order in struct for reduce padding
 } hpo_hyperparams_t;
 
-typedef struct {
+typedef struct hpo_eval_result_t{
     double train_mse;
     double val_mse;
-    bool diverged;
     size_t degree;
-    bool use_standardization;
     double weights[HPO_MAX_FEATURES];
     double feat_mean[HPO_MAX_FEATURES];
     double feat_std[HPO_MAX_FEATURES];
+    bool diverged; // change order in struct for reduce padding
+    bool use_standardization; // change order in struct for reduce padding
 } hpo_eval_result_t;
 
 //===================================================================================
@@ -217,8 +217,6 @@ int main(void) {
     ga_t *ga = NULL;
     ga_status_t status = GA_OK;
 
-    srand((unsigned int)time(NULL));
-
     hpo_problem_t problem;
 
     ga_init_ctx_t init_ctx = {
@@ -260,12 +258,14 @@ int main(void) {
 
     hpo_problem_init(&problem, 777777ULL);
 
-    if ((status = ga_create(100, &methods, &config, &params, &seed_pool, &ga)) != GA_OK) {
+    status = ga_create(100, &methods, &config, &params, &seed_pool, &ga);
+    if (status != GA_OK) {
         fprintf(stderr, "ga_create error: %s\n", ga_strerror(status));
         return EXIT_FAILURE;
     }
 
-    if ((status = ga_init(ga, &init_ctx)) != GA_OK) {
+    status = ga_init(ga, &init_ctx);
+    if (status != GA_OK) {
         fprintf(stderr, "ga_init error: %s\n", ga_strerror(status));
         ga_destroy(ga);
         return EXIT_FAILURE;
@@ -325,7 +325,8 @@ int main(void) {
         }
 
         size_t delta_gens = target_gens[s] - current_gen;
-        if ((status = ga_run(ga, pipeline, pipeline_count, delta_gens, NULL)) != GA_OK) {
+        status = ga_run(ga, pipeline, pipeline_count, delta_gens, NULL);
+        if (status != GA_OK) {
             fprintf(stderr, "ga_run error at gen %zu: %s\n", target_gens[s], ga_strerror(status));
             ga_destroy(ga);
             return EXIT_FAILURE;

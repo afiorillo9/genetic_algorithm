@@ -411,11 +411,14 @@ ga_status_t ga_init(ga_t *ga, void *user_data) {
   for (size_t i = 0; i < ga->pop.size; i++) {
     gene_t *ch = ga_get_chromosome(ga->pop.chromosomes, ga->pop.size,
                                    ga->ch_config.length, i);
-    if ((status = ga->methods.init(ch, &ga->ch_config, user_data)) != GA_OK)
+    status = ga->methods.init(ch, &ga->ch_config, user_data);
+    if(status != GA_OK)
       return status;
   }
 
-  if ((status = ga_fitness(ga, problem)) != GA_OK) return status;
+  status = ga_fitness(ga, problem);
+  if(status != GA_OK)
+    return status;
 
   return GA_OK;
 }
@@ -776,12 +779,15 @@ ga_status_t ga_run(ga_t *ga, const ga_pipeline_t *pipeline,
     pipe_size = pipeline_size;
   }
 
-  if ((status = ga_history_grow(ga, generations)) != GA_OK) return status;
+  status = ga_history_grow(ga, generations);
+  if(status != GA_OK)
+    return status;
 
   for (size_t i = 0; i < generations; i++) {
     size_t step = 0;
     while (step < pipe_size) {
-      if ((status = (pipe[step].exec)(ga, pipe[step].ctx)) != GA_OK)
+      status = (pipe[step].exec)(ga, pipe[step].ctx);
+      if(status != GA_OK)
         return status;
       step++;
     }
