@@ -1,16 +1,17 @@
 /**
  * @file gene.c
  * @brief Implementation of polymorphic gene generation, conversion, comparison,
- * and formatting functions.
- * @details Provides concrete implementations for type-specific PRNG wrapper
- * functions (boolean, signed integer, unsigned integer, and double) utilizing
- * the PRNG subsystem primitives, default dispatcher resolution, safe gene
- * initialization, numeric conversion, type-aware equality checks with epsilon
- * tolerance for doubles, and formatted output routines.
+ * swapping, and formatting functions.
+ * @details Provides implementations for type-specific PRNG wrapper functions
+ *          (`gene_prng_b`, `gene_prng_i64`, `gene_prng_u64`, `gene_prng_d`),
+ *          default generator dispatch (`prng_dispatch_default`), gene
+ *          initialization (`gene_init`), numeric conversion (`gene_to_double`),
+ *          type-aware equality comparison (`gene_is_equal`), swapping
+ *          (`gene_swap`), and formatted output (`gene_print`).
  *
  * @defgroup gene Polymorphic Genes
  * @brief Gene generation, dispatch resolution, conversion, equality comparison,
- * and formatting.
+ * swapping, and formatting.
  * @{
  *
  * --- COPYRIGHT & LICENSE ---
@@ -21,59 +22,18 @@
  * --- HISTORY ---
  * @version 0.2.1
  * @date 2026-11-08
- * @last_modified 2026-11-19
+ * @last_modified 2026-11-30
  * @last_modifier Angelo Fiorillo
  *
  * --- MAIN FEATURES ---
- * - Type-specific PRNG pipelines delegating directly to bounded PRNG
- * primitives.
- * - Dispatch table mapping gene types to corresponding generator callbacks.
- * - Safe gene initialization routine (`gene_init`) with runtime validation.
- * - Type-generic conversion (`gene_to_double`), equality (`gene_is_equal`), and
- * formatting (`gene_print`) via X-macros.
+ * - Type-specific PRNG wrappers delegating to the PRNG subsystem.
+ * - Default generator dispatch via `PRNG_TYPE_DEFINITION_PARAM`.
+ * - Gene initialization (`gene_init`) with null-pointer and dispatch checks.
+ * - Type-generic conversion (`gene_to_double`), equality (`gene_is_equal`),
+ *   swapping (`gene_swap`), and formatting (`gene_print`) via X-macros.
  *
- * @note State advancement is managed natively by the underlying PRNG subsystem
- * via pointer passing.
- * 
- * Notes on Behaviors Probed
- * - Dispatch table completeness — test_dispatch_* for all four types ensures no 
- * TYPE_DEFINITION_PARAM X-macro entry has been left out of PRNG_DISPATCH_TABLE. 
- * A missing entry would return NULL → gene_init would fail at runtime with a 
- * confusing error, so these tests catch regressions early.
- * - Fixed-bound fast path in gene_prng_bool — test_prng_bool_fixed_false and 
- * test_prng_bool_fixed_true verify the PRNG state is not advanced when 
- * min.val_b == max.val_b. This is a documented behavior and a subtle contract; 
- * a future refactor that always calls prng_next_bool would break reproducibility 
- * of seeded runs.
- * - NULL seed determinism — Each gene_prng_* test with seed == NULL relies on the 
- * PRNG's documented sentinel (UINT64_MAX) and the fact that prng_range_* handles 
- * it. gene_prng_double(NULL, ...) in particular yields exactly max 
- * (norm = UINT64_MAX / UINT64_MAX = 1.0). Pinning this makes the NULL contract 
- * executable rather than a comment. 
- * - Inverted bounds propagation — gene_prng_int64_inverted_range and 
- * gene_prng_uint64_inverted ensure the swap semantics of the underlying PRNG 
- * propagate correctly through the wrapper (i.e. the wrapper does not accidentally 
- * clamp or reorder).
- * - gene_init rejection matrix — All four NULL guards are individually tested. 
- * A regression where gene_init swaps specs and prng_dispatcher in the guard would 
- * pass single-NULL tests but fail the pair-wise ones if the test only checked one 
- * side; here each is isolated.
- * - Epsilon equality for doubles — The three Δ-vs-ε tests (Δ < ε), (Δ == ε), 
- * (Δ > ε) pin down <= inclusive semantics. If the codebase later moves 
- * to < strictly, test_d_equal_at_epsilon catches it.
- * - gene_print stdout capture — tmpfile() + freopen style redirection is portable 
- * POSIX; the test fails gracefully if the format string changes from %d to %u 
- * etc., alerting the maintainer to update the test or the X-macro.
- * - gene_is_equal type mismatch before dispatch — The test confirms that 
- * specs_a->type != specs_b->type is checked before the switch. A bug that 
- * dispatched on specs_a->type first and only then checked equality would still 
- * pass for identical types but is caught by test_is_equal_type_mismatch.
- * - gene_swap on doubles — test_swap_double exercises a different 8-byte union 
- * member; while the swap is memcpy-equivalent, it documents that the function is 
- * type-agnostic.
- * - Round-trip gene_init → gene_to_double — One integration test ensures the 
- * generator and converter agree on the type's semantics: an int drawn in [100, 200] 
- * converts to a double in the same interval.
+ * @note PRNG state advancement is handled by the underlying PRNG functions
+ *       called by each wrapper.
  */
 
 #include "gene.h"
@@ -87,8 +47,8 @@
 
 /**
  * @brief Generates a boolean gene value within `[min.val_b, max.val_b]`.
- * @details Uses `prng_next_bool` when `min.val_b != max.val_b`; otherwise
- * assigns the fixed bound `min.val_b`.
+ * @details Uses `prng_next_b` when `min.val_b != max.val_b`; otherwise
+ *          assigns `min.val_b` directly.
  *
  * @param[in,out] seed Pointer to the mutable PRNG state.
  * @param[out]    out  Output gene receiving the generated boolean value.
@@ -104,8 +64,8 @@ void gene_prng_b(size_t *seed, gene_t *out, gene_t min, gene_t max) {
 }
 
 /**
- * @brief Generates a signed 64-bit integer gene value within `[min.val_i,
- * max.val_i]`.
+ * @brief Generates a signed 64-bit integer gene value within `[min.val_i64,
+ * max.val_i64]`.
  * @param[in,out] seed Pointer to the mutable PRNG state.
  * @param[out]    out  Output gene receiving the generated integer value.
  * @param[in]     min  Lower bound gene specification.
@@ -116,11 +76,11 @@ void gene_prng_i64(size_t *seed, gene_t *out, gene_t min, gene_t max) {
 }
 
 /**
- * @brief Generates an unsigned 64-bit integer gene value within `[min.val_u,
- * max.val_u]`.
+ * @brief Generates an unsigned 64-bit integer gene value within `[min.val_u64,
+ * max.val_u64]`.
  * @param[in,out] seed Pointer to the mutable PRNG state.
  * @param[out]    out  Output gene receiving the generated unsigned integer
- * value.
+ *                     value.
  * @param[in]     min  Lower bound gene specification.
  * @param[in]     max  Upper bound gene specification.
  */
@@ -132,7 +92,7 @@ void gene_prng_u64(size_t *seed, gene_t *out, gene_t min, gene_t max) {
  * @brief Generates a floating-point (`double`) gene value within `[min.val_d,
  * max.val_d]`.
  * @param[in,out] seed Pointer to the mutable PRNG state.
- * @param[out]    out  Output gene receiving the generated double value.
+ * @param[out]    out  Output gene receiving the generated `double` value.
  * @param[in]     min  Lower bound gene specification.
  * @param[in]     max  Upper bound gene specification.
  */
@@ -143,16 +103,19 @@ void gene_prng_d(size_t *seed, gene_t *out, gene_t min, gene_t max) {
 /**
  * @brief Resolves the default PRNG gene generator function for a given gene
  * type.
- * @param[in] type Gene type identifier (`type_t`).
- * @return Generator callback pointer if `type` is valid, or `NULL` if out of
- * range.
+ * @param[in] type Gene type identifier (`gene_type_t`).
+ * @return Generator callback pointer if `type` matches an entry in
+ *         `PRNG_TYPE_DEFINITION_PARAM`, or `NULL` otherwise.
  */
 prng_gene_f prng_dispatch_default(gene_type_t type) {
-  switch(type){
-    #define X(id, t, prefix, fmt) case id : return gene_prng_##prefix;
+  switch (type) {
+#define X(id, t, prefix, fmt) \
+  case id:                    \
+    return gene_prng_##prefix;
     PRNG_TYPE_DEFINITION_PARAM
-    #undef X
-    default : return NULL;
+#undef X
+    default:
+      return NULL;
   }
 }
 
@@ -161,12 +124,12 @@ prng_gene_f prng_dispatch_default(gene_type_t type) {
  * dispatcher callback.
  * @param[in,out] seed            Pointer to the mutable PRNG state.
  * @param[in]     specs           Pointer to gene specification (`type`, `min`,
- * `max`, `step`).
+ *                                `max`, `step`).
  * @param[in]     prng_dispatcher Dispatcher function resolving a generator for
- * `specs->type`.
+ *                                `specs->type`.
  * @param[out]    out             Pointer to the gene to initialize.
- * @return `0` on success, or `1` if any pointer is `NULL` or no generator is
- * found for `specs->type`.
+ * @return `0` on success, or `1` if any pointer argument is `NULL` or no
+ *         generator is resolved for `specs->type`.
  */
 int gene_init(size_t *seed, gene_specs_t *specs,
               prng_dispatcher_f prng_dispatcher, gene_t *out) {
@@ -184,11 +147,12 @@ int gene_init(size_t *seed, gene_specs_t *specs,
 /**
  * @brief Prints a single gene value to `stdout` using its type-specific format
  * specifier.
- * @details Prints `?` if `specs` is `NULL` or `specs->type` is unrecognized.
+ * @details Prints `?` if `specs` is `NULL` or `specs->type` does not match a
+ *          known type.
  *
  * @param[in] gene  Gene value union to print.
  * @param[in] specs Pointer to gene specification providing the active union
- * member type.
+ *                  member type.
  */
 void gene_print(const gene_t gene, const gene_specs_t *specs) {
   if (specs == NULL) {
@@ -228,7 +192,7 @@ double gene_to_double(gene_t gene, gene_type_t type) {
 }
 
 /**
- * @brief Helper macro comparing value and `min`/`max`/`step` bounds for
+ * @brief Helper macro comparing value and `min`/`max`/`step` fields for
  * exact-equality gene types.
  */
 #define GENE_X_IS_EQUAL(prefix, aa, specs_a, bb, specs_b)           \
@@ -240,11 +204,11 @@ double gene_to_double(gene_t gene, gene_type_t type) {
 /**
  * @brief Checks equality of two boolean genes and their `min`/`max`/`step`
  * specifications.
- * @param[in] _a      First boolean gene.
+ * @param[in] aa      First boolean gene.
  * @param[in] specs_a Specification of the first gene (must be non-`NULL`).
- * @param[in] _b      Second boolean gene.
+ * @param[in] bb      Second boolean gene.
  * @param[in] specs_b Specification of the second gene (must be non-`NULL`).
- * @return `true` if value and bounds match, `false` otherwise.
+ * @return `true` if value and specification fields match, `false` otherwise.
  */
 bool gene_b_is_equal(gene_t aa, gene_specs_t *specs_a, gene_t bb,
                      gene_specs_t *specs_b) {
@@ -258,10 +222,10 @@ bool gene_b_is_equal(gene_t aa, gene_specs_t *specs_a, gene_t bb,
  * @param[in] specs_a Specification of the first gene (must be non-`NULL`).
  * @param[in] b       Second unsigned gene.
  * @param[in] specs_b Specification of the second gene (must be non-`NULL`).
- * @return `true` if value and bounds match, `false` otherwise.
+ * @return `true` if value and specification fields match, `false` otherwise.
  */
 static inline bool gene_u64_is_equal(gene_t a, gene_specs_t *specs_a, gene_t b,
-                     gene_specs_t *specs_b) {
+                                     gene_specs_t *specs_b) {
   return GENE_X_IS_EQUAL(u64, a, specs_a, b, specs_b);
 }
 
@@ -272,10 +236,10 @@ static inline bool gene_u64_is_equal(gene_t a, gene_specs_t *specs_a, gene_t b,
  * @param[in] specs_a Specification of the first gene (must be non-`NULL`).
  * @param[in] b       Second signed integer gene.
  * @param[in] specs_b Specification of the second gene (must be non-`NULL`).
- * @return `true` if value and bounds match, `false` otherwise.
+ * @return `true` if value and specification fields match, `false` otherwise.
  */
 static inline bool gene_i64_is_equal(gene_t a, gene_specs_t *specs_a, gene_t b,
-                     gene_specs_t *specs_b) {
+                                     gene_specs_t *specs_b) {
   return GENE_X_IS_EQUAL(i64, a, specs_a, b, specs_b);
 }
 
@@ -286,11 +250,11 @@ static inline bool gene_i64_is_equal(gene_t a, gene_specs_t *specs_a, gene_t b,
  * @param[in] specs_a Specification of the first gene (must be non-`NULL`).
  * @param[in] b       Second double gene.
  * @param[in] specs_b Specification of the second gene (must be non-`NULL`).
- * @return `true` if value and `min`/`max`/`step` lie within `GENE_EPSILON`,
- * `false` otherwise.
+ * @return `true` if value and `min`/`max`/`step` differences are at most
+ *         `GENE_EPSILON`, `false` otherwise.
  */
 static inline bool gene_d_is_equal(gene_t a, gene_specs_t *specs_a, gene_t b,
-                     gene_specs_t *specs_b) {
+                                   gene_specs_t *specs_b) {
   bool values_equal = (fabs(a.val_d - b.val_d) <= GENE_EPSILON);
   bool specs_equal =
       ((fabs(specs_a->min.val_d - specs_b->min.val_d) <= GENE_EPSILON) &&
@@ -308,12 +272,13 @@ static inline bool gene_d_is_equal(gene_t a, gene_specs_t *specs_a, gene_t b,
  * @param[in] b       Second gene value.
  * @param[in] specs_b Specification of the second gene.
  * @return `true` if both specifications are non-`NULL`, share the same `type`,
- * and match in value/bounds; `false` otherwise.
+ *         and match in value and specification fields; `false` otherwise.
  */
 bool gene_is_equal(gene_t a, gene_specs_t *specs_a, gene_t b,
                    gene_specs_t *specs_b) {
-  if (specs_a == NULL || specs_b == NULL || specs_a->type != specs_b->type)
+  if (specs_a == NULL || specs_b == NULL || specs_a->type != specs_b->type) {
     return false;
+  }
   switch (specs_a->type) {
 #define X(id, type, prefix, format) \
   case id:                          \
@@ -325,6 +290,11 @@ bool gene_is_equal(gene_t a, gene_specs_t *specs_a, gene_t b,
   }
 }
 
+/**
+ * @brief Swaps two `gene_t` values in place.
+ * @param[in,out] a Pointer to the first gene value (must be non-`NULL`).
+ * @param[in,out] b Pointer to the second gene value (must be non-`NULL`).
+ */
 void gene_swap(gene_t *a, gene_t *b) {
   gene_t tmp = *a;
   *a = *b;

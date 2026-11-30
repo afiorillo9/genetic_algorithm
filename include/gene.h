@@ -20,7 +20,7 @@
  * --- HISTORY ---
  * @version 0.2.1
  * @date 2026-11-08
- * @last_modified 2026-11-19
+ * @last_modified 2026-11-30
  * @last_modifier Angelo Fiorillo
  *
  * --- MAIN FEATURES ---
@@ -37,11 +37,9 @@
 #ifndef GENE_H
 #define GENE_H
 
-#include <stdbool.h>
-#include <stdint.h>
-#include <stdlib.h>
-
 #include "prng.h"
+#include <stdbool.h>
+#include <stdlib.h>
 
 /**
  * @brief Numerical tolerance used when comparing `double` genes and
