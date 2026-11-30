@@ -100,7 +100,7 @@ ga_status_t ga_survivor_selection_random(gene_t *pop, double *fitness_scores,
 
 #define GA_SURVIVOR_TOURNAMENT_K 3
 
-static ga_status_t ga_fill_tournament_survivor_indices(
+ga_status_t ga_fill_tournament_survivor_indices(
     const double *fitness_scores, size_t pop_size, size_t *out_indices,
     size_t needed, size_t k, prng_range_u64_f prng, size_t *seed) {
   if (needed == 0) {
