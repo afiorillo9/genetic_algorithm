@@ -44,6 +44,11 @@ size_t ga_find_tournament_winner_k(const double *fitness, const size_t *pool, si
 
 ga_status_t ga_copy_chromosome(gene_t *dst, const gene_t *src, size_t ch_length);
 
-#define ga_print(stream,fmt, ...) fprintf(stream, fmt, ##__VA_ARGS__)
+
+#ifndef DEBUG
+    #define ga_print(stream,fmt, ...) fprintf(stream, fmt, ##__VA_ARGS__)
+#else
+    #define ga_print(stream,fmt, ...) (void)(0)
+#endif //DEBUG
 
 #endif //GA_UNITY_H
