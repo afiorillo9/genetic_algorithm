@@ -30,16 +30,16 @@ void ga_allocator_reset(void){
 
 
 void ga_allocator_set_malloc(ga_malloc_f new_malloc) {
-  ga_allocator.malloc = new_malloc ? new_malloc : malloc;
+  ga_allocator.malloc = (new_malloc ? new_malloc : malloc);
 }
 void ga_allocator_set_calloc(ga_calloc_f new_calloc){
-  ga_allocator.calloc = new_calloc ? new_calloc : calloc;
+  ga_allocator.calloc = (new_calloc ? new_calloc : calloc);
 }
 void ga_allocator_set_realloc(ga_realloc_f new_realloc){
-  ga_allocator.realloc = new_realloc ? new_realloc : realloc;
+  ga_allocator.realloc = (new_realloc ? new_realloc : realloc);
 }
 void ga_allocator_set_free(ga_free_f new_free){
-  ga_allocator.free = new_free ? new_free : free;
+  ga_allocator.free = (new_free ? new_free : free);
 }
 
 
