@@ -1,0 +1,313 @@
+/**
+ * @file ga_survivor_selection.dox
+ * @brief Doxygen documentation page for the GA engine survivor selection
+ *        module.
+ * @details Aggregates the public API, design rationale, invariants, usage
+ *          examples and testing strategy for `ga_survivor_selection.h`,
+ *          `ga_survivor_selection_internal.h` and `ga_survivor_selection.c`.
+ *          This file contains no code; it only enriches the generated Doxygen
+ *          output.
+ *
+ * @author Angelo Fiorillo <angelofiorillo@hotmail.com>
+ * @copyright 2026 Angelo Fiorillo
+ * @license GPLv3
+ *
+ * @version 0.2.0
+ * @date 2026-12-01
+ */
+
+/**
+ * @page ga_survivor_selection_page GA Survivor Selection Module
+ *
+ * @tableofcontents
+ *
+ * @section ga_survivor_overview 1. Overview
+ *
+ * After parent selection, crossover and mutation have produced offspring, the
+ * **survivor selection** step decides which individuals form the next
+ * generation. The GA engine exposes two interchangeable strategies through the
+ * same conceptual interface:
+ *
+ * | Strategy        | Function                              | Selection rule           |
+ * |-----------------|---------------------------------------|--------------------------|
+ * | Random          | `ga_survivor_selection_random`        | Uniform random fill      |
+ * | Tournament      | `ga_survivor_selection_tournament`    | k-way tournament winners |
+ *
+ * Both strategies **guarantee elitism**: the best individual of the current
+ * population is always copied verbatim into the last slot of the new
+ * generation. This is the single most important semantic invariant of the
+ * module and is pinned by `test_elitism_invariant_both_operators`.
+ *
+ * The module is designed to be:
+ *
+ * - **Caller-owned prefix** – slots `[0, new_gen_count)` belong to the caller
+ *   (typically filled by crossover/mutation) and are never touched by either
+ *   operator. Pinned by `test_new_gen_count_prefix_untouched`.
+ * - **Deterministic when seeded** – when `user_data` provides a PRNG function
+ *   and a seed, the entire output is byte-reproducible. Pinned by
+ *   `test_random_determinism` and `test_tourn_determinism`.
+ * - **PRNG-agnostic** – a custom `prng_range_u64_f` can be injected via
+ *   `ga_survivor_selection_ctx_t`; otherwise a default PRNG is used.
+ * - **VLA-free** – the tournament helper uses `malloc`, portable across
+ *   compilers (C23 removes VLAs from the standard).
+ *
+ * @section ga_survivor_architecture 2. Architecture
+ *
+ * @subsection ga_survivor_layout 2.1 Memory layout
+ *
+ * Populations are stored **row-major**: individual `p` occupies genes
+ * `[p * ch_length, (p+1) * ch_length)` inside the flat `gene_t*` array.
+ * Access is centralized through `ga_get_chromosome()` from `ga_engine.h`,
+ * which performs the row-major arithmetic and returns `NULL` on invalid
+ * indices.
+ *
+ * @subsection ga_survivor_contract 2.2 Slot contract
+ *
+ * Given a call with parameters `(pop, fitness, pop_size, new_gen,
+ * new_gen_count, ch_length)`:
+ *
+ * @verbatim
+ *   new_gen layout after the call:
+ *
+ *   [0 .. new_gen_count)          caller-owned, UNTOUCHED
+ *   [new_gen_count .. X)          filled by the selection strategy
+ *   [pop_size - 1]                elite (best of pop), always written
+ *
+ *   where X = pop_size - 1  for random
+ *         X = pop_size - 1  for tournament (tournament slots stop at pop-2)
+ * @endverbatim
+ *
+ * The random variant fills `[new_gen_count, pop_size)` and then the elite
+ * overwrites `[pop_size - 1]`. The tournament variant fills
+ * `[new_gen_count, pop_size - 1)` via k-way tournaments, then the elite is
+ * placed at `[pop_size - 1]`.
+ *
+ * @subsection ga_survivor_random 2.3 Random variant
+ *
+ * Each output slot `i ∈ [new_gen_count, pop_size)` is filled by copying
+ * `pop[prng(seed, 0, pop_size - 1)]` into `new_gen[i]`. The last slot
+ * (`pop_size - 1`) is then overwritten by the elite. This wastes one PRNG
+ * draw per call (documented inefficiency, not observable in the output).
+ *
+ * @subsection ga_survivor_tournament 2.4 Tournament variant
+ *
+ * Tournament slots are computed as:
+ *
+ * @code{.c}
+ * size_t tournament_slots =
+ *     (new_gen_count < pop_size - 1) ? (pop_size - 1 - new_gen_count) : 0;
+ * @endcode
+ *
+ * The guard prevents unsigned underflow when `new_gen_count >= pop_size - 1`.
+ * Without it, `new_gen_count == pop_size` would compute
+ * `pop_size - 1 - pop_size = SIZE_MAX`, triggering a giant allocation that
+ * fails with `GA_ERR_ALLOCATION_FAILED`.
+ *
+ * The tournament arity `k` is clamped to `pop_size`:
+ *
+ * @code{.c}
+ * size_t k = (GA_SURVIVOR_TOURNAMENT_K <= pop_size)
+ *          ? GA_SURVIVOR_TOURNAMENT_K : pop_size;
+ * @endcode
+ *
+ * With `GA_SURVIVOR_TOURNAMENT_K == 3`, populations of size 1 and 2 use
+ * `k = 1` and `k = 2` respectively. The `pop_size == 2` clamp is exercised
+ * end-to-end by `test_tourn_pop_size2_k_clamped`.
+ *
+ * @subsection ga_survivor_helper 2.5 The tournament helper
+ *
+ * `ga_fill_tournament_survivor_indices()` is exposed in
+ * `ga_survivor_selection_internal.h` for direct white-box testing. It:
+ *
+ * 1. Returns `GA_OK` immediately when `needed == 0` (before any NULL check).
+ * 2. Validates NULL pointers (`fitness_scores`, `out_indices`, `prng`, `seed`).
+ * 3. Validates `pop_size > 0`, `k > 0`, `k <= pop_size`.
+ * 4. Allocates a pool of `pop_size` indices, shuffles it on exhaustion, and
+ *    repeatedly runs a k-way tournament to fill `out_indices[0..needed)`.
+ *
+ * @section ga_survivor_api 3. Public API
+ *
+ * @subsection ga_survivor_api_ctx 3.1 Context
+ *
+ * @code{.c}
+ * typedef struct {
+ *   prng_range_u64_f prng;   // optional PRNG override
+ *   ga_seed_t       *seed;   // optional seed override
+ * } ga_survivor_selection_ctx_t;
+ * @endcode
+ *
+ * When `user_data == NULL`, the engine uses `prng_range_u64` and a fresh
+ * `prng_random_seed()`. When `user_data != NULL` but a field is `NULL`, that
+ * field's default is used.
+ *
+ * @subsection ga_survivor_api_random 3.2 ga_survivor_selection_random
+ *
+ * @code{.c}
+ * ga_status_t ga_survivor_selection_random(
+ *     gene_t *pop, double *fitness_scores, size_t pop_size,
+ *     gene_t *new_gen, size_t new_gen_count, size_t ch_length,
+ *     void *user_data);
+ * @endcode
+ *
+ * | Parameter         | Precondition                                    |
+ * |-------------------|-------------------------------------------------|
+ * | `pop`             | non-NULL                                        |
+ * | `fitness_scores`  | non-NULL, length `pop_size`                     |
+ * | `pop_size`        | `> 1` (must have room for elite + at least one) |
+ * | `new_gen`         | non-NULL, length `pop_size * ch_length`         |
+ * | `new_gen_count`   | `0 < new_gen_count < pop_size`                  |
+ * | `ch_length`       | `> 0`                                           |
+ * | `user_data`       | NULL or `ga_survivor_selection_ctx_t*`          |
+ *
+ * Return values:
+ *
+ * | Condition                              | Status                  |
+ * |----------------------------------------|-------------------------|
+ * | Any pointer NULL / `ch_length == 0`    | `GA_ERR_NULL_POINTER`   |
+ * | `pop_size == 0` / `new_gen_count` out of range | `GA_ERR_INVALID_PARAM` |
+ * | Success                                | `GA_OK`                 |
+ *
+ * @warning The `ch_length == 0` case returns `GA_ERR_NULL_POINTER`, not
+ *          `GA_ERR_INVALID_PARAM`. This conflates NULL with zero length and
+ *          is documented as a latent contract bug in the test suite
+ *          (`test_random_ch_len0`). A future fix must update the test in the
+ *          same commit.
+ *
+ * @subsection ga_survivor_api_tournament 3.3 ga_survivor_selection_tournament
+ *
+ * @code{.c}
+ * ga_status_t ga_survivor_selection_tournament(
+ *     gene_t *pop, double *fitness_scores, size_t pop_size,
+ *     gene_t *new_gen, size_t new_gen_count, size_t ch_length,
+ *     void *user_data);
+ * @endcode
+ *
+ * Same parameter conventions as the random variant, with two differences:
+ *
+ * - `pop_size == 1` is a **special supported path**: the only individual is
+ *   copied to `new_gen[0]` and the function returns `GA_OK`.
+ * - `new_gen_count == pop_size` is **allowed** (not `>`): it enables a
+ *   pure-elitism mode where only the elite slot is written.
+ *
+ * @section ga_survivor_usage 4. Usage examples
+ *
+ * @subsection ga_survivor_usage_random 4.1 Random fill with default PRNG
+ *
+ * @code{.c}
+ * ga_status_t rc = ga_survivor_selection_random(
+ *     pop, fitness, pop_size, new_gen, new_gen_count, ch_length, NULL);
+ * if (rc != GA_OK) {
+ *     fprintf(stderr, "survivor selection failed: %s\n", ga_strerror(rc));
+ * }
+ * @endcode
+ *
+ * @subsection ga_survivor_usage_deterministic 4.2 Deterministic tournament
+ *
+ * @code{.c}
+ * ga_survivor_selection_ctx_t ctx = {
+ *     .prng = my_prng_range_u64,
+ *     .seed = &my_seed,
+ * };
+ * ga_survivor_selection_tournament(
+ *     pop, fitness, pop_size, new_gen, new_gen_count, ch_length, &ctx);
+ * @endcode
+ *
+ * @subsection ga_survivor_usage_elitism 4.3 Elite-only mode
+ *
+ * @code{.c}
+ * // new_gen_count == pop_size: no tournament slots, only the elite is written
+ * // to new_gen[pop_size - 1]. Slots [0, pop_size) are caller-owned.
+ * ga_survivor_selection_tournament(
+ *     pop, fitness, pop_size, new_gen, pop_size, ch_length, &ctx);
+ * @endcode
+ *
+ * @section ga_survivor_invariants 5. Invariants
+ *
+ * The following invariants must hold for **every** successful call to either
+ * operator. They are the module's semantic contract and are all pinned by
+ * dedicated cross-cutting tests.
+ *
+ * | Invariant                                                    | Test |
+ * |--------------------------------------------------------------|------|
+ * | Elite (best of `pop`) is at `new_gen[pop_size - 1]`          | `test_elitism_invariant_both_operators` |
+ * | Slots `[0, new_gen_count)` are untouched                     | `test_new_gen_count_prefix_untouched` |
+ * | Tournament fills `[new_gen_count, pop_size - 1)`             | `test_tourn_partial_generation`, `test_tourn_large_pop` |
+ * | Random fills `[new_gen_count, pop_size - 1)` (then elite)    | `test_random_normal_path` |
+ * | Same seed → byte-identical output                            | `test_random_determinism`, `test_tourn_determinism` |
+ * | Tie-break: first maximum wins (stable)                       | `test_random_all_equal_elite_first`, `test_tourn_all_equal_elite_first` |
+ * | Negative fitness handled correctly                           | `test_random_negative_fitness`, `test_tourn_negative_fitness` |
+ *
+ * @section ga_survivor_testing 6. Testing strategy
+ *
+ * The suite (`test_ga_survivor_selection.c`) combines **Category Partition**
+ * (CP) and **white-box branch coverage**, including direct tests of the
+ * internal helper via `ga_survivor_selection_internal.h`.
+ *
+ * @subsection ga_survivor_testing_cp 6.1 Category Partition
+ *
+ * | Function | Categories |
+ * |----------|------------|
+ * | `ga_survivor_selection_random` | C1 pop, C2 fitness, C3 new_gen, C4 ch_length, C5 pop_size, C6 new_gen_count, C7 user_data, C8 fitness distribution |
+ * | `ga_survivor_selection_tournament` | C1..C8 as above, plus C9 tournament slots (0 vs >0) |
+ * | `ga_fill_tournament_survivor_indices` | C1 fitness, C2 out_indices, C3 needed, C4 k, C5 pop_size, C6 prng, C7 seed |
+ *
+ * @subsection ga_survivor_testing_wb 6.2 White-box coverage
+ *
+ * | Branch | Tests |
+ * |--------|-------|
+ * | `needed == 0` early return (helper) | `test_fill_needed0_early_return` |
+ * | NULL guards in helper | `test_fill_null_fitness`, `test_fill_null_out`, `test_fill_null_prng`, `test_fill_null_seed` |
+ * | `pop_size == 0` in helper | `test_fill_pop_size0` |
+ * | `k == 0` / `k > pop_size` in helper | `test_fill_k0`, `test_fill_k_gt_pop` |
+ * | `k == pop_size` (all indices in pool) | `test_fill_k_eq_pop`, `test_fill_k_eq_pop_picks_max` |
+ * | `k` clamped from 3 to `pop_size` | `test_tourn_pop_size2_k_clamped` |
+ * | `tournament_slots == 0` boundary | `test_tourn_count_pop_minus1_zero_slots`, `test_tourn_count_eq_pop` |
+ * | `pop_size == 1` special path | `test_tourn_pop_size1` |
+ * | `new_gen_count == pop_size` (elite-only) | `test_tourn_count_eq_pop` |
+ * | Random loop body runs exactly once | `test_random_count_pop_minus_1` |
+ *
+ * @subsection ga_survivor_testing_gaps 6.3 Known coverage gaps
+ *
+ * - **`GA_ERR_ALLOCATION_FAILED`** from `ga_malloc` is not testable without
+ *   intrusive `malloc` mocking. Documented as intentional trade-off.
+ * - **Unreachable branch** in `ga_survivor_selection_random` for
+ *   `pop_size == 1`: the `new_gen_count < pop_size` guard forbids it. The
+ *   test `test_random_pop_size1` pins the *rejection* rather than the
+ *   unreachable branch; if a future refactor removes the guard, that test
+ *   will fail, alerting the maintainer to add coverage.
+ * - **Wasted PRNG draw** in the random variant (slot `pop_size - 1` is
+ *   randomly filled then overwritten by the elite). Not observable in the
+ *   final output, so not pinned. A stricter test could compare
+ *   `det_state` before/after to assert the exact draw count.
+ *
+ * @section ga_survivor_maintenance 7. Maintenance guidelines
+ *
+ * 1. **Adding a strategy** – implement a new `ga_survivor_selection_*`
+ *    function that respects the slot contract
+ *    (`[0, new_gen_count)` untouched, elite at `pop_size - 1`).
+ * 2. **Changing the elite slot** – would break the invariant; requires
+ *    coordinated updates to all tests in `test_elitism_invariant_*` and to
+ *    downstream code that expects the elite at `pop_size - 1`.
+ * 3. **Fixing `ch_length == 0`** to return `GA_ERR_INVALID_PARAM` – update
+ *    `test_random_ch_len0` and `test_tourn_ch_len0` in the same commit.
+ * 4. **Removing the `tournament_slots` underflow guard** – would reintroduce
+ *    a `SIZE_MAX` allocation; the tests `test_tourn_count_pop_minus1_zero_slots`
+ *    and `test_tourn_count_eq_pop` would still pass (they don't trigger the
+ *    bug), so add a regression test that exercises `new_gen_count == pop_size`
+ *    with the guard removed and observes the allocation failure.
+ * 5. **Changing `GA_SURVIVOR_TOURNAMENT_K`** – update the comment in
+ *    `ga_survivor_selection.c` and review `test_tourn_pop_size2_k_clamped`
+ *    (which assumes `K = 3` is clamped to `2`).
+ * 6. **Do not include `ga_survivor_selection_internal.h` from production
+ *    code** – it is a testing seam. Only test TUs should include it.
+ *
+ * @section ga_survivor_see_also 8. See also
+ *
+ * - @ref ga_survivor_selection (module group)
+ * - `ga_survivor_selection.h` – public interface
+ * - `ga_survivor_selection_internal.h` – internal helper exposed for testing
+ * - `ga_survivor_selection.c` – implementation
+ * - `ga_parent_selection.h` – upstream parent selection
+ * - `test_ga_survivor_selection.c` – Unity test suite
+ * - @ref ga_error_page – centralized error handling
+ */
