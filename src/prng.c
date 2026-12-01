@@ -168,7 +168,7 @@ double prng_next_gaussian_std(prng_seed_t* seed) {
  * @param[in] strict_bell If true the function rejects out‑of‑range samples.
  * @return A Gaussian‑distributed value respecting the chosen policy.
  */
-static double prng_gaussian_2sigma(prng_seed_t* seed, double mean, double sigma,
+double prng_gaussian_2sigma(prng_seed_t* seed, double mean, double sigma,
                              bool strict_bell) {
   if (sigma <= 0.0) {
     return mean;
