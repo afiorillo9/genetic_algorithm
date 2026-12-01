@@ -25,6 +25,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <stddef.h>
+#include <math.h>
 
 /**
  * @brief X‑macro enumerating all primitive types supported by the PRNG.
