@@ -1,0 +1,54 @@
+/**
+ * @page ga_utility_module Utility & Allocator Module (`ga_utility`)
+ * @brief Architectural guide, edge cases, and testing notes for `ga_utility.h` and `ga_utility.c`.
+ *
+ * @section ga_utility_overview Overview
+ * The `ga_utility` module provides low-level support routines shared across the
+ * Genetic Algorithm engine:
+ * - A thread-local injectable allocator (`_Thread_local ga_allocator_t`) wrapping
+ *   `malloc`, `calloc`, `realloc`, and `free`.
+ * - In-place index shuffling (`ga_shuffle_indices`) using Fisher-Yates.
+ * - Tournament winner selection over a pool slice (`ga_find_tournament_winner_k`).
+ * - Chromosome allele buffer copying (`ga_copy_chromosome`).
+ * - Formatted stream output helper macro (`ga_print`).
+ *
+ * @section ga_utility_allocator Injectable Allocator and Fault Injection
+ * - `ga_allocator` is declared `_Thread_local` so each thread can override or
+ *   reset allocation hooks independently without cross-thread data races.
+ * - `ga_allocator_set_malloc`, `ga_allocator_set_calloc`,
+ *   `ga_allocator_set_realloc`, and `ga_allocator_set_free` fall back to the
+ *   standard C library routines (`malloc`, `calloc`, `realloc`, `free`) whenever
+ *   a `NULL` callback is passed.
+ * - `ga_allocator_reset` restores all four hooks to their default standard
+ *   library implementations.
+ * - `ga_malloc`, `ga_calloc`, `ga_realloc`, and `ga_free` delegate directly to
+ *   the active hooks in `ga_allocator`, enabling deterministic allocation-failure
+ *   testing across the engine.
+ *
+ * @section ga_utility_algorithms Core Helpers and Edge Cases
+ * - **Index shuffling (`ga_shuffle_indices`):** Guards against `indices == NULL`,
+ *   `size < 1`, `prng == NULL`, or `seed == NULL` by returning early. For
+ *   `size > 1`, iterates `i` from `size - 1` down to `1` and draws `j` via
+ *   `prng(seed, 0, i)` before swapping `indices[i]` and `indices[j]`.
+ * - **Tournament selection (`ga_find_tournament_winner_k`):** Starts at
+ *   `pool[start_idx]` and scans `j` from `1` to `k - 1`, updating the winner
+ *   only on strict inequality (`fitness[candidate_idx] > best_fitness`), which
+ *   preserves the earliest candidate on ties and handles `k == 1` cleanly.
+ * - **Chromosome copy (`ga_copy_chromosome`):** Returns `GA_ERR_NULL_POINTER`
+ *   if `dst` or `src` is `NULL`, `GA_ERR_INVALID_PARAM` if `ch_length == 0`,
+ *   and otherwise copies `sizeof(gene_t) * ch_length` bytes via `memcpy` and
+ *   returns `GA_OK`.
+ * - **Formatted print macro (`ga_print`):** Expands directly to `fprintf(stream, fmt, ...)`
+ *   for stream-targeted diagnostics.
+ *
+ * @section ga_utility_testing Verification Focus
+ * - **Allocator hooks & fallback:** Verify default behavior, custom mock hooks,
+ *   simulated allocation failures (`NULL` returns), `NULL` hook fallback to
+ *   stdlib routines, and `ga_allocator_reset`.
+ * - **Guard & loop boundaries:** Test each `NULL` guard and `size == 0` /
+ *   `size == 1` / `size > 1` in `ga_shuffle_indices`, `k == 1` and tie-breaking
+ *   in `ga_find_tournament_winner_k`, and error/success paths in
+ *   `ga_copy_chromosome`.
+ * - **Sanitizers & coverage:** Run under ASan/UBSan and verify full line,
+ *   function, and branch coverage via `gcov`/`lcov`.
+ */
