@@ -33,7 +33,7 @@
  */
 
 #include "ga_error.h"
-#include "ga_utility.h"
+
 
 /**
  * @brief Lookup table of human-readable error messages generated from

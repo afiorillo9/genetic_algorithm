@@ -1,0 +1,205 @@
+/**
+ * @file ga_errors.dox
+ * @brief Doxygen documentation page for the GA engine error handling module.
+ * @details Aggregates the public API, design rationale, usage examples and
+ *          testing strategy for the `ga_error` module (`ga_error.h` +
+ *          `ga_error.c`). This file contains no code; it only enriches the
+ *          generated Doxygen output.
+ *
+ * @author Angelo Fiorillo <angelofiorillo@hotmail.com>
+ * @copyright 2026 Angelo Fiorillo
+ * @license GPLv3
+ *
+ * @version 0.1.0
+ * @date 2026-12-01
+ */
+
+/**
+ * @page ga_error_page GA Error Handling Module
+ *
+ * @tableofcontents
+ *
+ * @section ga_error_overview 1. Overview
+ *
+ * The GA engine uses a single, centralized error-handling facility exposed by
+ * `ga_error.h`. Every public function returns a `ga_status_t` value, and the
+ * `ga_strerror()` function translates that value into a human-readable
+ * message suitable for logging, CLI output, or unit-test assertions.
+ *
+ * The design goals are:
+ *
+ * - **Single source of truth** – all status codes and their messages live in
+ *   one X-Macro list (`GA_ERROR_LIST`).
+ * - **Zero duplication** – the enum `ga_status_t`, its sentinel
+ *   `GA_ERROR_COUNT`, and the message lookup table are all generated from the
+ *   same macro list, so adding a new code requires exactly one edit.
+ * - **Safe lookup** – `ga_strerror()` never performs an out-of-bounds array
+ *   access, even for arbitrary / negative / oversized inputs.
+ * - **Testability** – the lookup table and fallback behavior are fully
+ *   observable from the unit-test layer without internal mocks.
+ *
+ * @section ga_error_architecture 2. Architecture
+ *
+ * @subsection ga_error_xmacro 2.1 The X-Macro registry
+ *
+ * @code{.c}
+ * #define GA_ERROR_LIST                                   \
+ *   X(GA_OK,                    "Success (No error)")     \
+ *   X(GA_ERR_NULL_POINTER,      "Null pointer argument encountered") \
+ *   X(GA_ERR_ALLOCATION_FAILED, "Memory allocation failed") \
+ *   ...
+ * @endcode
+ *
+ * The `X(code, msg)` macro is expanded three times:
+ *
+ * | Expansion site            | Generated artifact                       |
+ * |---------------------------|------------------------------------------|
+ * | `ga_error.h` (enum body)  | enumerators `GA_OK`, `GA_ERR_*`, ...     |
+ * | `ga_error.h` (sentinel)   | `GA_ERROR_COUNT` (count of entries)      |
+ * | `ga_error.c` (table)      | `GA_ERROR_MESSAGES[]` (const char* array) |
+ *
+ * This guarantees that the enum and the message table are **always in sync**
+ * at compile time.
+ *
+ * @subsection ga_error_branches 2.2 Lookup and fallback
+ *
+ * `ga_strerror()` is a pure function with a two-branch decision:
+ *
+ * @dot
+ * digraph ga_strerror {
+ *   rankdir=TB;
+ *   node [shape=box, style=rounded, fontname="Helvetica"];
+ *   entry  [label="ga_strerror(status)"];
+ *   check1 [label="0 <= status ?"];
+ *   check2 [label="status < GA_ERROR_COUNT ?"];
+ *   ok     [label="return GA_ERROR_MESSAGES[status]"];
+ *   unk    [label="return GA_ERROR_MESSAGES[GA_ERR_UNKNOW]"];
+ *
+ *   entry  -> check1;
+ *   check1 -> check2 [label="yes"];
+ *   check1 -> unk    [label="no"];
+ *   check2 -> ok     [label="yes"];
+ *   check2 -> unk    [label="no"];
+ * }
+ * @enddot
+ *
+ * The fallback always returns the exact same pointer as
+ * `ga_strerror(GA_ERR_UNKNOW)`, so callers can compare pointers if they need
+ * to distinguish "genuinely unknown" from "real error".
+ *
+ * @section ga_error_api 3. Public API
+ *
+ * @subsection ga_error_status_t 3.1 Status enumeration
+ *
+ * @code{.c}
+ * typedef enum {
+ *   GA_OK,
+ *   GA_ERR_NULL_POINTER,
+ *   GA_ERR_ALLOCATION_FAILED,
+ *   GA_ERR_INVALID_PARAM,
+ *   GA_ERR_OUT_OF_BOUNDS,
+ *   GA_ERR_PIPELINE_FAILED,
+ *   GA_ERR_OVERFLOW,
+ *   GA_ERR_UNKNOW,
+ *   GA_ERROR_COUNT   // sentinel, NOT a valid status
+ * } ga_status_t;
+ * @endcode
+ *
+ * @warning `GA_ERROR_COUNT` is a sentinel used only for bounds checking. Do
+ *          **not** store or return it as a real status.
+ *
+ * @subsection ga_error_strerror 3.2 String conversion
+ *
+ * @code{.c}
+ * const char *ga_strerror(ga_status_t status);
+ * @endcode
+ *
+ * | Property        | Value                                                   |
+ * |-----------------|---------------------------------------------------------|
+ * | Purity          | Pure (no side effects, thread-safe)                     |
+ * | Allocation      | None (returns pointers to static storage)               |
+ * | Nullability     | Never returns `NULL`                                    |
+ * | Out-of-range    | Returns `ga_strerror(GA_ERR_UNKNOW)`                    |
+ * | Pointer identity | Stable across calls for the same input                 |
+ *
+ * @section ga_error_usage 4. Usage examples
+ *
+ * @subsection ga_error_usage_basic 4.1 Basic propagation
+ *
+ * @code{.c}
+ * ga_status_t rc = ga_some_operation(&ctx);
+ * if (rc != GA_OK) {
+ *   fprintf(stderr, "ga_some_operation failed: %s\n", ga_strerror(rc));
+ *   return rc;
+ * }
+ * @endcode
+ *
+ * @subsection ga_error_usage_unknown 4.2 Detecting an invalid status
+ *
+ * @code{.c}
+ * const char *unknown = ga_strerror(GA_ERR_UNKNOW);
+ * const char *msg     = ga_strerror((ga_status_t)-1);
+ *
+ * if (msg == unknown) {
+ *   // The caller passed an out-of-range status code.
+ * }
+ * @endcode
+ *
+ * @subsection ga_error_usage_table 4.3 Building a diagnostic report
+ *
+ * @code{.c}
+ * for (int i = 0; i < GA_ERROR_COUNT; ++i) {
+ *   printf("%-3d %s\n", i, ga_strerror((ga_status_t)i));
+ * }
+ * @endcode
+ *
+ * @section ga_error_testing 5. Testing strategy
+ *
+ * The unit-test suite (`test_ga_error.c`) combines **Category Partition** (CP)
+ * and **white-box branch coverage**.
+ *
+ * @subsection ga_error_cp 5.1 Category Partition
+ *
+ * | Category | Partition                                                |
+ * |----------|----------------------------------------------------------|
+ * | C1 – validità rispetto a `[0, GA_ERROR_COUNT)` | C1.1 `==0`, C1.2 interno, C1.3 `==GA_ERROR_COUNT`, C1.4 `<0` |
+ * | C2 – tipo di codice                            | C2.1 noto, C2.2 sentinella, C2.3 arbitrario fuori range      |
+ * | C3 – coerenza della stringa                    | C3.1 non-`NULL`/non-vuota, C3.2 match con `GA_ERROR_LIST`    |
+ *
+ * @subsection ga_error_wb 5.2 White-box coverage
+ *
+ * | Branch in `ga_strerror`            | Tests exercising it                       |
+ * |------------------------------------|-------------------------------------------|
+ * | `0 <= status` TRUE                 | `test_strerror_ok_*`, `test_strerror_boundary_lower`, `test_strerror_all_valid_entries` |
+ * | `0 <= status` FALSE                | `test_strerror_negative_*`, `test_strerror_int_min` |
+ * | `status < GA_ERROR_COUNT` TRUE     | tutti i test C1.1 / C1.2                   |
+ * | `status < GA_ERROR_COUNT` FALSE    | `test_strerror_boundary_upper_count`, `test_strerror_just_above_count`, `test_strerror_far_above_count` |
+ * | Fallback to `GA_ERR_UNKNOW`        | tutti i test C1.3 / C1.4                   |
+ *
+ * Additional meta-tests verify the X-Macro invariants:
+ * - `test_error_count_matches_list` – `GA_ERROR_COUNT` equals the number of
+ *   entries in `GA_ERROR_LIST`.
+ * - `test_error_codes_dense_and_ordered` – the enum values are dense and
+ *   strictly increasing from 0.
+ *
+ * @section ga_error_maintenance 6. Maintenance guidelines
+ *
+ * 1. **Adding a code** – append a new `X(...)` line to `GA_ERROR_LIST` in
+ *    `ga_error.h`. The enum, the sentinel and the message table update
+ *    automatically.
+ * 2. **Renaming a message** – edit the string literal in `GA_ERROR_LIST`.
+ *    Update any test that asserts the old text (`TEST_ASSERT_EQUAL_STRING`).
+ * 3. **Never reorder** existing entries: doing so would silently change the
+ *    numeric value of every subsequent code and break ABI / persisted logs.
+ * 4. **Keep `GA_ERR_UNKNOW` last** (before the sentinel) so the fallback is
+ *    always valid.
+ * 5. **Do not** add implementation files that duplicate the mapping – the
+ *    X-Macro list must remain the only source of truth.
+ *
+ * @section ga_error_see_also 7. See also
+ *
+ * - @ref ga_error (module group)
+ * - `ga_error.h` – public interface and X-Macro registry
+ * - `ga_error.c` – implementation of `ga_strerror`
+ * - `test_ga_error.c` – Unity unit tests
+ */
