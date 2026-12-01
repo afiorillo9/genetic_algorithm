@@ -32,10 +32,12 @@
 void setUp(void)   {}
 void tearDown(void) {}
 
+#if 0
 /* Indice di GA_ERR_UNKNOW, ricavato da GA_ERROR_LIST per non hard-codare. */
 static ga_status_t unknown_index(void) {
   return GA_ERR_UNKNOW;
 }
+#endif
 
 /* ===================================================================== */
 /*        1. Sanity / C2.1 — Codici noti restituiscono stringa           */
