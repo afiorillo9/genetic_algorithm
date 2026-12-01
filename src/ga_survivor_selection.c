@@ -30,7 +30,6 @@
 #include <string.h>
 
 
-
 ga_status_t ga_survivor_selection_random(gene_t *pop, double *fitness_scores,
                                          size_t pop_size, gene_t *new_gen,
                                          size_t new_gen_count, size_t ch_length,
@@ -68,7 +67,7 @@ ga_status_t ga_survivor_selection_random(gene_t *pop, double *fitness_scores,
 
     status = ga_copy_chromosome(new_ch, old_ch, ch_length);
     if (status != GA_OK) {
-      fprintf(stderr, "\n%s", ga_strerror(status));
+      ga_print(stderr, "\n%s", ga_strerror(status));
       return status;
     }
   }
@@ -91,7 +90,7 @@ ga_status_t ga_survivor_selection_random(gene_t *pop, double *fitness_scores,
 
   status = ga_copy_chromosome(dest, best_ch, ch_length);
   if (status != GA_OK) {
-    fprintf(stderr, "\n%s", ga_strerror(status));
+    ga_print(stderr, "\n%s", ga_strerror(status));
     return status;
   }
 
@@ -205,7 +204,7 @@ ga_status_t ga_survivor_selection_tournament(
       status = ga_copy_chromosome(dst, src, ch_length);
       if (status != GA_OK) {
         ga_free(selected_indices);
-        fprintf(stderr, "\nERROR: %s", ga_strerror(status));
+        ga_print(stderr, "\nERROR: %s", ga_strerror(status));
         return status;
       }
     }
@@ -233,7 +232,7 @@ ga_status_t ga_survivor_selection_tournament(
 
   status = ga_copy_chromosome(elite_dst, elite_src, ch_length);
   if (status != GA_OK) {
-    fprintf(stderr, "\n%s", ga_strerror(status));
+    ga_print(stderr, "\n%s", ga_strerror(status));
     return status;
   }
 
