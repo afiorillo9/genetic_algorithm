@@ -4,7 +4,7 @@
 #include "ga_error.h"
 #include <stdlib.h>
 
-inline ga_status_t parent_selection_tournament_k(double *fitness_scores,
+ga_status_t parent_selection_tournament_k(double *fitness_scores,
                                               size_t pop_size,
                                               size_t *index_list,
                                               size_t *count_ret, size_t k,

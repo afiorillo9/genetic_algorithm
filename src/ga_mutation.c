@@ -35,9 +35,11 @@
 ga_status_t ga_mutation_urr(gene_t *ch, ch_config_t *config,
                             ga_rate_t mutation_rate, size_t *mutation_count,
                             void *user_data) {
+
   if (ch == NULL || config == NULL) {
     return GA_ERR_NULL_POINTER;
   }
+
 
   prng_dispatcher_f prng_dispatcher = prng_dispatch_default;
   prng_range_d_f prng_double = prng_range_d;
@@ -82,9 +84,11 @@ static inline uint64_t wrap_prng_u64(prng_dispatcher_f dispantcher, ga_seed_t *s
 ga_status_t ga_mutation_permutation(gene_t *ch, ch_config_t *config,
                                     ga_rate_t mutation_rate,
                                     size_t *mutation_count, void *user_data) {
+  
   if (ch == NULL || config == NULL) {
     return GA_ERR_NULL_POINTER;
   }
+  
 
   prng_dispatcher_f dispatcher = prng_dispatch_default;
   prng_range_d_f prng_double = prng_range_d;
@@ -117,9 +121,11 @@ ga_status_t ga_mutation_permutation(gene_t *ch, ch_config_t *config,
 ga_status_t ga_mutation_inversion(gene_t *ch, ch_config_t *config,
                                   ga_rate_t mutation_rate,
                                   size_t *mutation_count, void *user_data) {
+
   if (ch == NULL || config == NULL) {
     return GA_ERR_NULL_POINTER;
   }
+
   if (config->length <= 1 || mutation_rate < 0.0 || mutation_rate > 1.0) {
     return GA_ERR_INVALID_PARAM;
   }
