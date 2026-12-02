@@ -1,0 +1,67 @@
+/**
+ * @page ga_crossover_module Crossover Operators Module (`ga_crossover`)
+ * @brief Architectural guide, recombination semantics, and verification strategy
+ *        for `ga_crossover.h` and `ga_crossover.c`.
+ *
+ * @section ga_crossover_overview Overview
+ * The `ga_crossover` module provides recombination strategies for contiguous
+ * `gene_t` chromosome buffers:
+ * - **Deterministic structural presets:** `ga_crossover_single_point`
+ *   (midpoint split at `length / 2`), `ga_crossover_double_point`
+ *   ($\lfloor \text{length}/3 \rfloor$, $2\lfloor \text{length}/3 \rfloor$), and
+ *   `ga_crossover_triple_point` ($\lfloor \text{length}/4 \rfloor$,
+ *   $2\lfloor \text{length}/4 \rfloor$, $3\lfloor \text{length}/4 \rfloor$).
+ * - **Stochastic single-point operator:** `ga_crossover_single_point_uniform_random`
+ *   sampling a cut index uniformly in $[1, \text{length} - 1]$.
+ * - **Permutation-preserving operator:** `ga_crossover_permutation` implementing
+ *   Order Crossover (OX1) over two random cut indices.
+ * - **Internal core engines:** `crossover_single_point`, `crossover_k_point`, and
+ *   `order_crossover_ox1`, exposed to white-box tests via
+ *   `ga_crossover_internal.h`.
+ *
+ * @section ga_crossover_architecture Architecture & Segment Semantics
+ * - **Single-point slicing (`crossover_single_point`):** Copies indices
+ *   $[0, \text{point})$ straight (`child_a <- parent_a`, `child_b <- parent_b`)
+ *   and swaps indices $[\text{point}, \text{length})$ across children.
+ * - **Multi-point slicing (`crossover_k_point`):** Partitions $[0, \text{length})$
+ *   across ascending cut points `points[0 .. points_size - 1]`. Even-indexed
+ *   segments ($0, 2, \dots$) cross parents (`child_a <- parent_b`,
+ *   `child_b <- parent_a`), while odd-indexed segments ($1, 3, \dots$) preserve
+ *   parent order (`child_a <- parent_a`, `child_b <- parent_b`).
+ * - **Order Crossover (`order_crossover_ox1`):** Allocates two `bool` bitmaps
+ *   (`seen_a`, `seen_b`) via `ga_calloc`, copies the slice $[\text{cut1}, \text{cut2})$
+ *   verbatim from each parent to its child, and fills remaining slots
+ *   circularly from $\text{cut2} \bmod \text{length}$ by scanning the opposite
+ *   parent and skipping already-seen alleles.
+ * - **Context fallback:** Stochastic operators accept `ga_crossover_ctx_t` via
+ *   `user_data`. When `user_data` is `NULL` (or its `prng`/`seed` fields are
+ *   `NULL`), they fall back to `prng_range_u64` and a local seed initialized
+ *   with `prng_random_seed()`.
+ *
+ * @section ga_crossover_invariants Invariants & Preconditions
+ * - **Minimum chromosome lengths:**
+ *   - `ga_crossover_single_point`: `length >= 1` (`length == 0` is a valid no-op).
+ *   - `ga_crossover_single_point_uniform_random`: `length >= 2`.
+ *   - `ga_crossover_double_point`: `length >= 3`.
+ *   - `ga_crossover_triple_point`: `length >= 4`.
+ *   - `ga_crossover_permutation`: `length >= 2`.
+ * - **Permutation domain contract:** `ga_crossover_permutation` and
+ *   `order_crossover_ox1` require both parents to encode valid permutations of
+ *   $[0, \text{length})$ in `val_u64`; duplicate or out-of-range alleles index
+ *   outside the `seen_*` bitmaps.
+ * - **Allocation safety:** If either `ga_calloc` call fails inside
+ *   `order_crossover_ox1`, any partial allocation is freed via `ga_free` and
+ *   `GA_ERR_ALLOCATION_FAILED` is returned.
+ *
+ * @section ga_crossover_testing Verification Focus
+ * - **Null & length boundary guards:** Test isolated `NULL` pointers across all
+ *   public and internal entry points, plus invalid length thresholds
+ *   (`length <= 1`, `< 3`, `< 4`, `points_size > length`, `last_cut >= length`).
+ * - **Context & cut-point branches:** Verify `user_data == NULL`, partial
+ *   `ga_crossover_ctx_t` combinations, and both cut-ordering branches
+ *   (`cut2 >= cut1` increment and `cut1 > cut2` swap) in
+ *   `ga_crossover_permutation`.
+ * - **OX1 fault injection & edge slices:** Inject first and second `ga_calloc`
+ *   failures via `ga_allocator_set_calloc`, and test empty (`cut1 == cut2`),
+ *   full (`[0, length)`), and multi-skip circular wrap slices.
+ */
