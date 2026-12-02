@@ -1,0 +1,58 @@
+/**
+ * @page ga_parent_selection_module Parent Selection Module (`ga_parent_selection`)
+ * @brief Architectural guide, selection semantics, and verification strategy for
+ *        `ga_parent_selection.h` and `ga_parent_selection.c`.
+ *
+ * @section ga_parent_selection_overview Overview
+ * The `ga_parent_selection` module implements $k$-tournament parent selection
+ * without replacement for the Genetic Algorithm engine:
+ * - Specialized public entry points (`ga_parent_selection_tournament_2`,
+ *   `ga_parent_selection_tournament_3`, `ga_parent_selection_tournament_4`)
+ *   conformed to the standard parent selection callback signature.
+ * - A parameterized internal core (`parent_selection_tournament_k`) exposed to
+ *   white-box tests via `ga_parent_selection_internal.h`.
+ * - Exhaustive population traversal per pass via Fisher-Yates shuffling
+ *   (`ga_shuffle_indices`) and strict-inequality tournament evaluation
+ *   (`ga_find_tournament_winner_k`).
+ *
+ * @section ga_parent_selection_architecture Algorithm & Execution Flow
+ * 1. **Validation:** `parent_selection_tournament_k` checks `fitness_scores`,
+ *    `index_list`, and `count_ret` for `NULL` (`GA_ERR_NULL_POINTER`), and
+ *    verifies `k > 0`, `*count_ret > 0`, and `k <= pop_size`
+ *    (`GA_ERR_INVALID_PARAM`).
+ * 2. **Context Resolution:** If `user_data` is `NULL` (or its `prng` / `seed`
+ *    fields are `NULL`), the routine falls back to `prng_range_u64` and a local
+ *    seed initialized via `prng_random_seed()`. Supplying both `ctx->prng` and
+ *    `ctx->seed` guarantees deterministic, reproducible parent selection.
+ * 3. **Pass-Based Pool Traversal:** An index pool `pool[0..pop_size-1]` is
+ *    initialized to the identity permutation and `pool_idx` starts at
+ *    `pop_size`. Whenever `pool_idx > pop_size - k`, the remaining slice has
+ *    fewer than $k$ candidates, triggering a full Fisher-Yates shuffle of
+ *    `pool` and resetting `pool_idx = 0`.
+ * 4. **Winner Evaluation:** Each tournament examines `pool[pool_idx .. pool_idx + k - 1]`
+ *    using `ga_find_tournament_winner_k`, which updates the winner only when
+ *    `fitness[candidate_idx] > best_fitness` (ties preserve the first candidate
+ *    encountered).
+ *
+ * @section ga_parent_selection_invariants Invariants & Edge Cases
+ * - **Without replacement within a pass:** Within a single shuffled pass of
+ *   $\lfloor \text{pop\_size} / k \rfloor$ tournaments, candidate slices are
+ *   disjoint. Duplicates can only occur across distinct passes after a
+ *   reshuffle (when `*count_ret` requires more than $\lfloor \text{pop\_size} / k \rfloor$
+ *   tournaments).
+ * - **Non-divisible population sizes:** When $\text{pop\_size} \bmod k \neq 0$,
+ *   the leftover $\text{pop\_size} \bmod k$ elements at the end of a pass are
+ *   discarded and `pool` is reshuffled before the next tournament.
+ * - **Degenerate elitism ($k = \text{pop\_size}$):** Every tournament inspects
+ *   the entire population and reshuffles on every selection, consistently
+ *   returning the global best index (or the earliest global best on ties).
+ *
+ * @section ga_parent_selection_testing Verification Focus
+ * - **Guard short-circuits:** Test every `NULL` pointer parameter and invalid
+ *   numeric bound (`k == 0`, `*count_ret == 0`, `k > pop_size`, `pop_size == 0`).
+ * - **Context combinations:** Cover `user_data == NULL` and all four
+ *   `(prng, seed)` nullability combinations in `ga_parent_selection_ctx_t`.
+ * - **Reshuffle & boundary paths:** Verify single-pass execution without
+ *   mid-pass reshuffle, early reshuffle on non-divisible `pop_size`, multi-pass
+ *   selection (`*count_ret > pop_size`), $k = \text{pop\_size}$, and $k = 1, \text{pop\_size} = 1$.
+ */
