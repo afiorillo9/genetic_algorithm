@@ -47,7 +47,7 @@
 #include "ga_survivor_selection.h"
 
 
-//===================================================================================
+//========================= DEFINITION PROBLEM =================================
 #define HPO_TRAIN_SAMPLES   48
 #define HPO_VAL_SAMPLES     24
 #define HPO_MAX_DEGREE      6
@@ -135,7 +135,7 @@ static int export_hpo_phases_summary_csv(
     const hpo_hyperparams_t *hps,
     const hpo_eval_result_t *evals
 );
-//===================================================================================
+//======================== FITNESS ========================================
 
 double hetero_fitness(gene_t *chromosome, ch_config_t *ch_config, void *user_data) {
     if (chromosome == NULL || ch_config == NULL || ch_config->length < HETERO_CH_LEN) {
@@ -162,7 +162,7 @@ double hetero_fitness(gene_t *chromosome, ch_config_t *ch_config, void *user_dat
     return -(eval.val_mse + penalty);
 }
 
-//===================================================================================
+//=========================== CONFIG GA ================================
 
 static ga_methods_t methods = {
     .init = init_random,
@@ -211,7 +211,7 @@ static ga_seed_pool_t seed_pool = {
     .seeds = seeds
 };
 
-//===================================================================================
+//==========================  MAIN =============================
 
 int main(void) {
     ga_t *ga = NULL;
@@ -257,13 +257,15 @@ int main(void) {
     };
 
     hpo_problem_init(&problem, 777777ULL);
-
+    
+    //create
     status = ga_create(100, &methods, &config, &params, &seed_pool, &ga);
     if (status != GA_OK) {
         fprintf(stderr, "ga_create error: %s\n", ga_strerror(status));
         return EXIT_FAILURE;
     }
-
+    
+    //init
     status = ga_init(ga, &init_ctx);
     if (status != GA_OK) {
         fprintf(stderr, "ga_init error: %s\n", ga_strerror(status));
@@ -289,6 +291,7 @@ int main(void) {
         fprintf(stderr, "Warning: unable to write hpo_baseline.csv\n");
     }
 
+    //run
     size_t pipeline_count = sizeof(pipeline) / sizeof(pipeline[0]);
     const size_t target_gens[HPO_NUM_PHASES] = {1, 20, 60, 180};
     const char *snap_files[HPO_NUM_PHASES] = {
@@ -343,7 +346,7 @@ int main(void) {
     ga_info(ga);
 
     ga_destroy(ga);
-
+    //report
     printf("=== HPO Heterogeneous (genes: %zu [BOOL/INT/UINT/DOUBLE]) ===\n",
            config.length);
     print_hyperparams("Baseline no opt", &baseline_hp, &baseline_eval);
