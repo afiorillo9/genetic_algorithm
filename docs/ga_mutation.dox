@@ -1,0 +1,62 @@
+/**
+ * @page ga_mutation_module Mutation Operators Module (`ga_mutation`)
+ * @brief Architectural guide, mutation semantics, edge cases, and verification
+ *        strategy for `ga_mutation.h` and `ga_mutation.c`.
+ *
+ * @section ga_mutation_overview Overview
+ * The `ga_mutation` module provides stochastic chromosome perturbation
+ * operators conforming to the engine's polymorphic `ga_mutation_f` signature:
+ * - **Uniform Random Resetting (`ga_mutation_urr`):** Per-locus mutation that
+ *   re-samples triggered genes uniformly within their `[min, max]` boundaries
+ *   according to each locus's `gene_type_t`.
+ * - **Swap / Permutation Mutation (`ga_mutation_permutation`):** Per-locus
+ *   mutation for ordering/permutation genomes that swaps locus `i` with a
+ *   uniformly sampled index `pos` in `[i, config->length - 1]`.
+ * - **Inversion Mutation (`ga_mutation_inversion`):** Chromosome-level
+ *   mutation that draws two cut indices `i` and `j` in `[0, config->length - 1]`
+ *   and reverses the sub-segment `[min(i, j), max(i, j)]` in place.
+ *
+ * @section ga_mutation_architecture Architecture & Execution Flow
+ * 1. **Validation:**
+ *    - All three operators check `ch == NULL || config == NULL` and return
+ *      `GA_ERR_NULL_POINTER`.
+ *    - `ga_mutation_inversion` additionally checks `config->length <= 1`,
+ *      `mutation_rate < 0.0`, and `mutation_rate > 1.0`, returning
+ *      `GA_ERR_INVALID_PARAM`.
+ * 2. **Context Resolution (`ga_mutation_ctx_t`):**
+ *    - If `user_data` is `NULL` (or any individual field is `NULL`), the
+ *      operator falls back to `prng_dispatch_default`, `prng_range_d`, and a
+ *      local seed initialized with `prng_random_seed()`.
+ *    - Supplying `ctx->dispatcher`, `ctx->prng_double`, and `ctx->seed` ensures
+ *      deterministic, reproducible mutation trajectories.
+ * 3. **Mutation Counting (`mutation_count`):**
+ *    - All operators accumulate (`*mutation_count += mc`) the number of actual
+ *      modifications performed during the call (in `ga_mutation_permutation`,
+ *      a self-swap `pos == i` is not counted; in `ga_mutation_inversion`, a
+ *      degenerate draw `i == j` is not counted).
+ *
+ * @section ga_mutation_invariants Invariants & Edge Cases
+ * - **Accumulator semantics:** `mutation_count` is incremented rather than
+ *   overwritten (`*mutation_count += mc`) and is assumed to reference a valid
+ *   `size_t` counter.
+ * - **Type dispatch safety in URR:** If `prng_dispatcher(config->specs[i].type)`
+ *   returns `NULL` (e.g., an unsupported or invalid `gene_type_t`),
+ *   `ga_mutation_urr` aborts immediately with `GA_ERR_INVALID_PARAM`.
+ * - **Permutation preservation:** `ga_mutation_permutation` and
+ *   `ga_mutation_inversion` operate exclusively via `gene_swap`, preserving
+ *   any permutation invariant without auxiliary memory allocation.
+ *
+ * @section ga_mutation_testing Verification Focus
+ * - **Null & range guards:** Test isolated `NULL` pointers (`ch`, `config`),
+ *   invalid `mutation_rate` (`< 0.0`, `> 1.0`), `config->length <= 1` in
+ *   inversion, and `config->length == 0` in URR/permutation.
+ * - **Context combinations:** Cover `user_data == NULL` and all combinations
+ *   of `(dispatcher, prng_double, seed)` in `ga_mutation_ctx_t`.
+ * - **Branch & boundary paths:**
+ *   - `ga_mutation_urr`: `rate <= mutation_rate` true/false, valid gene types,
+ *     and `prng_func == NULL` returning `GA_ERR_INVALID_PARAM`.
+ *   - `ga_mutation_permutation`: `pos == i` (no-op swap, `mc` unchanged) vs.
+ *     `pos != i` (swap executed, `mc` incremented).
+ *   - `ga_mutation_inversion`: `r > mutation_rate`, `i == j`, `i < j`, and
+ *     `i > j` (index swap branch) across odd and even sub-segment lengths.
+ */

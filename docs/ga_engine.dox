@@ -1,0 +1,88 @@
+/**
+ * @page ga_engine_module Core GA Engine Module (`ga_engine`)
+ * @brief Architectural guide, memory layout, pipeline orchestration, and
+ *        verification strategy for `ga_engine.h` and `ga_engine.c`.
+ *
+ * @section ga_engine_overview Overview
+ * The `ga_engine` module is the central orchestrator of the Genetic Algorithm
+ * framework. It decouples problem representation and genetic operators from
+ * lifecycle, memory allocation, and generational execution:
+ * - **Transactional Lifecycle (`ga_create`, `ga_destroy`):** Validates inputs,
+ *   allocates contiguous buffers via the injectable allocator, deep-copies
+ *   configuration metadata, and rolls back partial allocations cleanly on error.
+ * - **Contiguous Double-Buffered Population (`ga_population_t`):** Stores both
+ *   current and offspring generations and their aligned fitness arrays inside a
+ *   single heap block, enabling $O(1)$ generational transitions via pointer
+ *   swapping in `ga_survivor_selection`.
+ * - **Composable Execution Pipeline (`ga_run`, `GA_PIPELINE_DEFAULT`):**
+ *   Executes configurable sequences of `ga_step_f` callbacks per generation and
+ *   appends summary statistics via `ga_update_history`.
+ * - **Resizable History Arena (`ga_history_grow`, `ga_update_history`):**
+ *   Maintains 4 parallel metric series (`max`, `min`, `mean`, `std_dev`) inside
+ *   a single contiguous `double` block that expands safely with `ga_realloc`
+ *   and backward `memmove` relocation.
+ *
+ * @section ga_engine_memory Memory Layout & Double Buffering
+ * 1. **Population Arena (`ga_population_init`):**
+ *    Allocates a single contiguous block `pop.block` of size:
+ *    $$2 \cdot (\text{pop\_size} \cdot \text{ch\_length}) \cdot \text{sizeof}(\text{gene\_t}) + 2 \cdot \text{pop\_size} \cdot \text{sizeof}(\text{double})$$
+ *    partitioned sequentially into:
+ *    - `chromosomes`: active population (`pop_size * ch_length` genes).
+ *    - `new_gen`: offspring staging buffer (`pop_size * ch_length` genes).
+ *    - `fitness_scores`: active fitness values (`pop_size` doubles).
+ *    - `new_fitness_scores`: offspring fitness staging array (`pop_size` doubles).
+ *    Overflow checks guard every multiplication and addition against `SIZE_MAX`
+ *    (`GA_ERR_OVERFLOW`).
+ * 2. **Zero-Copy Generation Transition (`ga_survivor_selection`):**
+ *    After `methods.survivor_selection` populates `new_gen` and updates
+ *    fitness state, `ga_survivor_selection` swaps `pop.chromosomes` with
+ *    `pop.new_gen` and `pop.fitness_scores` with `pop.new_fitness_scores` in
+ *    $O(1)$ without moving chromosome data.
+ * 3. **History Arena (`ga_history_grow` & `ga_history_bind_views`):**
+ *    Stores `GA_HISTORY_METRICS_COUNT` (`4`) contiguous sub-arrays (`max`,
+ *    `min`, `mean`, `std_dev`) of length `capacity` in `history.block`. When
+ *    grown from `old_capacity` to `new_capacity`, existing slices are shifted
+ *    in reverse order (`std_dev`, `mean`, `min`, `max`) via `memmove` before
+ *    rebinding view pointers.
+ *
+ * @section ga_engine_pipeline Pipeline Stages & Execution Semantics
+ * The default pipeline (`GA_PIPELINE_DEFAULT`) executes five stages per
+ * generation followed by `ga_update_history`:
+ * 1. `ga_parent_selection`: Invokes `methods.parent_selection` to fill
+ *    `params.parent_selection_indices` (sized in `ga_params_init` as an even
+ *    integer $\ge 2$ derived from `population_size * parent_selection_rate`).
+ * 2. `ga_crossover`: Pairs consecutive selected parents `(i, i + 1)` and
+ *    writes offspring pairs into `pop.new_gen` via `methods.crossover`.
+ * 3. `ga_mutation`: Mutates each offspring in `pop.new_gen` in place via
+ *    `methods.mutation`, accumulating `history.mutation_count`.
+ * 4. `ga_survivor_selection`: Constructs the surviving generation and swaps
+ *    the double buffers.
+ * 5. `ga_fitness`: Evaluates all individuals in `pop.chromosomes`, updates
+ *    `pop.fitness_scores`, and records `history.best_fitness_index`.
+ *
+ * @section ga_engine_invariants Invariants & Edge Cases
+ * - **Even parent selection count:** `ga_params_init` rounds odd counts up
+ *   (`count += (count & 1U)`) and clamps `0` to `2U` so `ga_crossover` always
+ *   receives complete parent pairs when `parent_selection_size` is unchanged.
+ * - **Custom vs. default pipeline (`ga_run`):** Passing `pipeline == NULL`
+ *   executes `GA_PIPELINE_DEFAULT` (5 steps); passing a custom array executes
+ *   `pipeline_size` steps using each entry's `(exec, ctx)` pair.
+ * - **Diagnostic exclusion:** `ga_info` is wrapped in `LCOV_EXCL_START` /
+ *   `LCOV_EXCL_STOP` as a stdout formatting helper.
+ *
+ * @section ga_engine_testing Verification Focus
+ * - **Transactional creation & fault injection:** Test `ga_validate_create_args`
+ *   (`NULL` pointers, zero sizes, out-of-range rates), integer overflow guards
+ *   in `ga_population_init` (`GA_ERR_OVERFLOW`), and sequential allocation
+ *   failures (`ga_calloc`, `ga_malloc`, `ga_realloc`) verifying rollback via
+ *   `ga_destroy`.
+ * - **Stage runners & boundary conditions:** Test each pipeline wrapper
+ *   (`ga_init`, `ga_fitness`, `ga_parent_selection`, `ga_crossover`,
+ *   `ga_mutation`, `ga_survivor_selection`) for `NULL` checks, invalid
+ *   parameters, callback error propagation, odd `parent_selection_size` break
+ *   in `ga_crossover`, and buffer pointer swaps.
+ * - **History growth & statistics:** Verify `ga_history_bind_views` with
+ *   `NULL`/zero capacity, `ga_history_grow` overflow and multi-resize `memmove`
+ *   preservation, and `ga_update_history` (`GA_ERR_OUT_OF_BOUNDS` when
+ *   `count >= capacity`, min/max/mean/std_dev accuracy).
+ */

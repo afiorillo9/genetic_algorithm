@@ -1,0 +1,50 @@
+/**
+ * @page chromosome_module Chromosome Configuration Module (`chromosome`)
+ * @brief Architectural guide, heterogeneous genome layout, memory ownership,
+ *        and verification focus for `chromosome.h`.
+ *
+ * @section chromosome_overview Overview
+ * The `chromosome` module defines the structural metadata (`ch_config_t`) used
+ * across the Genetic Algorithm engine to describe chromosome length and
+ * per-locus allele specifications (`gene_specs_t`). By pairing an explicit
+ * `length` with a locus-indexed array of `gene_specs_t`, the engine supports
+ * both homogeneous and heterogeneous genomes within flat, contiguous `gene_t`
+ * buffers.
+ *
+ * @section chromosome_structure Data Layout & Memory Footprint
+ * - **Configuration Blueprint (`ch_config_t`):**
+ *   - `length`: Number of genes (loci) per chromosome.
+ *   - `specs`: Pointer to an array of `length` `gene_specs_t` entries
+ *     specifying each locus's runtime type (`gene_type_t`), lower bound
+ *     (`min`), upper bound (`max`), and step granularity (`step`).
+ * - **Contiguous Individual Representation:**
+ *   - A chromosome instance is stored as a contiguous `gene_t[ch_config.length]`
+ *     slice (or indexed via `ga_get_chromosome` inside a flat population
+ *     arena of `pop_size * length` elements).
+ * - **Footprint Helper (`ch_sizeof`):**
+ *   - Computes the combined byte footprint of the header structure and its
+ *     specification array:
+ *     $$\text{sizeof}(\text{ch\_config\_t}) + \text{ch\_config->length} \cdot \text{sizeof}(\text{gene\_specs\_t})$$
+ *   - Returns `0` defensively when `ch_config == NULL`.
+ *
+ * @section chromosome_invariants Ownership & Invariants
+ * - **Deep Copy on Engine Creation:** When passed to `ga_create`,
+ *   `ga_config_init` allocates an internal `gene_specs_t` buffer via
+ *   `ga_calloc` and copies `ch_config->specs`, decoupling the engine's
+ *   lifetime from caller-owned stack or heap specification arrays.
+ * - **Cleanup:** Engine-owned configurations are released by
+ *   `ga_config_destroy` (invoked by `ga_destroy`), which frees `specs` and
+ *   resets the pointer to `NULL`.
+ * - **Preconditions:** Operators consuming `ch_config_t` require `specs` to
+ *   reference at least `length` valid `gene_specs_t` entries whenever
+ *   `length > 0`.
+ *
+ * @section chromosome_testing Verification Focus
+ * - **Null & length boundaries in `ch_sizeof`:** Verify `ch_config == NULL`
+ *   returns `0`, `length == 0` returns `sizeof(ch_config_t)`, and `length > 0`
+ *   matches `sizeof(ch_config_t) + length * sizeof(gene_specs_t)`.
+ * - **Heterogeneous layouts:** Exercise mixed-type `specs` arrays
+ *   (`TYPE_BOOL`, `TYPE_INT`, `TYPE_UINT`, `TYPE_DOUBLE`) across `ga_init`,
+ *   `ga_crossover`, and `ga_mutation` to confirm per-locus type and bound
+ *   isolation.
+ */

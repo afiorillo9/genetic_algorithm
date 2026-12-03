@@ -1,0 +1,64 @@
+/**
+ * @page ga_init_module Chromosome Initialization Module (`ga_init`)
+ * @brief Architectural guide, seeding strategies, invariants, and verification
+ *        focus for `ga_init.h` and `ga_init.c`.
+ *
+ * @section ga_init_overview Overview
+ * The `ga_init` module provides population seeding routines and a polymorphic
+ * allele constructor for the Genetic Algorithm engine:
+ * - **Uniform random initialization (`init_random`):** Populates each locus
+ *   `i` in `[0, ch_config->length)` by invoking `gene_init` against
+ *   `ch_config->specs[i]` using a type-dispatched PRNG.
+ * - **Permutation initialization (`init_permutation`):** Fills loci
+ *   `0 .. length - 1` with integer-encoded alleles via `i_to_gene` and applies
+ *   an in-place Fisher–Yates shuffle via `gene_swap`.
+ * - **Integer-to-gene helper (`i_to_gene`):** Packs an `int64_t` into a
+ *   zero-initialized `gene_t` according to a runtime `gene_type_t` tag.
+ *
+ * @section ga_init_architecture Architecture & Execution Flow
+ * 1. **Validation:**
+ *    - `init_random` checks `chromosome == NULL || ch_config == NULL` and
+ *      returns `GA_ERR_NULL_POINTER`.
+ *    - `init_permutation` checks `chromosome == NULL || ch_config == NULL ||
+ *      ch_config->specs == NULL` (`GA_ERR_NULL_POINTER`) and verifies
+ *      `ch_config->length >= 1` (`GA_ERR_INVALID_PARAM`).
+ * 2. **PRNG Context Resolution (`ga_init_ctx_t`):**
+ *    - Both initializers default to a local seed initialized via
+ *      `prng_random_seed()`.
+ *    - `init_random` resolves `dispatcher` (`ctx->dispatcher` or
+ *      `prng_dispatch_default`) and `seed_ptr` (`ctx->seed_ptr` or `&seed`),
+ *      then delegates per-locus sampling to `gene_init`.
+ *    - `init_permutation` resolves `prng_range` (`ctx->prng_range` or
+ *      `prng_range_u64`) and `seed_ptr` (`ctx->seed_ptr` or `&seed`).
+ * 3. **In-Place Permutation Shuffling:**
+ *    - After writing `i_to_gene(ch_config->specs[i].type, (int)i)` at each
+ *      locus `i`, `init_permutation` iterates `i` from `0` to `length - 2`,
+ *      draws `index` in `[i, length - 1]`, and swaps `chromosome[i]` with
+ *      `chromosome[index]` whenever `index != i`.
+ *
+ * @section ga_init_invariants Invariants & Edge Cases
+ * - **Zero-initialized `gene_t` return (`i_to_gene`):** `ret` is always
+ *   zero-initialized (`{0}`) before writing the active union member (`val_b`,
+ *   `val_i64`, `val_u64`, or `val_d`); unknown `gene_type_t` values hit the
+ *   `default` branch and return a zeroed `gene_t`.
+ * - **Boolean parity truncation:** Passing `TYPE_BOOL` to `i_to_gene` masks
+ *   `val & 1`; therefore `init_permutation` requires non-boolean integer/real
+ *   locus types (`TYPE_INT`, `TYPE_UINT`, `TYPE_DOUBLE`) to preserve distinct
+ *   elements across `[0, length)`.
+ * - **Single-element permutation (`length == 1`):** Valid; the Fisher–Yates
+ *   loop `i < length - 1` executes zero iterations and leaves `[0]` intact.
+ * - **Zero-length random chromosome (`length == 0`):** In `init_random`, the
+ *   loop executes zero iterations and returns `GA_OK`.
+ *
+ * @section ga_init_testing Verification Focus
+ * - **Null & length guards:** Test isolated `NULL` pointers (`chromosome`,
+ *   `ch_config`, and `ch_config->specs` in `init_permutation`), `length == 0`
+ *   in both initializers, and `length == 1` in `init_permutation`.
+ * - **Context combinations:** Verify `user_data == NULL` and all combinations
+ *   of `(dispatcher / prng_range, seed_ptr)` in `ga_init_ctx_t` for both
+ *   `init_random` and `init_permutation`.
+ * - **Type & swap branches:** Cover all `gene_type_t` cases (`TYPE_BOOL`,
+ *   `TYPE_INT`, `TYPE_UINT`, `TYPE_DOUBLE`, and invalid `default`) in
+ *   `i_to_gene`, plus both `index == i` (no swap) and `index != i` (swap)
+ *   branches in `init_permutation`.
+ */
