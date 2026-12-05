@@ -55,7 +55,7 @@
 #define TSP_CITIES 12
 #define TSP_PERM_LEN (TSP_CITIES - 1)
 #define TSP_BF_MAX_CITIES 13
-#define TSP_DOT_PATH "examples/tsp/tsp_solution.dot"
+#define TSP_DOT_PATH "examples/tsp/output/tsp_solution.dot"
 
 typedef struct {
     const double *dist;
@@ -326,112 +326,92 @@ static bool tsp_tour_equal(const size_t *a, const size_t *b, size_t n) {
     return forward || backward;
 }
 
-static void tsp_write_dot(const char *path, const tsp_problem_t *prob,
-                          const tsp_solution_t *ga_sol,
-                          const tsp_bf_result_t *bf_res, bool have_ga,
-                          bool have_bf) {
+typedef enum {
+    TSP_DOT_MODE_GA_ONLY,
+    TSP_DOT_MODE_BF_ONLY,
+    TSP_DOT_MODE_BOTH,        /* GA on top, BF underneath, faded */
+} tsp_dot_mode_t;
+
+static void tsp_write_dot_mode(const char *path,
+                               const tsp_problem_t *prob,
+                               const tsp_solution_t *ga_sol,
+                               const tsp_bf_result_t *bf_res,
+                               tsp_dot_mode_t mode) {
     FILE *f = fopen(path, "w");
     if (f == NULL) {
-        fprintf(stderr, "warning: could not open '%s' for writing\n", path);
+        fprintf(stderr, "warning: could not open '%s'\n", path);
         return;
     }
 
-    bool same_tour = have_ga && have_bf &&
-                     tsp_tour_equal(ga_sol->tour, bf_res->best_tour,
-                                    prob->num_cities);
+    bool show_ga = (mode == TSP_DOT_MODE_GA_ONLY) || (mode == TSP_DOT_MODE_BOTH);
+    bool show_bf = (mode == TSP_DOT_MODE_BF_ONLY) || (mode == TSP_DOT_MODE_BOTH);
+
+    /* Colors depend on mode. */
+    const char *ga_color = TSP_COLOR_GA_TOUR;        /* red */
+    const char *bf_color = (mode == TSP_DOT_MODE_BOTH)
+                               ? "#98df8a"          /* faded green for BOTH */
+                               : TSP_COLOR_BF_TOUR; /* vivid green otherwise */
 
     fprintf(f,
-            "// TSP solution export\n"
-            "// Render with: circo -Tpng %s -o tsp_solution.png\n"
-            "//         or: neato -Tpng %s -o tsp_solution.png\n"
-            "graph tsp {\n"
-            "    layout=circo;\n"          
+            "digraph tsp {\n"
+            "    layout=fdp;\n"
             "    overlap=false;\n"
-            "    sep=0.6;\n"               
-            "    esep=0.4;\n"              
+            "    sep=0.6;\n"
+            "    esep=0.4;\n"
             "    splines=true;\n"
-            "    outputorder=edgesfirst;\n" 
+            "    outputorder=edgesfirst;\n"
+            "    rankdir=LR;\n"
             "    node [shape=circle, style=filled, fillcolor=\"%s\",\n"
             "          fontcolor=\"%s\", fontname=\"Helvetica\", width=0.6,\n"
             "          fixedsize=true];\n"
             "    edge [fontname=\"Helvetica\", fontsize=9];\n"
-            "    label=\"TSP %zu cities\\nGA tour (red)  |  "
-            "BF tour (green)%s\";\n"
+            "    label=\"TSP %zu cities — %s\";\n"
             "    labelloc=t;\n\n",
-            path, path, TSP_COLOR_NODE, TSP_COLOR_NODE_FONT, prob->num_cities,
-            same_tour ? "  — same tour (reversed)" : "");
+            TSP_COLOR_NODE, TSP_COLOR_NODE_FONT, prob->num_cities,
+            (mode == TSP_DOT_MODE_GA_ONLY) ? "GA tour (red)"
+            : (mode == TSP_DOT_MODE_BF_ONLY) ? "BF tour (green)"
+            : "GA (red) vs BF (faded green)");
 
     for (size_t i = 0; i < prob->num_cities; i++) {
         fprintf(f, "    C%zu [label=\"%zu\"];\n", i, i);
     }
     fprintf(f, "\n");
 
-    bool ga_edge[TSP_CITIES][TSP_CITIES] = {{0}};
-    bool bf_edge[TSP_CITIES][TSP_CITIES] = {{0}};
-
-    if (have_ga) {
-        for (size_t i = 0; i < prob->num_cities; i++) {
-            size_t u = ga_sol->tour[i];
-            size_t v = ga_sol->tour[(i + 1) % prob->num_cities];
-            ga_edge[u][v] = ga_edge[v][u] = true;
-        }
-    }
-    if (have_bf) {
+    /* --- BF first, so it renders UNDER the GA in BOTH mode --- */
+    if (show_bf) {
         for (size_t i = 0; i < prob->num_cities; i++) {
             size_t u = bf_res->best_tour[i];
             size_t v = bf_res->best_tour[(i + 1) % prob->num_cities];
-            bf_edge[u][v] = bf_edge[v][u] = true;
-        }
-    }
-
-    for (size_t u = 0; u < prob->num_cities; u++) {
-        for (size_t v = u + 1; v < prob->num_cities; v++) {
-            if (ga_edge[u][v] || bf_edge[u][v]) continue;
-            fprintf(f,
-                    "    C%zu -- C%zu [color=\"%s\", penwidth=0.4];\n", u, v,
-                    TSP_COLOR_BG_EDGE);
-        }
-    }
-    fprintf(f, "\n");
-
-    // BF edges (green)
-    if (have_bf) {
-        for (size_t u = 0; u < prob->num_cities; u++) {
-            for (size_t v = u + 1; v < prob->num_cities; v++) {
-                if (!bf_edge[u][v] || ga_edge[u][v]) continue;
+            double d = tsp_edge_cost(prob, u, v);
+            if (mode == TSP_DOT_MODE_BOTH) {
                 fprintf(f,
-                        "    C%zu -- C%zu [color=\"%s\", penwidth=2.5, "
-                        "label=\"BF\"];\n",
-                        u, v, TSP_COLOR_BF_TOUR);
+                        "    C%zu -> C%zu [color=\"%s\", penwidth=1.5, "
+                        "label=\"%.1f (BF)\"];\n",
+                        u, v, bf_color, d);
+            } else {
+                fprintf(f,
+                        "    C%zu -> C%zu [color=\"%s\", penwidth=2.5, "
+                        "style=dashed, label=\"%.1f\"];\n",
+                        u, v, bf_color, d);
             }
         }
     }
 
-    // GA edges (red)
-    if (have_ga) {
-        bool drawn[TSP_CITIES][TSP_CITIES] = {{0}};
+    /* --- GA on top, always solid and thick --- */
+    if (show_ga) {
         for (size_t i = 0; i < prob->num_cities; i++) {
             size_t u = ga_sol->tour[i];
             size_t v = ga_sol->tour[(i + 1) % prob->num_cities];
-            size_t lo = (u < v) ? u : v;
-            size_t hi = (u < v) ? v : u;
-            if (drawn[lo][hi]) continue;
-            drawn[lo][hi] = true;
             double d = tsp_edge_cost(prob, u, v);
-            bool both = have_bf && bf_edge[lo][hi];
             fprintf(f,
-                    "    C%zu -- C%zu [color=\"%s\", stype=dasched, penwidth=2.5, "
-                    "label=\"%.1f%s\"];\n",
-                    lo, hi, TSP_COLOR_GA_TOUR, d,
-                    both ? " (GA+BF)" : "");
+                    "    C%zu -> C%zu [color=\"%s\", penwidth=3.0, "
+                    "label=\"%.1f (GA)\"];\n",
+                    u, v, ga_color, d);
         }
     }
 
     fprintf(f, "}\n");
     fclose(f);
-    printf("\nGraphviz export: '%s' (render with: circo -Tpng %s -o "
-           "tsp_solution.png)\n",
-           path, path);
 }
 
 
@@ -452,7 +432,7 @@ static void print_tour_line(const char *label, const size_t *tour, size_t n,
 
 
 // ============================ MAIN =================================== 
-
+#define TSP_PATH "examples/tsp/output/"
 
 int main(void) {
     struct timespec ga_start, ga_end;
@@ -507,13 +487,32 @@ int main(void) {
     tsp_bf_result_t bf = tsp_bruteforce(&tsp_problem);
     clock_gettime(CLOCK_MONOTONIC, &bf_end);
 
+    /* Emit three files. */
+    if (ga_best.index != SIZE_MAX) {
+     tsp_write_dot_mode(TSP_PATH "tsp_solution_ga.dot", &tsp_problem, &ga_best, &bf,
+                       TSP_DOT_MODE_GA_ONLY);
+    }
+    if (bf.ran) {
+        tsp_write_dot_mode(TSP_PATH "tsp_solution_bf.dot", &tsp_problem, &ga_best, &bf,
+                       TSP_DOT_MODE_BF_ONLY);
+    }
+    if (ga_best.index != SIZE_MAX && bf.ran) {
+        tsp_write_dot_mode(TSP_PATH "tsp_solution.dot", &tsp_problem, &ga_best, &bf,
+                        TSP_DOT_MODE_BOTH);
+    }
+
+    printf("\nRendered exports:\n"
+       "  dot -Tpng tsp_solution_ga.dot -o tsp_solution_ga.png\n"
+       "  dot -Tpng tsp_solution_bf.dot -o tsp_solution_bf.png\n"
+       "  dot -Tpng tsp_solution.dot    -o tsp_solution.png\n");
+
     double ga_total_ms = elapsed_ms(&ga_start, &ga_end);
     double ga_run_ms = elapsed_ms(&run_start, &run_end);
     double bf_ms = elapsed_ms(&bf_start, &bf_end);
 
     //dot file
-    tsp_write_dot(TSP_DOT_PATH, &tsp_problem, &ga_best, &bf,
-                  ga_best.index != SIZE_MAX, bf.ran);
+    tsp_write_dot_mode(TSP_DOT_PATH, &tsp_problem, &ga_best, &bf,
+                  TSP_DOT_MODE_BOTH);
 
     //report
     printf("\n"

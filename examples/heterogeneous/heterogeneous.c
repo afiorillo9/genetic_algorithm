@@ -287,7 +287,7 @@ int main(void) {
     };
     hpo_eval_result_t baseline_eval = train_and_evaluate(&problem, &baseline_hp);
 
-    if (export_hpo_curves_csv("examples/heterogeneous/hpo_baseline.csv", 0, &problem, &baseline_eval, &baseline_eval) != 0) {
+    if (export_hpo_curves_csv("examples/heterogeneous/output/hpo_baseline.csv", 0, &problem, &baseline_eval, &baseline_eval) != 0) {
         fprintf(stderr, "Warning: unable to write hpo_baseline.csv\n");
     }
 
@@ -295,10 +295,10 @@ int main(void) {
     size_t pipeline_count = sizeof(pipeline) / sizeof(pipeline[0]);
     const size_t target_gens[HPO_NUM_PHASES] = {1, 20, 60, 180};
     const char *snap_files[HPO_NUM_PHASES] = {
-        "examples/heterogeneous/hpo_phase_1.csv",
-        "examples/heterogeneous/hpo_phase_2.csv",
-        "examples/heterogeneous/hpo_phase_3.csv",
-        "examples/heterogeneous/hpo_phase_4.csv"
+        "examples/heterogeneous/output/hpo_phase_1.csv",
+        "examples/heterogeneous/output/hpo_phase_2.csv",
+        "examples/heterogeneous/output/hpo_phase_3.csv",
+        "examples/heterogeneous/output/hpo_phase_4.csv"
     };
     hpo_hyperparams_t phase_hps[HPO_NUM_PHASES];
     hpo_eval_result_t phase_evals[HPO_NUM_PHASES];
@@ -338,7 +338,7 @@ int main(void) {
         best_idx = ga->history.best_fitness_index;
     }
 
-    if (export_hpo_phases_summary_csv("examples/heterogeneous/hpo_phases_summary.csv", HPO_NUM_PHASES,
+    if (export_hpo_phases_summary_csv("examples/heterogeneous/output/hpo_phases_summary.csv", HPO_NUM_PHASES,
                                       target_gens, phase_fitness, phase_hps, phase_evals) != 0) {
         fprintf(stderr, "Warning: unable to write hpo_phases_summary.csv\n");
     }
