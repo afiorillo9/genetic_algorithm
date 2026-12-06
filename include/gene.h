@@ -41,6 +41,14 @@
 #include <stdbool.h>
 #include <stdlib.h>
 
+
+/**
+ * @brief 
+ */
+#define X(id, type, prefix, format) typedef type gene_##prefix_t;\
+  PRNG_TYPE_DEFINITION_PARAM
+#undef X
+
 /**
  * @brief Numerical tolerance used when comparing `double` genes and
  * specifications for equality.

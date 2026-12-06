@@ -18,6 +18,9 @@ EX_TSP_BIN = $(BINDIR)/examples/tsp
 EX_HETEROGENEOUS_SRC = examples/heterogeneous/heterogeneous.c
 EX_HETEROGENEOUS_BIN = $(BINDIR)/examples/heterogeneous
 
+EX_GP_SRC = examples/genetic_programming/genetic_programming.c
+EX_GP_BIN = $(BINDIR)/examples/genetic_programming
+
 # Final executable path inside bin/
 TARGET = $(BINDIR)/$(TARGET_NAME)
 
@@ -41,7 +44,8 @@ TEST_SRCS = $(filter-out $(UNITYDIR)/%, $(wildcard $(TESTDIR)/*.c $(TESTDIR)/**/
 # Generate test binary paths inside bin/
 TEST_TARGETS = $(patsubst $(TESTDIR)/%.c, $(BINDIR)/%, $(TEST_SRCS))
 
-.PHONY: all clean run test knapsack run-knapsack tsp run-tsp heterogeneous run-heterogeneous format coverage
+.PHONY: all clean run test knapsack run-knapsack tsp run-tsp heterogeneous run-heterogeneous gp run-gp format coverage
+
 
 all: $(TARGET)
 
@@ -125,6 +129,18 @@ heterogeneous: $(EX_HETEROGENEOUS_BIN)
 run-heterogeneous: heterogeneous
 	@echo "--- Running Heterogeneous example ---"
 	./$(EX_HETEROGENEOUS_BIN)
+
+# Compile and run the Genetic Programming example
+$(EX_GP_BIN): $(EX_GP_SRC) $(OBJS) | $(BINDIR)
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) $< $(OBJS) -o $@ $(LDFLAGS)
+
+gp: $(EX_GP_BIN)
+
+run-gp: gp
+	@echo "--- Running Genetic Programming example ---"
+	./$(EX_GP_BIN)
+
 
 # Format code with clang-format (Google style)
 format:
