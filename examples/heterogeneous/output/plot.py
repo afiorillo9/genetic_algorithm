@@ -4,7 +4,7 @@ import os
 import pandas as pd
 import matplotlib.pyplot as plt
 
-BASE_DIR = "examples/heterogeneous"
+BASE_DIR = "."
 SUMMARY_CSV = f"{BASE_DIR}/hpo_phases_summary.csv"
 OUTPUT_PNG = f"{BASE_DIR}/hpo_storytelling.png"
 

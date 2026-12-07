@@ -1,0 +1,41 @@
+digraph tsp {
+    layout=fdp;
+    overlap=false;
+    sep=0.6;
+    esep=0.4;
+    splines=true;
+    outputorder=edgesfirst;
+    rankdir=LR;
+    node [shape=circle, style=filled, fillcolor="#1f77b4",
+          fontcolor="#ffffff", fontname="Helvetica", width=0.6,
+          fixedsize=true];
+    edge [fontname="Helvetica", fontsize=9];
+    label="TSP 12 cities — GA tour (red)";
+    labelloc=t;
+
+    C0 [label="0"];
+    C1 [label="1"];
+    C2 [label="2"];
+    C3 [label="3"];
+    C4 [label="4"];
+    C5 [label="5"];
+    C6 [label="6"];
+    C7 [label="7"];
+    C8 [label="8"];
+    C9 [label="9"];
+    C10 [label="10"];
+    C11 [label="11"];
+
+    C0 -> C1 [color="#d62727", penwidth=3.0, label="12.0 (GA)"];
+    C1 -> C2 [color="#d62727", penwidth=3.0, label="10.0 (GA)"];
+    C2 -> C3 [color="#d62727", penwidth=3.0, label="15.0 (GA)"];
+    C3 -> C4 [color="#d62727", penwidth=3.0, label="11.0 (GA)"];
+    C4 -> C5 [color="#d62727", penwidth=3.0, label="9.0 (GA)"];
+    C5 -> C11 [color="#d62727", penwidth=3.0, label="9.0 (GA)"];
+    C11 -> C8 [color="#d62727", penwidth=3.0, label="8.0 (GA)"];
+    C8 -> C7 [color="#d62727", penwidth=3.0, label="8.0 (GA)"];
+    C7 -> C10 [color="#d62727", penwidth=3.0, label="9.0 (GA)"];
+    C10 -> C9 [color="#d62727", penwidth=3.0, label="10.0 (GA)"];
+    C9 -> C6 [color="#d62727", penwidth=3.0, label="8.0 (GA)"];
+    C6 -> C0 [color="#d62727", penwidth=3.0, label="14.0 (GA)"];
+}
