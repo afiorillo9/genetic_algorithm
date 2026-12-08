@@ -144,7 +144,7 @@ run-gp: gp
 
 # Format code with clang-format (Google style)
 format:
-	clang-format -style=google -i src/*.c include/*.h tests/*.c tests/*/*.c examples/knapsack/*.c
+	clang-format -style="{BasedOnStyle: Google, IndentWidth: 4, TabWidth: 4}" -i src/*.c include/*.h tests/*.c examples/knapsack/*.c examples/tsp/*.c examples/heterogeneous/*.c examples/genetic_programming/*.c
 	@echo "-> Code formatted according to Google style guidelines."
 
 # Generate the Code Coverage report (requires lcov installed: sudo apt install lcov)

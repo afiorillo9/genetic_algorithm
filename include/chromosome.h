@@ -43,9 +43,9 @@
  * specifications.
  */
 typedef struct ch_config_t {
-  size_t length;       /**< Number of genes (alleles) in the chromosome. */
-  gene_specs_t *specs; /**< Array of gene specifications defining bounds and
-                          types per locus. */
+    size_t length;       /**< Number of genes (alleles) in the chromosome. */
+    gene_specs_t* specs; /**< Array of gene specifications defining bounds and
+                            types per locus. */
 } ch_config_t;
 
 /**
@@ -55,7 +55,7 @@ typedef struct ch_config_t {
  * @return Total size in bytes including dynamic gene specifications, or `0` if
  * `ch_config` is `NULL`.
  */
-size_t ch_sizeof(const ch_config_t *ch_config);
+size_t ch_sizeof(const ch_config_t* ch_config);
 
 /** @} */
 

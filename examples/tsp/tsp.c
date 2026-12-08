@@ -42,15 +42,16 @@
 #include <stdlib.h>
 #include <time.h>
 
-#include "gene.h"
-#include "ga_init.h"
-#include "ga_parent_selection.h"
 #include "ga_crossover.h"
-#include "ga_mutation.h"
-#include "ga_survivor_selection.h"
 #include "ga_engine.h"
+#include "ga_init.h"
+#include "ga_mutation.h"
+#include "ga_parent_selection.h"
+#include "ga_survivor_selection.h"
+#include "gene.h"
 
-// ============================= DEFINITION PROBLEM =============================
+// ============================= DEFINITION PROBLEM
+// =============================
 
 #define TSP_CITIES 12
 #define TSP_PERM_LEN (TSP_CITIES - 1)
@@ -58,42 +59,50 @@
 #define TSP_DOT_PATH "examples/tsp/output/tsp_solution.dot"
 
 typedef struct {
-    const double *dist;
+    const double* dist;
     size_t num_cities;
 } tsp_problem_t;
 
 static const double tsp_dist[TSP_CITIES * TSP_CITIES] = {
     /*  0    1     2     3     4     5     6     7     8     9    10    11  */
-     0.0, 12.0, 18.0, 25.0, 30.0, 22.0, 14.0, 19.0, 27.0, 16.0, 21.0, 24.0,
-    12.0,  0.0, 10.0, 20.0, 28.0, 24.0, 16.0, 21.0, 23.0, 14.0, 19.0, 22.0,  /*  1 */
-    18.0, 10.0,  0.0, 15.0, 22.0, 19.0, 13.0, 17.0, 20.0, 11.0, 16.0, 18.0,  /*  2 */
-    25.0, 20.0, 15.0,  0.0, 11.0, 14.0, 18.0, 12.0, 16.0, 17.0, 13.0, 15.0,  /*  3 */
-    30.0, 28.0, 22.0, 11.0,  0.0,  9.0, 21.0, 15.0, 13.0, 20.0, 14.0, 12.0,  /*  4 */
-    22.0, 24.0, 19.0, 14.0,  9.0,  0.0, 17.0, 11.0, 10.0, 15.0, 12.0,  9.0,  /*  5 */
-    14.0, 16.0, 13.0, 18.0, 21.0, 17.0,  0.0, 12.0, 18.0,  8.0, 14.0, 19.0,  /*  6 */
-    19.0, 21.0, 17.0, 12.0, 15.0, 11.0, 12.0,  0.0,  8.0, 13.0,  9.0, 11.0,  /*  7 */
-    27.0, 23.0, 20.0, 16.0, 13.0, 10.0, 18.0,  8.0,  0.0, 16.0, 11.0,  8.0,  /*  8 */
-    16.0, 14.0, 11.0, 17.0, 20.0, 15.0,  8.0, 13.0, 16.0,  0.0, 10.0, 15.0,  /*  9 */
-    21.0, 19.0, 16.0, 13.0, 14.0, 12.0, 14.0,  9.0, 11.0, 10.0,  0.0,  7.0,  /* 10 */
-    24.0, 22.0, 18.0, 15.0, 12.0,  9.0, 19.0, 11.0,  8.0, 15.0,  7.0,  0.0,  /* 11 */
+    0.0,  12.0, 18.0, 25.0, 30.0, 22.0, 14.0, 19.0,
+    27.0, 16.0, 21.0, 24.0, 12.0, 0.0,  10.0, 20.0,
+    28.0, 24.0, 16.0, 21.0, 23.0, 14.0, 19.0, 22.0, /*  1 */
+    18.0, 10.0, 0.0,  15.0, 22.0, 19.0, 13.0, 17.0,
+    20.0, 11.0, 16.0, 18.0, /*  2 */
+    25.0, 20.0, 15.0, 0.0,  11.0, 14.0, 18.0, 12.0,
+    16.0, 17.0, 13.0, 15.0, /*  3 */
+    30.0, 28.0, 22.0, 11.0, 0.0,  9.0,  21.0, 15.0,
+    13.0, 20.0, 14.0, 12.0, /*  4 */
+    22.0, 24.0, 19.0, 14.0, 9.0,  0.0,  17.0, 11.0,
+    10.0, 15.0, 12.0, 9.0, /*  5 */
+    14.0, 16.0, 13.0, 18.0, 21.0, 17.0, 0.0,  12.0,
+    18.0, 8.0,  14.0, 19.0, /*  6 */
+    19.0, 21.0, 17.0, 12.0, 15.0, 11.0, 12.0, 0.0,
+    8.0,  13.0, 9.0,  11.0, /*  7 */
+    27.0, 23.0, 20.0, 16.0, 13.0, 10.0, 18.0, 8.0,
+    0.0,  16.0, 11.0, 8.0, /*  8 */
+    16.0, 14.0, 11.0, 17.0, 20.0, 15.0, 8.0,  13.0,
+    16.0, 0.0,  10.0, 15.0, /*  9 */
+    21.0, 19.0, 16.0, 13.0, 14.0, 12.0, 14.0, 9.0,
+    11.0, 10.0, 0.0,  7.0, /* 10 */
+    24.0, 22.0, 18.0, 15.0, 12.0, 9.0,  19.0, 11.0,
+    8.0,  15.0, 7.0,  0.0, /* 11 */
 };
 
-static tsp_problem_t tsp_problem = {.dist = tsp_dist,
-                                    .num_cities = TSP_CITIES};
+static tsp_problem_t tsp_problem = {.dist = tsp_dist, .num_cities = TSP_CITIES};
 
-static inline double tsp_edge_cost(const tsp_problem_t *prob, size_t u,
+static inline double tsp_edge_cost(const tsp_problem_t* prob, size_t u,
                                    size_t v) {
     return prob->dist[u * prob->num_cities + v];
 }
 
-
 /* ========================= FITNESS =================================== */
 
-double tsp_fitness(gene_t *chromosome, ch_config_t *ch_config,
-                   void *user_data) {
-    const tsp_problem_t *prob = (user_data != NULL)
-                                    ? (const tsp_problem_t *)user_data
-                                    : &tsp_problem;
+double tsp_fitness(gene_t* chromosome, ch_config_t* ch_config,
+                   void* user_data) {
+    const tsp_problem_t* prob =
+        (user_data != NULL) ? (const tsp_problem_t*)user_data : &tsp_problem;
     if (chromosome == NULL || ch_config == NULL || prob == NULL ||
         prob->dist == NULL) {
         return -DBL_MAX;
@@ -151,17 +160,15 @@ static ga_seed_t seeds[GA_SEED_COUNT] = {12345, 34567, 45678, 56789, 23456};
 static ga_seed_pool_t seed_pool = {.capacity = GA_SEED_COUNT, .seeds = seeds};
 
 static ga_pipeline_t pipeline[] = {
-    {ga_parent_selection, NULL},
-    {ga_crossover, NULL},
-    {ga_mutation, NULL},
-    {ga_survivor_selection, NULL},
+    {ga_parent_selection, NULL}, {ga_crossover, NULL},
+    {ga_mutation, NULL},         {ga_survivor_selection, NULL},
     {ga_fitness, &tsp_problem},
 };
 
 // ========================== TIMING ================================
 
-static double elapsed_ms(const struct timespec *start,
-                         const struct timespec *end) {
+static double elapsed_ms(const struct timespec* start,
+                         const struct timespec* end) {
     double sec = (double)(end->tv_sec - start->tv_sec);
     double nsec = (double)(end->tv_nsec - start->tv_nsec);
     return sec * 1000.0 + nsec / 1e6;
@@ -172,13 +179,13 @@ static double elapsed_ms(const struct timespec *start,
 typedef struct {
     double best_distance;
     uint64_t evaluated_tours;
-    size_t best_tour[TSP_CITIES];  
+    size_t best_tour[TSP_CITIES];
     bool ran;
 } tsp_bf_result_t;
 
-static void tsp_bf_permute(const tsp_problem_t *prob, size_t *perm,
+static void tsp_bf_permute(const tsp_problem_t* prob, size_t* perm,
                            size_t perm_len, size_t depth, double current_dist,
-                           size_t *best_perm, tsp_bf_result_t *res) {
+                           size_t* best_perm, tsp_bf_result_t* res) {
     if (depth == perm_len) {
         size_t last_city = (perm_len > 0) ? perm[perm_len - 1] : 0;
         double full_dist = current_dist + tsp_edge_cost(prob, last_city, 0);
@@ -211,7 +218,7 @@ static void tsp_bf_permute(const tsp_problem_t *prob, size_t *perm,
     }
 }
 
-static tsp_bf_result_t tsp_bruteforce(const tsp_problem_t *prob) {
+static tsp_bf_result_t tsp_bruteforce(const tsp_problem_t* prob) {
     tsp_bf_result_t res = {
         .best_distance = DBL_MAX,
         .evaluated_tours = 0ULL,
@@ -225,8 +232,8 @@ static tsp_bf_result_t tsp_bruteforce(const tsp_problem_t *prob) {
     }
 
     size_t perm_len = prob->num_cities - 1;
-    size_t *perm = malloc(perm_len * sizeof(size_t));
-    size_t *best_perm = malloc(prob->num_cities * sizeof(size_t));
+    size_t* perm = malloc(perm_len * sizeof(size_t));
+    size_t* best_perm = malloc(prob->num_cities * sizeof(size_t));
     if (perm == NULL || best_perm == NULL) {
         free(perm);
         free(best_perm);
@@ -239,7 +246,8 @@ static tsp_bf_result_t tsp_bruteforce(const tsp_problem_t *prob) {
     res.ran = true;
     tsp_bf_permute(prob, perm, perm_len, 0, 0.0, best_perm, &res);
 
-    for (size_t i = 0; i < prob->num_cities; i++) res.best_tour[i] = best_perm[i];
+    for (size_t i = 0; i < prob->num_cities; i++)
+        res.best_tour[i] = best_perm[i];
 
     free(perm);
     free(best_perm);
@@ -249,14 +257,14 @@ static tsp_bf_result_t tsp_bruteforce(const tsp_problem_t *prob) {
 // ===================== GA BEST EXTRACTION & DECODING ==============
 
 typedef struct {
-    size_t index;                  
-    double fitness; //fitness score = -distance
-    double total_distance;         
-    size_t tour[TSP_CITIES];      
+    size_t index;
+    double fitness;  // fitness score = -distance
+    double total_distance;
+    size_t tour[TSP_CITIES];
 } tsp_solution_t;
 
-static tsp_solution_t tsp_decode(const gene_t *chromosome,
-                                 const tsp_problem_t *prob) {
+static tsp_solution_t tsp_decode(const gene_t* chromosome,
+                                 const tsp_problem_t* prob) {
     tsp_solution_t sol = {0};
     sol.tour[0] = 0;
     for (size_t i = 0; i < prob->num_cities - 1; i++) {
@@ -274,7 +282,7 @@ static tsp_solution_t tsp_decode(const gene_t *chromosome,
     return sol;
 }
 
-static tsp_solution_t tsp_best_of(const ga_t *ga, const tsp_problem_t *prob) {
+static tsp_solution_t tsp_best_of(const ga_t* ga, const tsp_problem_t* prob) {
     tsp_solution_t best = {0};
     best.index = SIZE_MAX;
     best.fitness = -DBL_MAX;
@@ -288,27 +296,23 @@ static tsp_solution_t tsp_best_of(const ga_t *ga, const tsp_problem_t *prob) {
 
     if (best.index == SIZE_MAX) return best;
 
-    const gene_t *chrom = ga_get_chromosome(
-        ga->pop.chromosomes, ga->pop.size, ga->ch_config.length, best.index);
+    const gene_t* chrom = ga_get_chromosome(ga->pop.chromosomes, ga->pop.size,
+                                            ga->ch_config.length, best.index);
     tsp_solution_t decoded = tsp_decode(chrom, prob);
     decoded.index = best.index;
-    decoded.fitness = best.fitness;  /* engine's value, should match */
+    decoded.fitness = best.fitness; /* engine's value, should match */
     return decoded;
 }
 
-
 // ===================== GRAPHVIZ EXPORT ===============================
 
-
-
-#define TSP_COLOR_GA_TOUR   "#d62727"
-#define TSP_COLOR_BF_TOUR   "#2ca02c"
-#define TSP_COLOR_BG_EDGE   "#d0d0d0"
-#define TSP_COLOR_NODE      "#1f77b4"
+#define TSP_COLOR_GA_TOUR "#d62727"
+#define TSP_COLOR_BF_TOUR "#2ca02c"
+#define TSP_COLOR_BG_EDGE "#d0d0d0"
+#define TSP_COLOR_NODE "#1f77b4"
 #define TSP_COLOR_NODE_FONT "#ffffff"
 
-
-static bool tsp_tour_equal(const size_t *a, const size_t *b, size_t n) {
+static bool tsp_tour_equal(const size_t* a, const size_t* b, size_t n) {
     bool forward = true;
     bool backward = true;
     for (size_t i = 0; i < n; i++) {
@@ -329,26 +333,27 @@ static bool tsp_tour_equal(const size_t *a, const size_t *b, size_t n) {
 typedef enum {
     TSP_DOT_MODE_GA_ONLY,
     TSP_DOT_MODE_BF_ONLY,
-    TSP_DOT_MODE_BOTH,        /* GA on top, BF underneath, faded */
+    TSP_DOT_MODE_BOTH, /* GA on top, BF underneath, faded */
 } tsp_dot_mode_t;
 
-static void tsp_write_dot_mode(const char *path,
-                               const tsp_problem_t *prob,
-                               const tsp_solution_t *ga_sol,
-                               const tsp_bf_result_t *bf_res,
+static void tsp_write_dot_mode(const char* path, const tsp_problem_t* prob,
+                               const tsp_solution_t* ga_sol,
+                               const tsp_bf_result_t* bf_res,
                                tsp_dot_mode_t mode) {
-    FILE *f = fopen(path, "w");
+    FILE* f = fopen(path, "w");
     if (f == NULL) {
         fprintf(stderr, "warning: could not open '%s'\n", path);
         return;
     }
 
-    bool show_ga = (mode == TSP_DOT_MODE_GA_ONLY) || (mode == TSP_DOT_MODE_BOTH);
-    bool show_bf = (mode == TSP_DOT_MODE_BF_ONLY) || (mode == TSP_DOT_MODE_BOTH);
+    bool show_ga =
+        (mode == TSP_DOT_MODE_GA_ONLY) || (mode == TSP_DOT_MODE_BOTH);
+    bool show_bf =
+        (mode == TSP_DOT_MODE_BF_ONLY) || (mode == TSP_DOT_MODE_BOTH);
 
     /* Colors depend on mode. */
-    const char *ga_color = TSP_COLOR_GA_TOUR;        /* red */
-    const char *bf_color = (mode == TSP_DOT_MODE_BOTH)
+    const char* ga_color = TSP_COLOR_GA_TOUR; /* red */
+    const char* bf_color = (mode == TSP_DOT_MODE_BOTH)
                                ? "#98df8a"          /* faded green for BOTH */
                                : TSP_COLOR_BF_TOUR; /* vivid green otherwise */
 
@@ -368,9 +373,9 @@ static void tsp_write_dot_mode(const char *path,
             "    label=\"TSP %zu cities — %s\";\n"
             "    labelloc=t;\n\n",
             TSP_COLOR_NODE, TSP_COLOR_NODE_FONT, prob->num_cities,
-            (mode == TSP_DOT_MODE_GA_ONLY) ? "GA tour (red)"
+            (mode == TSP_DOT_MODE_GA_ONLY)   ? "GA tour (red)"
             : (mode == TSP_DOT_MODE_BF_ONLY) ? "BF tour (green)"
-            : "GA (red) vs BF (faded green)");
+                                             : "GA (red) vs BF (faded green)");
 
     for (size_t i = 0; i < prob->num_cities; i++) {
         fprintf(f, "    C%zu [label=\"%zu\"];\n", i, i);
@@ -414,12 +419,10 @@ static void tsp_write_dot_mode(const char *path,
     fclose(f);
 }
 
+// ==================== CONSOLE REPORT HELPERS =========================
 
-// ==================== CONSOLE REPORT HELPERS ========================= 
-
-
-static void print_tour_line(const char *label, const size_t *tour, size_t n,
-                            const tsp_problem_t *prob) {
+static void print_tour_line(const char* label, const size_t* tour, size_t n,
+                            const tsp_problem_t* prob) {
     printf("  %-8s : ", label);
     for (size_t i = 0; i < n; i++) {
         if (i > 0) printf(" -> ");
@@ -430,18 +433,17 @@ static void print_tour_line(const char *label, const size_t *tour, size_t n,
     printf("\n");
 }
 
-
-// ============================ MAIN =================================== 
+// ============================ MAIN ===================================
 #define TSP_PATH "examples/tsp/output/"
 
 int main(void) {
     struct timespec ga_start, ga_end;
     struct timespec run_start, run_end;
     struct timespec bf_start, bf_end;
-    ga_t *ga = NULL;
+    ga_t* ga = NULL;
     ga_status_t status = GA_OK;
 
-    //create
+    // create
     clock_gettime(CLOCK_MONOTONIC, &ga_start);
     status = ga_create(200, &methods, &config, &params, &seed_pool, &ga);
     if (status != GA_OK) {
@@ -449,7 +451,7 @@ int main(void) {
         return EXIT_FAILURE;
     }
 
-    //init
+    // init
     ga_init_ctx_t init_ctx = {.dispatcher = NULL,
                               .prng_range = NULL,
                               .seed_ptr = &seeds[GA_SEED_INIT],
@@ -462,7 +464,7 @@ int main(void) {
         return EXIT_FAILURE;
     }
 
-    //run
+    // run
     size_t pipeline_size = sizeof(pipeline) / sizeof(pipeline[0]);
     clock_gettime(CLOCK_MONOTONIC, &run_start);
     status = ga_run(ga, pipeline, pipeline_size, 100, NULL);
@@ -482,53 +484,61 @@ int main(void) {
     ga_destroy(ga);
     clock_gettime(CLOCK_MONOTONIC, &ga_end);
 
-    //brute force
+    // brute force
     clock_gettime(CLOCK_MONOTONIC, &bf_start);
     tsp_bf_result_t bf = tsp_bruteforce(&tsp_problem);
     clock_gettime(CLOCK_MONOTONIC, &bf_end);
 
     /* Emit three files. */
     if (ga_best.index != SIZE_MAX) {
-     tsp_write_dot_mode(TSP_PATH "tsp_solution_ga.dot", &tsp_problem, &ga_best, &bf,
-                       TSP_DOT_MODE_GA_ONLY);
+        tsp_write_dot_mode(TSP_PATH "tsp_solution_ga.dot", &tsp_problem,
+                           &ga_best, &bf, TSP_DOT_MODE_GA_ONLY);
     }
     if (bf.ran) {
-        tsp_write_dot_mode(TSP_PATH "tsp_solution_bf.dot", &tsp_problem, &ga_best, &bf,
-                       TSP_DOT_MODE_BF_ONLY);
+        tsp_write_dot_mode(TSP_PATH "tsp_solution_bf.dot", &tsp_problem,
+                           &ga_best, &bf, TSP_DOT_MODE_BF_ONLY);
     }
     if (ga_best.index != SIZE_MAX && bf.ran) {
-        tsp_write_dot_mode(TSP_PATH "tsp_solution.dot", &tsp_problem, &ga_best, &bf,
-                        TSP_DOT_MODE_BOTH);
+        tsp_write_dot_mode(TSP_PATH "tsp_solution.dot", &tsp_problem, &ga_best,
+                           &bf, TSP_DOT_MODE_BOTH);
     }
 
-    printf("\nRendered exports:\n"
-       "  dot -Tpng tsp_solution_ga.dot -o tsp_solution_ga.png\n"
-       "  dot -Tpng tsp_solution_bf.dot -o tsp_solution_bf.png\n"
-       "  dot -Tpng tsp_solution.dot    -o tsp_solution.png\n");
+    printf(
+        "\nRendered exports:\n"
+        "  dot -Tpng tsp_solution_ga.dot -o tsp_solution_ga.png\n"
+        "  dot -Tpng tsp_solution_bf.dot -o tsp_solution_bf.png\n"
+        "  dot -Tpng tsp_solution.dot    -o tsp_solution.png\n");
 
     double ga_total_ms = elapsed_ms(&ga_start, &ga_end);
     double ga_run_ms = elapsed_ms(&run_start, &run_end);
     double bf_ms = elapsed_ms(&bf_start, &bf_end);
 
-    //dot file
+    // dot file
     tsp_write_dot_mode(TSP_DOT_PATH, &tsp_problem, &ga_best, &bf,
-                  TSP_DOT_MODE_BOTH);
+                       TSP_DOT_MODE_BOTH);
 
-    //report
-    printf("\n"
-           "=====================================================================\n"
-           "           TSP  (GA vs BRUTE FORCE)\n"
-           "=====================================================================\n");
+    // report
+    printf(
+        "\n"
+        "====================================================================="
+        "\n"
+        "           TSP  (GA vs BRUTE FORCE)\n"
+        "====================================================================="
+        "\n");
     printf("  Cities         : %zu\n", tsp_problem.num_cities);
     printf("  Chromosome len : %zu (permutation of cities 1..%zu, fixed 0)\n",
            config.length, tsp_problem.num_cities - 1);
     printf("  Population     : 200 individuals\n");
     printf("  Generations    : 100\n");
 
-
-    printf("\n---------------------------------------------------------------------\n");
+    printf(
+        "\n--------------------------------------------------------------------"
+        "-"
+        "\n");
     printf("  GA BEST INDIVIDUAL\n");
-    printf("---------------------------------------------------------------------\n");
+    printf(
+        "---------------------------------------------------------------------"
+        "\n");
     if (ga_best.index == SIZE_MAX) {
         printf("  (no individual in population)\n");
     } else {
@@ -539,9 +549,14 @@ int main(void) {
         printf("  Fitness (raw)    : %.4f  (= -distance)\n", ga_best.fitness);
     }
 
-    printf("\n---------------------------------------------------------------------\n");
+    printf(
+        "\n--------------------------------------------------------------------"
+        "-"
+        "\n");
     printf("  BRUTE FORCE BEST (branch-and-bound, exhaustive)\n");
-    printf("---------------------------------------------------------------------\n");
+    printf(
+        "---------------------------------------------------------------------"
+        "\n");
     if (!bf.ran) {
         printf("  skipped (num_cities > %d)\n", TSP_BF_MAX_CITIES);
     } else {
@@ -553,27 +568,37 @@ int main(void) {
     }
 
     if (bf.ran && ga_best.index != SIZE_MAX) {
-        printf("\n---------------------------------------------------------------------\n");
+        printf(
+            "\n----------------------------------------------------------------"
+            "----"
+            "-\n");
         printf("  COMPARISON\n");
-        printf("---------------------------------------------------------------------\n");
+        printf(
+            "------------------------------------------------------------------"
+            "---"
+            "\n");
         printf("  GA distance      : %.4f\n", ga_best.total_distance);
         printf("  BF distance      : %.4f\n", bf.best_distance);
         if (bf.best_distance > 0.0) {
-            double gap =
-                (ga_best.total_distance - bf.best_distance) / bf.best_distance *
-                100.0;
+            double gap = (ga_best.total_distance - bf.best_distance) /
+                         bf.best_distance * 100.0;
             printf("  GA gap vs BF     : %+.2f %%\n", gap);
         }
-        printf("  Same tour        : %s\n",
-               tsp_tour_equal(ga_best.tour, bf.best_tour,
-                              tsp_problem.num_cities)
-                   ? "yes"
-                   : "no");
+        printf(
+            "  Same tour        : %s\n",
+            tsp_tour_equal(ga_best.tour, bf.best_tour, tsp_problem.num_cities)
+                ? "yes"
+                : "no");
     }
 
-    printf("\n---------------------------------------------------------------------\n");
+    printf(
+        "\n--------------------------------------------------------------------"
+        "-"
+        "\n");
     printf("  TIMING\n");
-    printf("---------------------------------------------------------------------\n");
+    printf(
+        "---------------------------------------------------------------------"
+        "\n");
     printf("  GA total         : %10.4f ms   (create + init + run + destroy)\n",
            ga_total_ms);
     printf("  GA run           : %10.4f ms   (100 generations)\n", ga_run_ms);
@@ -586,7 +611,9 @@ int main(void) {
     } else {
         printf("  Brute force      : (skipped)\n");
     }
-    printf("=====================================================================\n");
+    printf(
+        "====================================================================="
+        "\n");
 
     return EXIT_SUCCESS;
 }

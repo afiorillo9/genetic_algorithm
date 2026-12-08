@@ -40,73 +40,73 @@
 #include "prng.h"
 
 /* Initializes a chromosome with uniformly random alleles. */
-ga_status_t init_random(gene_t *chromosome, ch_config_t *ch_config,
-                        void *user_data) {
-  if (chromosome == NULL || ch_config == NULL) {
-    return GA_ERR_NULL_POINTER;
-  }
-  size_t seed = prng_random_seed();
-  size_t *seed_ptr = &seed;
-  prng_dispatcher_f dispatcher = prng_dispatch_default;
-  ga_init_ctx_t *ctx = (ga_init_ctx_t *)user_data;
-  if (ctx != NULL) {
-    if (ctx->dispatcher != NULL) dispatcher = ctx->dispatcher;
-    if (ctx->seed_ptr != NULL) seed_ptr = ctx->seed_ptr;
-  }
-  for (size_t i = 0; i < ch_config->length; i++) {
-    gene_init(seed_ptr, &ch_config->specs[i], dispatcher, &chromosome[i]);
-  }
-  return GA_OK;
+ga_status_t init_random(gene_t* chromosome, ch_config_t* ch_config,
+                        void* user_data) {
+    if (chromosome == NULL || ch_config == NULL) {
+        return GA_ERR_NULL_POINTER;
+    }
+    size_t seed = prng_random_seed();
+    size_t* seed_ptr = &seed;
+    prng_dispatcher_f dispatcher = prng_dispatch_default;
+    ga_init_ctx_t* ctx = (ga_init_ctx_t*)user_data;
+    if (ctx != NULL) {
+        if (ctx->dispatcher != NULL) dispatcher = ctx->dispatcher;
+        if (ctx->seed_ptr != NULL) seed_ptr = ctx->seed_ptr;
+    }
+    for (size_t i = 0; i < ch_config->length; i++) {
+        gene_init(seed_ptr, &ch_config->specs[i], dispatcher, &chromosome[i]);
+    }
+    return GA_OK;
 }
 
 /* Converts an integer value to a gene_t using a runtime type tag. */
 gene_t i_to_gene(gene_type_t type, int64_t val) {
-  gene_t ret = {0};
-  switch (type) {
-    case TYPE_BOOL: {
-      ret.val_b = (val & 1);
-    } break;
-    case TYPE_INT: {
-      ret.val_i64 = val;
-    } break;
-    case TYPE_UINT: {
-      ret.val_u64 = (uint64_t)val;
-    } break;
-    case TYPE_DOUBLE: {
-      ret.val_d = (double)val;
-    } break;
-    default:
-      ret.val_u64 = 0;
-  }
-  return ret;
+    gene_t ret = {0};
+    switch (type) {
+        case TYPE_BOOL: {
+            ret.val_b = (val & 1);
+        } break;
+        case TYPE_INT: {
+            ret.val_i64 = val;
+        } break;
+        case TYPE_UINT: {
+            ret.val_u64 = (uint64_t)val;
+        } break;
+        case TYPE_DOUBLE: {
+            ret.val_d = (double)val;
+        } break;
+        default:
+            ret.val_u64 = 0;
+    }
+    return ret;
 }
 
 /* Initializes a chromosome as a random permutation of [0, length). */
-ga_status_t init_permutation(gene_t *chromosome, ch_config_t *ch_config,
-                             void *user_data) {
-  if (chromosome == NULL || ch_config == NULL || ch_config->specs == NULL) {
-    return GA_ERR_NULL_POINTER;
-  }
-  if (ch_config->length < 1) return GA_ERR_INVALID_PARAM;
+ga_status_t init_permutation(gene_t* chromosome, ch_config_t* ch_config,
+                             void* user_data) {
+    if (chromosome == NULL || ch_config == NULL || ch_config->specs == NULL) {
+        return GA_ERR_NULL_POINTER;
+    }
+    if (ch_config->length < 1) return GA_ERR_INVALID_PARAM;
 
-  size_t seed = prng_random_seed();
-  prng_range_u64_f prng_range = prng_range_u64;
-  size_t *seed_ptr = &seed;
+    size_t seed = prng_random_seed();
+    prng_range_u64_f prng_range = prng_range_u64;
+    size_t* seed_ptr = &seed;
 
-  ga_init_ctx_t *ctx = (ga_init_ctx_t *)user_data;
-  if (ctx != NULL) {
-    if (ctx->seed_ptr != NULL) seed_ptr = ctx->seed_ptr;
-    if (ctx->prng_range != NULL) prng_range = ctx->prng_range;
-  }
+    ga_init_ctx_t* ctx = (ga_init_ctx_t*)user_data;
+    if (ctx != NULL) {
+        if (ctx->seed_ptr != NULL) seed_ptr = ctx->seed_ptr;
+        if (ctx->prng_range != NULL) prng_range = ctx->prng_range;
+    }
 
-  for (size_t i = 0; i < ch_config->length; i++) {
-    chromosome[i] = i_to_gene(ch_config->specs[i].type, (int)i);
-  }
+    for (size_t i = 0; i < ch_config->length; i++) {
+        chromosome[i] = i_to_gene(ch_config->specs[i].type, (int)i);
+    }
 
-  /* Fisher–Yates shuffle (in-place). */
-  for (size_t i = 0; i < ch_config->length - 1; i++) {
-    size_t index = prng_range(seed_ptr, i, ch_config->length - 1);
-    if (index != i) gene_swap(&chromosome[i], &chromosome[index]);
-  }
-  return GA_OK;
+    /* Fisher–Yates shuffle (in-place). */
+    for (size_t i = 0; i < ch_config->length - 1; i++) {
+        size_t index = prng_range(seed_ptr, i, ch_config->length - 1);
+        if (index != i) gene_swap(&chromosome[i], &chromosome[index]);
+    }
+    return GA_OK;
 }

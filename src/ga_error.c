@@ -32,7 +32,6 @@
 
 #include "ga_error.h"
 
-
 /**
  * @brief Lookup table of human-readable error messages generated from
  * `GA_ERROR_LIST`.
@@ -43,15 +42,14 @@ static const char* GA_ERROR_MESSAGES[] = {
 #undef X
 };
 
-
 /*
  * Converts a ga_status_t status code into a human-readable message string.
  * Validates that status falls within [0, GA_ERROR_COUNT) before indexing
  * GA_ERROR_MESSAGES; falls back to GA_ERROR_MESSAGES[GA_ERR_UNKNOW] otherwise.
  */
 const char* ga_strerror(ga_status_t status) {
-  if (0 <= status && status < GA_ERROR_COUNT) {
-    return GA_ERROR_MESSAGES[status];
-  }
-  return GA_ERROR_MESSAGES[GA_ERR_UNKNOW];
+    if (0 <= status && status < GA_ERROR_COUNT) {
+        return GA_ERROR_MESSAGES[status];
+    }
+    return GA_ERROR_MESSAGES[GA_ERR_UNKNOW];
 }

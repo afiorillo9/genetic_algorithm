@@ -41,25 +41,25 @@
  *
  * Format: `X(error_code, message_string)`
  */
-#define GA_ERROR_LIST                                                \
-  X(GA_OK, "Success (No error)")                                     \
-  X(GA_ERR_NULL_POINTER, "Null pointer argument encountered")        \
-  X(GA_ERR_ALLOCATION_FAILED, "Memory allocation failed")            \
-  X(GA_ERR_INVALID_PARAM, "Invalid parameter or configuration")      \
-  X(GA_ERR_OUT_OF_BOUNDS, "Index or history capacity out of bounds") \
-  X(GA_ERR_PIPELINE_FAILED, "Pipeline execution failed")             \
-  X(GA_ERR_OVERFLOW, "Arithmetic or buffer overflow occurred")       \
-  X(GA_ERR_UNKNOW, "Unknown error code")
+#define GA_ERROR_LIST                                                  \
+    X(GA_OK, "Success (No error)")                                     \
+    X(GA_ERR_NULL_POINTER, "Null pointer argument encountered")        \
+    X(GA_ERR_ALLOCATION_FAILED, "Memory allocation failed")            \
+    X(GA_ERR_INVALID_PARAM, "Invalid parameter or configuration")      \
+    X(GA_ERR_OUT_OF_BOUNDS, "Index or history capacity out of bounds") \
+    X(GA_ERR_PIPELINE_FAILED, "Pipeline execution failed")             \
+    X(GA_ERR_OVERFLOW, "Arithmetic or buffer overflow occurred")       \
+    X(GA_ERR_UNKNOW, "Unknown error code")
 
 /**
  * @brief Status and error codes returned by GA engine and operator functions.
  */
 typedef enum {
 #define X(code, msg) code,
-  GA_ERROR_LIST
+    GA_ERROR_LIST
 #undef X
-      GA_ERROR_COUNT /**< Total number of entries in `GA_ERROR_LIST` (sentinel,
-                        not a valid status). */
+        GA_ERROR_COUNT /**< Total number of entries in `GA_ERROR_LIST`
+                          (sentinel, not a valid status). */
 } ga_status_t;
 
 /**
@@ -69,7 +69,7 @@ typedef enum {
  * @return Constant null-terminated description string corresponding to
  * `status`, or the unknown-error message if `status` is out of range.
  */
-const char *ga_strerror(ga_status_t status);
+const char* ga_strerror(ga_status_t status);
 
 /** @} */
 

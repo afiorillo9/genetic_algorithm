@@ -1,6 +1,7 @@
 /**
  * @file prng.h
- * @brief Interface for the SplitMix64 pseudo‑random number generator (PRNG) subsystem.
+ * @brief Interface for the SplitMix64 pseudo‑random number generator (PRNG)
+ * subsystem.
  *
  * This header declares the public API used throughout the Genetic Algorithm
  * engine. It provides:
@@ -22,10 +23,10 @@
 #ifndef PRNG_H__
 #define PRNG_H__
 
-#include <stdbool.h>
-#include <stdint.h>
-#include <stddef.h>
 #include <math.h>
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
 
 /**
  * @brief X‑macro enumerating all primitive types supported by the PRNG.
@@ -34,11 +35,11 @@
  * to generate the `prng_type_t` enum, the function‑pointer typedefs, and any
  * formatting utilities.
  */
-#define PRNG_TYPE_DEFINITION_PARAM \
-  X(TYPE_BOOL,   bool,    b,   "%d") \
-  X(TYPE_INT,    int64_t, i64, "%ld") \
-  X(TYPE_UINT,   uint64_t,u64, "%lu") \
-  X(TYPE_DOUBLE, double,  d,   "%f")
+#define PRNG_TYPE_DEFINITION_PARAM     \
+    X(TYPE_BOOL, bool, b, "%d")        \
+    X(TYPE_INT, int64_t, i64, "%ld")   \
+    X(TYPE_UINT, uint64_t, u64, "%lu") \
+    X(TYPE_DOUBLE, double, d, "%f")
 
 /**
  * @brief Enumeration of supported primitive value types.
@@ -47,7 +48,7 @@ typedef enum prng_type_t {
 #define X(id, type, prefix, format) id,
     PRNG_TYPE_DEFINITION_PARAM
 #undef X
-    TYPE_COUNT /**< Total number of supported primitive types. */
+        TYPE_COUNT /**< Total number of supported primitive types. */
 } prng_type_t;
 
 /**
@@ -60,19 +61,23 @@ typedef size_t prng_seed_t;
 /* -------------------------------------------------------------------------- */
 /* Function pointer typedefs for raw primitive generators. */
 /* -------------------------------------------------------------------------- */
-#define X(id, type, prefix, format) typedef type (*prng_##prefix##_f)(prng_seed_t* seed);
+#define X(id, type, prefix, format) \
+    typedef type (*prng_##prefix##_f)(prng_seed_t * seed);
 PRNG_TYPE_DEFINITION_PARAM
 #undef X
 
 /* -------------------------------------------------------------------------- */
 /* Function pointer typedefs for bounded range generators. */
 /* -------------------------------------------------------------------------- */
-#define X(id, type, prefix, format) typedef type (*prng_range_##prefix##_f)(prng_seed_t* seed, type min, type max);
+#define X(id, type, prefix, format)                                       \
+    typedef type (*prng_range_##prefix##_f)(prng_seed_t * seed, type min, \
+                                            type max);
 PRNG_TYPE_DEFINITION_PARAM
 #undef X
 
 /**
- * @brief Advances the PRNG state using SplitMix64 and returns a raw 64‑bit value.
+ * @brief Advances the PRNG state using SplitMix64 and returns a raw 64‑bit
+ * value.
  *
  * @param[in,out] seed Pointer to the mutable PRNG seed. If `NULL`, the function
  *                     returns `UINT64_MAX`.
@@ -130,7 +135,8 @@ double prng_next_gaussian_std(prng_seed_t* seed);
  * @brief Generate a signed 64‑bit integer bounded to `[min, max]` (inclusive).
  *
  * The function automatically swaps `min` and `max` if they are provided in the
- * wrong order. If the computed span overflows, the raw 64‑bit value is returned.
+ * wrong order. If the computed span overflows, the raw 64‑bit value is
+ * returned.
  *
  * @param[in,out] seed PRNG seed.
  * @param[in] min   Lower bound (inclusive).
@@ -140,7 +146,8 @@ double prng_next_gaussian_std(prng_seed_t* seed);
 int64_t prng_range_i64(prng_seed_t* seed, int64_t min, int64_t max);
 
 /**
- * @brief Generate an unsigned 64‑bit integer bounded to `[min, max]` (inclusive).
+ * @brief Generate an unsigned 64‑bit integer bounded to `[min, max]`
+ * (inclusive).
  *
  * @param[in,out] seed PRNG seed.
  * @param[in] min   Lower bound (inclusive).
@@ -182,6 +189,6 @@ double prng_gaussian_range(prng_seed_t* seed, double min, double max);
  */
 prng_seed_t prng_random_seed(void);
 
-/** @} */ // end of prng group
+/** @} */  // end of prng group
 
-#endif // PRNG_H__
+#endif  // PRNG_H__

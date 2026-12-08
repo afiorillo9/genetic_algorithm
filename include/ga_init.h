@@ -89,29 +89,30 @@
  *       build it on the stack for each population seed.
  */
 typedef struct ga_init_ctx_t {
-  /** @brief Optional caller-supplied context pointer (opaque to initializers).
-   *  @details Reserved for future extensions; currently unused by the
-   *           built-in initializers. */
-  void *user_data;
+    /** @brief Optional caller-supplied context pointer (opaque to
+     * initializers).
+     *  @details Reserved for future extensions; currently unused by the
+     *           built-in initializers. */
+    void* user_data;
 
-  /** @brief Pointer to the PRNG state/seed.
-   *  @details If `NULL`, a temporary seed derived from ::prng_random_seed()
-   *           is used (non-reproducible). Share this pointer across initializers
-   *           to obtain reproducible population seeding. */
-  ga_seed_t *seed_ptr;
+    /** @brief Pointer to the PRNG state/seed.
+     *  @details If `NULL`, a temporary seed derived from ::prng_random_seed()
+     *           is used (non-reproducible). Share this pointer across
+     * initializers to obtain reproducible population seeding. */
+    ga_seed_t* seed_ptr;
 
-  /** @brief Bounded range PRNG function used to sample permutation indices.
-   *  @details Signature matches ::prng_range_u64_f. If `NULL`,
-   *           ::prng_range_u64 is used.
-   *  @note Only consulted by ::init_permutation; ::init_random uses the
-   *        ::prng_dispatcher_f field via ::gene_init. */
-  prng_range_u64_f prng_range;
+    /** @brief Bounded range PRNG function used to sample permutation indices.
+     *  @details Signature matches ::prng_range_u64_f. If `NULL`,
+     *           ::prng_range_u64 is used.
+     *  @note Only consulted by ::init_permutation; ::init_random uses the
+     *        ::prng_dispatcher_f field via ::gene_init. */
+    prng_range_u64_f prng_range;
 
-  /** @brief PRNG dispatcher used to sample per-locus allele values.
-   *  @details Signature matches ::prng_dispatcher_f. If `NULL`,
-   *           ::prng_dispatch_default is used.
-   *  @note Only consulted by ::init_random. */
-  prng_dispatcher_f dispatcher;
+    /** @brief PRNG dispatcher used to sample per-locus allele values.
+     *  @details Signature matches ::prng_dispatcher_f. If `NULL`,
+     *           ::prng_dispatch_default is used.
+     *  @note Only consulted by ::init_random. */
+    prng_dispatcher_f dispatcher;
 } ga_init_ctx_t;
 
 /**
@@ -125,8 +126,8 @@ typedef struct ga_init_ctx_t {
  * The function chooses the PRNG configuration in the following precedence
  * order (highest first):
  * 1. Fields of the supplied ::ga_init_ctx_t (`dispatcher`, `seed_ptr`).
- * 2. Built-in defaults (::prng_dispatch_default and a ::prng_random_seed()-derived
- *    local seed).
+ * 2. Built-in defaults (::prng_dispatch_default and a
+ * ::prng_random_seed()-derived local seed).
  *
  * ### Complexity
  * - Time:  `O(length)`
@@ -144,12 +145,12 @@ typedef struct ga_init_ctx_t {
  * @retval ::GA_ERR_NULL_POINTER if `chromosome` or `ch_config` is `NULL`.
  *
  * @warning When `user_data` is `NULL` or its `seed_ptr` is `NULL`, a
- *          non-reproducible ::prng_random_seed()-derived seed is used. Supply an
- *          explicit `seed_ptr` in production runs for determinism.
+ *          non-reproducible ::prng_random_seed()-derived seed is used. Supply
+ * an explicit `seed_ptr` in production runs for determinism.
  * @see init_permutation, ga_init_ctx_t
  */
-ga_status_t init_random(gene_t *chromosome, ch_config_t *ch_config,
-                        void *user_data);
+ga_status_t init_random(gene_t* chromosome, ch_config_t* ch_config,
+                        void* user_data);
 
 /**
  * @brief Initializes a chromosome as a random permutation of `[0, length)`.
@@ -196,8 +197,8 @@ ga_status_t init_random(gene_t *chromosome, ch_config_t *ch_config,
  *          integers.
  * @see init_random, i_to_gene, ga_init_ctx_t
  */
-ga_status_t init_permutation(gene_t *chromosome, ch_config_t *ch_config,
-                             void *user_data);
+ga_status_t init_permutation(gene_t* chromosome, ch_config_t* ch_config,
+                             void* user_data);
 
 /**
  * @brief Converts an integer value to a ::gene_t using a runtime type tag.

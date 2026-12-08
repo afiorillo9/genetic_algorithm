@@ -46,10 +46,12 @@
  * @brief Execution context passed to mutation callbacks.
  */
 typedef struct ga_mutation_ctx_t {
-  prng_range_d_f prng_double;   /**< Bounded double PRNG function pointer (defaults to ::prng_range_d). */
-  prng_dispatcher_f dispatcher; /**< Gene PRNG dispatcher (defaults to ::prng_dispatch_default). */
-  size_t *seed;                 /**< Pointer to the mutation PRNG seed state. */
-  void *user_data;              /**< Optional caller-supplied context pointer. */
+    prng_range_d_f prng_double;   /**< Bounded double PRNG function pointer
+                                     (defaults to ::prng_range_d). */
+    prng_dispatcher_f dispatcher; /**< Gene PRNG dispatcher (defaults to
+                                     ::prng_dispatch_default). */
+    size_t* seed;    /**< Pointer to the mutation PRNG seed state. */
+    void* user_data; /**< Optional caller-supplied context pointer. */
 } ga_mutation_ctx_t;
 
 /**
@@ -58,10 +60,12 @@ typedef struct ga_mutation_ctx_t {
  * `mutation_rate` against a uniform `[0.0, 1.0]` draw. If triggered, the gene
  * is re-initialized within its configured `[min, max]` boundaries using the
  * resolved PRNG dispatcher.
- * @param[in,out] ch             Pointer to the chromosome gene buffer to mutate.
- * @param[in]     config         Pointer to the chromosome configuration metadata
- *                               and boundaries.
- * @param[in]     mutation_rate  Probability rate of mutation per locus (`[0.0, 1.0]`).
+ * @param[in,out] ch             Pointer to the chromosome gene buffer to
+ * mutate.
+ * @param[in]     config         Pointer to the chromosome configuration
+ * metadata and boundaries.
+ * @param[in]     mutation_rate  Probability rate of mutation per locus
+ * (`[0.0, 1.0]`).
  * @param[in,out] mutation_count Accumulator incremented by the number of genes
  *                               mutated in this call.
  * @param[in]     user_data      Optional pointer to a ::ga_mutation_ctx_t
@@ -70,9 +74,9 @@ typedef struct ga_mutation_ctx_t {
  * @retval ::GA_ERR_NULL_POINTER if `ch` or `config` is `NULL`.
  * @retval ::GA_ERR_INVALID_PARAM if no generator is resolved for a locus type.
  */
-ga_status_t ga_mutation_urr(gene_t *ch, ch_config_t *config,
-                            ga_rate_t mutation_rate, size_t *mutation_count,
-                            void *user_data);
+ga_status_t ga_mutation_urr(gene_t* ch, ch_config_t* config,
+                            ga_rate_t mutation_rate, size_t* mutation_count,
+                            void* user_data);
 
 /**
  * @brief Performs swap-based permutation mutation on a chromosome.
@@ -81,7 +85,8 @@ ga_status_t ga_mutation_urr(gene_t *ch, ch_config_t *config,
  * `[i, config->length - 1]` and swaps `ch[i]` with `ch[pos]` via ::gene_swap
  * (self-swaps `pos == i` are not counted in `mutation_count`).
  * @param[in,out] ch             Pointer to the permutation chromosome buffer.
- * @param[in]     config         Pointer to the chromosome configuration metadata.
+ * @param[in]     config         Pointer to the chromosome configuration
+ * metadata.
  * @param[in]     mutation_rate  Per-locus swap probability (`[0.0, 1.0]`).
  * @param[in,out] mutation_count Accumulator incremented by the number of
  *                               non-trivial swaps performed.
@@ -89,9 +94,9 @@ ga_status_t ga_mutation_urr(gene_t *ch, ch_config_t *config,
  * @return ::GA_OK on success.
  * @retval ::GA_ERR_NULL_POINTER if `ch` or `config` is `NULL`.
  */
-ga_status_t ga_mutation_permutation(gene_t *ch, ch_config_t *config,
+ga_status_t ga_mutation_permutation(gene_t* ch, ch_config_t* config,
                                     ga_rate_t mutation_rate,
-                                    size_t *mutation_count, void *user_data);
+                                    size_t* mutation_count, void* user_data);
 
 /**
  * @brief Performs chromosome-level inversion mutation on a permutation.
@@ -99,10 +104,13 @@ ga_status_t ga_mutation_permutation(gene_t *ch, ch_config_t *config,
  * samples two indices `i` and `j` in `[0, config->length - 1]` and reverses the
  * sub-segment `[min(i, j), max(i, j)]` in place using ::gene_swap (degenerate
  * draws `i == j` are not counted in `mutation_count`).
- * @param[in,out] ch             Pointer to the chromosome gene buffer to mutate.
- * @param[in]     config         Pointer to the chromosome configuration metadata
+ * @param[in,out] ch             Pointer to the chromosome gene buffer to
+ * mutate.
+ * @param[in]     config         Pointer to the chromosome configuration
+ * metadata
  *                               (`length` must be `> 1`).
- * @param[in]     mutation_rate  Probability of applying inversion (`[0.0, 1.0]`).
+ * @param[in]     mutation_rate  Probability of applying inversion
+ * (`[0.0, 1.0]`).
  * @param[in,out] mutation_count Accumulator incremented by `1` if a non-trivial
  *                               inversion is applied.
  * @param[in]     user_data      Optional pointer to a ::ga_mutation_ctx_t.
@@ -111,9 +119,9 @@ ga_status_t ga_mutation_permutation(gene_t *ch, ch_config_t *config,
  * @retval ::GA_ERR_INVALID_PARAM if `config->length <= 1` or `mutation_rate`
  *         is outside `[0.0, 1.0]`.
  */
-ga_status_t ga_mutation_inversion(gene_t *ch, ch_config_t *config,
+ga_status_t ga_mutation_inversion(gene_t* ch, ch_config_t* config,
                                   ga_rate_t mutation_rate,
-                                  size_t *mutation_count, void *user_data);
+                                  size_t* mutation_count, void* user_data);
 
 /** @} */
 

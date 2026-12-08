@@ -58,10 +58,11 @@
  * | Function | Type | Cut points |
  * |----------|------|------------|
  * | ::ga_crossover_single_point | Deterministic | `length / 2` |
- * | ::ga_crossover_single_point_uniform_random | Stochastic | `U[1, length-1]` |
- * | ::ga_crossover_double_point | Deterministic | `length/3`, `2·length/3` |
- * | ::ga_crossover_triple_point | Deterministic | `length/4`, `2·length/4`, `3·length/4` |
- * | ::ga_crossover_permutation | Stochastic (OX1) | Two random cuts |
+ * | ::ga_crossover_single_point_uniform_random | Stochastic | `U[1, length-1]`
+ * | | ::ga_crossover_double_point | Deterministic | `length/3`, `2·length/3` |
+ * | ::ga_crossover_triple_point | Deterministic | `length/4`, `2·length/4`,
+ * `3·length/4` | | ::ga_crossover_permutation | Stochastic (OX1) | Two random
+ * cuts |
  *
  * ### Usage example
  * @code
@@ -91,16 +92,18 @@
  * (::prng_range_u64 and a ::prng_random_seed()-derived local seed).
  */
 typedef struct ga_crossover_ctx_t {
-  /** @brief Optional caller-supplied context pointer (opaque to operators). */
-  void *user_data;
+    /** @brief Optional caller-supplied context pointer (opaque to operators).
+     */
+    void* user_data;
 
-  /** @brief PRNG range function used to sample cut positions.
-   *  @details If `NULL`, ::prng_range_u64 is used. */
-  prng_range_u64_f prng;
+    /** @brief PRNG range function used to sample cut positions.
+     *  @details If `NULL`, ::prng_range_u64 is used. */
+    prng_range_u64_f prng;
 
-  /** @brief Pointer to the PRNG state/seed.
-   *  @details If `NULL`, a temporary seed derived from ::prng_random_seed() is used. */
-  ga_seed_t *seed;
+    /** @brief Pointer to the PRNG state/seed.
+     *  @details If `NULL`, a temporary seed derived from ::prng_random_seed()
+     * is used. */
+    ga_seed_t* seed;
 } ga_crossover_ctx_t;
 
 /**
@@ -128,9 +131,9 @@ typedef struct ga_crossover_ctx_t {
  * @note Child buffers may safely alias the parent buffers.
  * @see ga_crossover_single_point_uniform_random
  */
-ga_status_t ga_crossover_single_point(gene_t *parent_a, gene_t *parent_b,
-                                      gene_t *child_a, gene_t *child_b,
-                                      ch_config_t *ch_config, void *user_data);
+ga_status_t ga_crossover_single_point(gene_t* parent_a, gene_t* parent_b,
+                                      gene_t* child_a, gene_t* child_b,
+                                      ch_config_t* ch_config, void* user_data);
 
 /**
  * @brief Performs a single-point crossover at a uniformly random split index.
@@ -158,8 +161,8 @@ ga_status_t ga_crossover_single_point(gene_t *parent_a, gene_t *parent_b,
  * @see ga_crossover_single_point, ga_crossover_ctx_t
  */
 ga_status_t ga_crossover_single_point_uniform_random(
-    gene_t *parent_a, gene_t *parent_b, gene_t *child_a, gene_t *child_b,
-    ch_config_t *ch_config, void *user_data);
+    gene_t* parent_a, gene_t* parent_b, gene_t* child_a, gene_t* child_b,
+    ch_config_t* ch_config, void* user_data);
 
 /**
  * @brief Performs a deterministic double-point crossover.
@@ -182,9 +185,9 @@ ga_status_t ga_crossover_single_point_uniform_random(
  *
  * @see ga_crossover_triple_point
  */
-ga_status_t ga_crossover_double_point(gene_t *parent_a, gene_t *parent_b,
-                                      gene_t *child_a, gene_t *child_b,
-                                      ch_config_t *ch_config, void *user_data);
+ga_status_t ga_crossover_double_point(gene_t* parent_a, gene_t* parent_b,
+                                      gene_t* child_a, gene_t* child_b,
+                                      ch_config_t* ch_config, void* user_data);
 
 /**
  * @brief Performs a deterministic triple-point crossover.
@@ -207,9 +210,9 @@ ga_status_t ga_crossover_double_point(gene_t *parent_a, gene_t *parent_b,
  *
  * @see ga_crossover_double_point
  */
-ga_status_t ga_crossover_triple_point(gene_t *parent_a, gene_t *parent_b,
-                                      gene_t *child_a, gene_t *child_b,
-                                      ch_config_t *ch_config, void *user_data);
+ga_status_t ga_crossover_triple_point(gene_t* parent_a, gene_t* parent_b,
+                                      gene_t* child_a, gene_t* child_b,
+                                      ch_config_t* ch_config, void* user_data);
 
 /**
  * @brief Performs permutation-preserving Order Crossover (OX1).
@@ -252,9 +255,9 @@ ga_status_t ga_crossover_triple_point(gene_t *parent_a, gene_t *parent_b,
  *
  * @see order_crossover_ox1 (internal helper)
  */
-ga_status_t ga_crossover_permutation(gene_t *parent_a, gene_t *parent_b,
-                                     gene_t *child_a, gene_t *child_b,
-                                     ch_config_t *ch_config, void *user_data);
+ga_status_t ga_crossover_permutation(gene_t* parent_a, gene_t* parent_b,
+                                     gene_t* child_a, gene_t* child_b,
+                                     ch_config_t* ch_config, void* user_data);
 
 /** @} */  // end of ga_crossover group
 

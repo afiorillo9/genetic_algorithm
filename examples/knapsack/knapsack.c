@@ -48,15 +48,14 @@
 
 #define KNAPSACK_ITEMS 24
 
-
 // ======================== PROBLEM DEFINITION =========================
 
 typedef struct {
-  const double *weights;
-  const double *values;
-  size_t count;
-  double capacity;
-  double penalty_per_unit;
+    const double* weights;
+    const double* values;
+    size_t count;
+    double capacity;
+    double penalty_per_unit;
 } knapsack_problem_t;
 
 static const double weights[KNAPSACK_ITEMS] = {
@@ -72,37 +71,36 @@ static knapsack_problem_t knapsack_problem = {.weights = weights,
                                               .capacity = 15.0,
                                               .penalty_per_unit = 10.0};
 
+// ======================== FITNESS ====================================
 
-// ======================== FITNESS ==================================== 
-
-double knapsack_fitness(gene_t *chromosome, ch_config_t *ch_config,
-                        void *user_data) {
-  const knapsack_problem_t *prob =
-      (user_data != NULL) ? (const knapsack_problem_t *)user_data
-                          : &knapsack_problem;
-  if (chromosome == NULL || ch_config == NULL || prob == NULL) {
-    return -1e9;
-  }
-
-  double total_weight = 0.0;
-  double total_value = 0.0;
-
-  for (size_t i = 0; i < prob->count && i < ch_config->length; i++) {
-    double selected = gene_to_double(chromosome[i], ch_config->specs[i].type);
-    if (selected != 0.0) {
-      total_weight += prob->weights[i];
-      total_value += prob->values[i];
+double knapsack_fitness(gene_t* chromosome, ch_config_t* ch_config,
+                        void* user_data) {
+    const knapsack_problem_t* prob = (user_data != NULL)
+                                         ? (const knapsack_problem_t*)user_data
+                                         : &knapsack_problem;
+    if (chromosome == NULL || ch_config == NULL || prob == NULL) {
+        return -1e9;
     }
-  }
 
-  if (total_weight <= prob->capacity) {
-    return total_value;
-  }
+    double total_weight = 0.0;
+    double total_value = 0.0;
 
-  double excess = total_weight - prob->capacity;
-  return total_value - prob->penalty_per_unit * excess;
+    for (size_t i = 0; i < prob->count && i < ch_config->length; i++) {
+        double selected =
+            gene_to_double(chromosome[i], ch_config->specs[i].type);
+        if (selected != 0.0) {
+            total_weight += prob->weights[i];
+            total_value += prob->values[i];
+        }
+    }
+
+    if (total_weight <= prob->capacity) {
+        return total_value;
+    }
+
+    double excess = total_weight - prob->capacity;
+    return total_value - prob->penalty_per_unit * excess;
 }
-
 
 //================== GA METHODS / CONFIG / SEEDS / PIPELINE ============
 
@@ -139,287 +137,312 @@ static ga_pipeline_t pipeline[] = {{ga_parent_selection, NULL},
                                    {ga_survivor_selection, NULL},
                                    {ga_fitness, &knapsack_problem}};
 
-
 //===================== TIMING HELPERS =================================
 
-
-static double elapsed_ms(const struct timespec *start,
-                         const struct timespec *end) {
-  double sec = (double)(end->tv_sec - start->tv_sec);
-  double nsec = (double)(end->tv_nsec - start->tv_nsec);
-  return sec * 1000.0 + nsec / 1e6;
+static double elapsed_ms(const struct timespec* start,
+                         const struct timespec* end) {
+    double sec = (double)(end->tv_sec - start->tv_sec);
+    double nsec = (double)(end->tv_nsec - start->tv_nsec);
+    return sec * 1000.0 + nsec / 1e6;
 }
-
 
 //======================== BRUTE FORCE =================================
 
 typedef struct knapsack_bf_result_t {
-  double best_value;
-  double best_weight;
-  uint64_t best_mask;
-  uint64_t evaluated_states;
+    double best_value;
+    double best_weight;
+    uint64_t best_mask;
+    uint64_t evaluated_states;
 } knapsack_bf_result_t;
 
 static knapsack_bf_result_t knapsack_bruteforce(
-    const knapsack_problem_t *prob) {
-  knapsack_bf_result_t res = {.best_value = 0.0,
-                              .best_weight = 0.0,
-                              .best_mask = 0ULL,
-                              .evaluated_states = 0ULL};
+    const knapsack_problem_t* prob) {
+    knapsack_bf_result_t res = {.best_value = 0.0,
+                                .best_weight = 0.0,
+                                .best_mask = 0ULL,
+                                .evaluated_states = 0ULL};
 
-  if (prob == NULL || prob->weights == NULL || prob->values == NULL ||
-      prob->count == 0 || prob->count >= 64) {
+    if (prob == NULL || prob->weights == NULL || prob->values == NULL ||
+        prob->count == 0 || prob->count >= 64) {
+        return res;
+    }
+
+    uint64_t total_states = 1ULL << prob->count;
+    res.evaluated_states = total_states;
+
+    for (uint64_t mask = 0ULL; mask < total_states; mask++) {
+        double total_weight = 0.0;
+        double total_value = 0.0;
+
+        for (size_t i = 0; i < prob->count; i++) {
+            if ((mask >> i) & 1ULL) {
+                total_weight += prob->weights[i];
+                total_value += prob->values[i];
+            }
+        }
+
+        if (total_weight <= prob->capacity && total_value > res.best_value) {
+            res.best_value = total_value;
+            res.best_weight = total_weight;
+            res.best_mask = mask;
+        }
+    }
+
     return res;
-  }
-
-  uint64_t total_states = 1ULL << prob->count;
-  res.evaluated_states = total_states;
-
-  for (uint64_t mask = 0ULL; mask < total_states; mask++) {
-    double total_weight = 0.0;
-    double total_value = 0.0;
-
-    for (size_t i = 0; i < prob->count; i++) {
-      if ((mask >> i) & 1ULL) {
-        total_weight += prob->weights[i];
-        total_value += prob->values[i];
-      }
-    }
-
-    if (total_weight <= prob->capacity && total_value > res.best_value) {
-      res.best_value = total_value;
-      res.best_weight = total_weight;
-      res.best_mask = mask;
-    }
-  }
-
-  return res;
 }
-
 
 //=============== BEST-CHROMOSOME EXTRACTION & DECODING =================
 typedef struct {
-  size_t index;        
-  double fitness;      
-  double total_value;  
-  double total_weight; 
-  uint64_t mask;       
+    size_t index;
+    double fitness;
+    double total_value;
+    double total_weight;
+    uint64_t mask;
 } knapsack_solution_t;
 
-static knapsack_solution_t knapsack_decode(const gene_t *chromosome,
-                                           const knapsack_problem_t *prob) {
-  knapsack_solution_t sol = {0};
-  sol.mask = 0ULL;
+static knapsack_solution_t knapsack_decode(const gene_t* chromosome,
+                                           const knapsack_problem_t* prob) {
+    knapsack_solution_t sol = {0};
+    sol.mask = 0ULL;
 
-  for (size_t i = 0; i < prob->count; ++i) {
-    double selected = gene_to_double(chromosome[i], TYPE_BOOL);
-    if (selected != 0.0) {
-      sol.mask |= (1ULL << i);
-      sol.total_weight += prob->weights[i];
-      sol.total_value += prob->values[i];
+    for (size_t i = 0; i < prob->count; ++i) {
+        double selected = gene_to_double(chromosome[i], TYPE_BOOL);
+        if (selected != 0.0) {
+            sol.mask |= (1ULL << i);
+            sol.total_weight += prob->weights[i];
+            sol.total_value += prob->values[i];
+        }
     }
-  }
 
-  double excess = (sol.total_weight > prob->capacity)
-                      ? (sol.total_weight - prob->capacity)
-                      : 0.0;
-  sol.fitness = sol.total_value - prob->penalty_per_unit * excess;
+    double excess = (sol.total_weight > prob->capacity)
+                        ? (sol.total_weight - prob->capacity)
+                        : 0.0;
+    sol.fitness = sol.total_value - prob->penalty_per_unit * excess;
 
-  return sol;
+    return sol;
 }
 
-static knapsack_solution_t knapsack_best_of(const ga_t *ga,
-                                            const knapsack_problem_t *prob) {
-  knapsack_solution_t best = {0};
-  best.index = SIZE_MAX;
-  best.fitness = -1e18;
+static knapsack_solution_t knapsack_best_of(const ga_t* ga,
+                                            const knapsack_problem_t* prob) {
+    knapsack_solution_t best = {0};
+    best.index = SIZE_MAX;
+    best.fitness = -1e18;
 
-  for (size_t i = 0; i < ga->pop.size; ++i) {
-    if (ga->pop.fitness_scores[i] > best.fitness) {
-      best.fitness = ga->pop.fitness_scores[i];
-      best.index = i;
+    for (size_t i = 0; i < ga->pop.size; ++i) {
+        if (ga->pop.fitness_scores[i] > best.fitness) {
+            best.fitness = ga->pop.fitness_scores[i];
+            best.index = i;
+        }
     }
-  }
 
-  if (best.index == SIZE_MAX) {
-    return best;
-  }
+    if (best.index == SIZE_MAX) {
+        return best;
+    }
 
-  const gene_t *chrom = ga_get_chromosome(ga->pop.chromosomes, ga->pop.size,
-                                          ga->ch_config.length, best.index);
-  knapsack_solution_t decoded = knapsack_decode(chrom, prob);
-  decoded.index = best.index;
-  decoded.fitness = best.fitness; 
+    const gene_t* chrom = ga_get_chromosome(ga->pop.chromosomes, ga->pop.size,
+                                            ga->ch_config.length, best.index);
+    knapsack_solution_t decoded = knapsack_decode(chrom, prob);
+    decoded.index = best.index;
+    decoded.fitness = best.fitness;
 
-  return decoded;
+    return decoded;
 }
 
 static void print_mask_binary(uint64_t mask, size_t nbits) {
-  for (size_t i = nbits; i-- > 0;) {
-    putchar(((mask >> i) & 1ULL) ? '1' : '0');
-    if (i > 0 && (i % 4) == 0) putchar(' ');
-  }
+    for (size_t i = nbits; i-- > 0;) {
+        putchar(((mask >> i) & 1ULL) ? '1' : '0');
+        if (i > 0 && (i % 4) == 0) putchar(' ');
+    }
 }
 
 static void print_selected_items(uint64_t mask, size_t nbits) {
-  int first = 1;
-  for (size_t i = 0; i < nbits; ++i) {
-    if ((mask >> i) & 1ULL) {
-      if (!first) putchar(' ');
-      printf("%zu", i);
-      first = 0;
+    int first = 1;
+    for (size_t i = 0; i < nbits; ++i) {
+        if ((mask >> i) & 1ULL) {
+            if (!first) putchar(' ');
+            printf("%zu", i);
+            first = 0;
+        }
     }
-  }
-  if (first) printf("(none)");
+    if (first) printf("(none)");
 }
-
 
 //============================ MAIN ===============================
 
 int main(void) {
-  struct timespec ga_start, ga_end;
-  struct timespec run_start, run_end;
-  struct timespec bf_start, bf_end;
-  ga_t *ga = NULL;
-  ga_status_t status = GA_OK;
+    struct timespec ga_start, ga_end;
+    struct timespec run_start, run_end;
+    struct timespec bf_start, bf_end;
+    ga_t* ga = NULL;
+    ga_status_t status = GA_OK;
 
-  //create
-  clock_gettime(CLOCK_MONOTONIC, &ga_start);
-  status = ga_create(500, &methods, &config, &params, &seed_pool, &ga);
-  if (status != GA_OK) {
-    fprintf(stderr, "\n ga_create failed: %s", ga_strerror(status));
-    return 1;
-  }
+    // create
+    clock_gettime(CLOCK_MONOTONIC, &ga_start);
+    status = ga_create(500, &methods, &config, &params, &seed_pool, &ga);
+    if (status != GA_OK) {
+        fprintf(stderr, "\n ga_create failed: %s", ga_strerror(status));
+        return 1;
+    }
 
-  //init
-  ga_init_ctx_t init_ctx = {.dispatcher = NULL,
-                            .prng_range = NULL,
-                            .seed_ptr = &seeds[GA_SEED_INIT],
-                            .user_data = &knapsack_problem};
+    // init
+    ga_init_ctx_t init_ctx = {.dispatcher = NULL,
+                              .prng_range = NULL,
+                              .seed_ptr = &seeds[GA_SEED_INIT],
+                              .user_data = &knapsack_problem};
 
-  status = ga_init(ga, &init_ctx);
-  if (status != GA_OK) {
-    fprintf(stderr, "\n ga_init failed: %s", ga_strerror(status));
-    ga_destroy(ga);
-    return 1;
-  }
+    status = ga_init(ga, &init_ctx);
+    if (status != GA_OK) {
+        fprintf(stderr, "\n ga_init failed: %s", ga_strerror(status));
+        ga_destroy(ga);
+        return 1;
+    }
 
-  //run
-  size_t pipeline_size = sizeof(pipeline) / sizeof(pipeline[0]);
-  clock_gettime(CLOCK_MONOTONIC, &run_start);
-  status = ga_run(ga, pipeline, pipeline_size, 10, NULL);
-  if (status != GA_OK) {
-    fprintf(stderr, "\n ga_run failed: %s", ga_strerror(status));
-    ga_destroy(ga);
-    return 1;
-  }
-  clock_gettime(CLOCK_MONOTONIC, &run_end);
+    // run
+    size_t pipeline_size = sizeof(pipeline) / sizeof(pipeline[0]);
+    clock_gettime(CLOCK_MONOTONIC, &run_start);
+    status = ga_run(ga, pipeline, pipeline_size, 10, NULL);
+    if (status != GA_OK) {
+        fprintf(stderr, "\n ga_run failed: %s", ga_strerror(status));
+        ga_destroy(ga);
+        return 1;
+    }
+    clock_gettime(CLOCK_MONOTONIC, &run_end);
 
-  knapsack_solution_t ga_best = knapsack_best_of(ga, &knapsack_problem);
+    knapsack_solution_t ga_best = knapsack_best_of(ga, &knapsack_problem);
 
 #ifndef QUIET
-  ga_info(ga);
+    ga_info(ga);
 #endif
 
-  ga_destroy(ga);
-  clock_gettime(CLOCK_MONOTONIC, &ga_end);
+    ga_destroy(ga);
+    clock_gettime(CLOCK_MONOTONIC, &ga_end);
 
-  //brute force
-  clock_gettime(CLOCK_MONOTONIC, &bf_start);
-  knapsack_bf_result_t bf = knapsack_bruteforce(&knapsack_problem);
-  clock_gettime(CLOCK_MONOTONIC, &bf_end);
+    // brute force
+    clock_gettime(CLOCK_MONOTONIC, &bf_start);
+    knapsack_bf_result_t bf = knapsack_bruteforce(&knapsack_problem);
+    clock_gettime(CLOCK_MONOTONIC, &bf_end);
 
-  double ga_total_ms = elapsed_ms(&ga_start, &ga_end);
-  double ga_run_ms = elapsed_ms(&run_start, &run_end);
-  double bf_ms = elapsed_ms(&bf_start, &bf_end);
+    double ga_total_ms = elapsed_ms(&ga_start, &ga_end);
+    double ga_run_ms = elapsed_ms(&run_start, &run_end);
+    double bf_ms = elapsed_ms(&bf_start, &bf_end);
 
-  //report
-  printf("\n"
-         "=====================================================================\n"
-         "           0/1 KNAPSACK  (GA vs BRUTE FORCE)\n"
-         "=====================================================================\n");
-  printf("  Items          : %zu\n", knapsack_problem.count);
-  printf("  Capacity       : %.2f\n", knapsack_problem.capacity);
-  printf("  Penalty / unit : %.2f\n", knapsack_problem.penalty_per_unit);
-  printf("  Population     : 500 individuals\n");
-  printf("  Generations    : 10\n");
+    // report
+    printf(
+        "\n"
+        "====================================================================="
+        "\n"
+        "           0/1 KNAPSACK  (GA vs BRUTE FORCE)\n"
+        "====================================================================="
+        "\n");
+    printf("  Items          : %zu\n", knapsack_problem.count);
+    printf("  Capacity       : %.2f\n", knapsack_problem.capacity);
+    printf("  Penalty / unit : %.2f\n", knapsack_problem.penalty_per_unit);
+    printf("  Population     : 500 individuals\n");
+    printf("  Generations    : 10\n");
 
-  printf("\n---------------------------------------------------------------------\n");
-  printf("  Item  Weight  Value\n");
-  printf("---------------------------------------------------------------------\n");
-  for (size_t i = 0; i < knapsack_problem.count; ++i) {
-    printf("  %4zu   %5.2f  %5.2f\n", i, knapsack_problem.weights[i],
-           knapsack_problem.values[i]);
-  }
-
-  printf("\n---------------------------------------------------------------------\n");
-  printf("  GA BEST INDIVIDUAL\n");
-  printf("---------------------------------------------------------------------\n");
-  if (ga_best.index == SIZE_MAX) {
-    printf("  (no individual in population)\n");
-  } else {
-    double excess = (ga_best.total_weight > knapsack_problem.capacity)
-                        ? (ga_best.total_weight - knapsack_problem.capacity)
-                        : 0.0;
-    printf("  Population index : %zu\n", ga_best.index);
-    printf("  Chromosome       : ");
-    print_mask_binary(ga_best.mask, knapsack_problem.count);
-    printf("  (0x%06llX)\n", (unsigned long long)ga_best.mask);
-    printf("  Selected items   : ");
-    print_selected_items(ga_best.mask, knapsack_problem.count);
-    printf("\n");
-    printf("  Total value      : %.4f\n", ga_best.total_value);
-    printf("  Total weight     : %.4f / %.2f%s\n", ga_best.total_weight,
-           knapsack_problem.capacity,
-           (excess > 0.0) ? "   [OVER CAPACITY]" : "");
-    if (excess > 0.0) {
-      printf("  Excess weight    : %.4f\n", excess);
-      printf("  Penalty          : %.4f\n",
-             knapsack_problem.penalty_per_unit * excess);
+    printf(
+        "\n--------------------------------------------------------------------"
+        "-"
+        "\n");
+    printf("  Item  Weight  Value\n");
+    printf(
+        "---------------------------------------------------------------------"
+        "\n");
+    for (size_t i = 0; i < knapsack_problem.count; ++i) {
+        printf("  %4zu   %5.2f  %5.2f\n", i, knapsack_problem.weights[i],
+               knapsack_problem.values[i]);
     }
-    printf("  Fitness (raw)    : %.4f\n", ga_best.fitness);
-  }
 
-  printf("\n---------------------------------------------------------------------\n");
-  printf("  BRUTE FORCE BEST (exhaustive, 2^%zu states)\n",
-         knapsack_problem.count);
-  printf("---------------------------------------------------------------------\n");
-  printf("  Chromosome       : ");
-  print_mask_binary(bf.best_mask, knapsack_problem.count);
-  printf("  (0x%06llX)\n", (unsigned long long)bf.best_mask);
-  printf("  Selected items   : ");
-  print_selected_items(bf.best_mask, knapsack_problem.count);
-  printf("\n");
-  printf("  Total value      : %.4f\n", bf.best_value);
-  printf("  Total weight     : %.4f / %.2f\n", bf.best_weight,
-         knapsack_problem.capacity);
-  printf("  States evaluated : %llu\n",
-         (unsigned long long)bf.evaluated_states);
+    printf(
+        "\n--------------------------------------------------------------------"
+        "-"
+        "\n");
+    printf("  GA BEST INDIVIDUAL\n");
+    printf(
+        "---------------------------------------------------------------------"
+        "\n");
+    if (ga_best.index == SIZE_MAX) {
+        printf("  (no individual in population)\n");
+    } else {
+        double excess = (ga_best.total_weight > knapsack_problem.capacity)
+                            ? (ga_best.total_weight - knapsack_problem.capacity)
+                            : 0.0;
+        printf("  Population index : %zu\n", ga_best.index);
+        printf("  Chromosome       : ");
+        print_mask_binary(ga_best.mask, knapsack_problem.count);
+        printf("  (0x%06llX)\n", (unsigned long long)ga_best.mask);
+        printf("  Selected items   : ");
+        print_selected_items(ga_best.mask, knapsack_problem.count);
+        printf("\n");
+        printf("  Total value      : %.4f\n", ga_best.total_value);
+        printf("  Total weight     : %.4f / %.2f%s\n", ga_best.total_weight,
+               knapsack_problem.capacity,
+               (excess > 0.0) ? "   [OVER CAPACITY]" : "");
+        if (excess > 0.0) {
+            printf("  Excess weight    : %.4f\n", excess);
+            printf("  Penalty          : %.4f\n",
+                   knapsack_problem.penalty_per_unit * excess);
+        }
+        printf("  Fitness (raw)    : %.4f\n", ga_best.fitness);
+    }
 
-  printf("\n---------------------------------------------------------------------\n");
-  printf("  COMPARISON\n");
-  printf("---------------------------------------------------------------------\n");
-  printf("  GA value         : %.4f\n", ga_best.total_value);
-  printf("  BF value         : %.4f\n", bf.best_value);
-  if (bf.best_value > 0.0) {
-    double ratio = ga_best.total_value / bf.best_value * 100.0;
-    printf("  GA / BF          : %.2f %%\n", ratio);
-  }
-  printf("  Same solution    : %s\n",
-         (ga_best.mask == bf.best_mask) ? "yes" : "no");
+    printf(
+        "\n--------------------------------------------------------------------"
+        "-"
+        "\n");
+    printf("  BRUTE FORCE BEST (exhaustive, 2^%zu states)\n",
+           knapsack_problem.count);
+    printf(
+        "---------------------------------------------------------------------"
+        "\n");
+    printf("  Chromosome       : ");
+    print_mask_binary(bf.best_mask, knapsack_problem.count);
+    printf("  (0x%06llX)\n", (unsigned long long)bf.best_mask);
+    printf("  Selected items   : ");
+    print_selected_items(bf.best_mask, knapsack_problem.count);
+    printf("\n");
+    printf("  Total value      : %.4f\n", bf.best_value);
+    printf("  Total weight     : %.4f / %.2f\n", bf.best_weight,
+           knapsack_problem.capacity);
+    printf("  States evaluated : %llu\n",
+           (unsigned long long)bf.evaluated_states);
 
-  printf("\n---------------------------------------------------------------------\n");
-  printf("  TIMING\n");
-  printf("---------------------------------------------------------------------\n");
-  printf("  GA total         : %10.4f ms   (create + init + run + destroy)\n",
-         ga_total_ms);
-  printf("  GA run           : %10.4f ms   (10 generations)\n", ga_run_ms);
-  printf("  Brute force      : %10.4f ms   (%llu states)\n", bf_ms,
-         (unsigned long long)bf.evaluated_states);
-  if (ga_run_ms > 0.0) {
-    printf("  Speedup (BF / GA): %10.1fx\n", bf_ms / ga_run_ms);
-  }
-  printf("=====================================================================\n");
+    printf(
+        "\n--------------------------------------------------------------------"
+        "-"
+        "\n");
+    printf("  COMPARISON\n");
+    printf(
+        "---------------------------------------------------------------------"
+        "\n");
+    printf("  GA value         : %.4f\n", ga_best.total_value);
+    printf("  BF value         : %.4f\n", bf.best_value);
+    if (bf.best_value > 0.0) {
+        double ratio = ga_best.total_value / bf.best_value * 100.0;
+        printf("  GA / BF          : %.2f %%\n", ratio);
+    }
+    printf("  Same solution    : %s\n",
+           (ga_best.mask == bf.best_mask) ? "yes" : "no");
 
-  return EXIT_SUCCESS;
+    printf(
+        "\n--------------------------------------------------------------------"
+        "-"
+        "\n");
+    printf("  TIMING\n");
+    printf(
+        "---------------------------------------------------------------------"
+        "\n");
+    printf("  GA total         : %10.4f ms   (create + init + run + destroy)\n",
+           ga_total_ms);
+    printf("  GA run           : %10.4f ms   (10 generations)\n", ga_run_ms);
+    printf("  Brute force      : %10.4f ms   (%llu states)\n", bf_ms,
+           (unsigned long long)bf.evaluated_states);
+    if (ga_run_ms > 0.0) {
+        printf("  Speedup (BF / GA): %10.1fx\n", bf_ms / ga_run_ms);
+    }
+    printf(
+        "====================================================================="
+        "\n");
+
+    return EXIT_SUCCESS;
 }
