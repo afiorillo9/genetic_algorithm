@@ -1,7 +1,11 @@
 var searchData=
 [
-  ['_5fga_5fcrossover_5fk_5fpoint_0',['_ga_crossover_k_point',['../group__ga__crossover.html#ga4e4200c503d2c53072909d619b630364',1,'ga_crossover.c']]],
-  ['_5fga_5fcrossover_5fsingle_5fpoint_1',['_ga_crossover_single_point',['../group__ga__crossover.html#gae8ad8078d3ebfc25b0bfee7398501aba',1,'ga_crossover.c']]],
-  ['_5fga_5fparent_5fselection_5ftournament_5fk_2',['_ga_parent_selection_tournament_k',['../ga__parent__selection_8c.html#aac81eb0e1aa8dd53c7f9bc3cf77a824d',1,'ga_parent_selection.c']]],
-  ['_5fgene_5fx_5fis_5fequal_3',['_gene_x_is_equal',['../group__gene.html#ga9a027a394da63b2642fd8027fcc2f9af',1,'gene.c']]]
+  ['1_20basic_20propagation_0',['4.1 Basic propagation',['../ga_error_page.html#ga_error_usage_basic',1,'']]],
+  ['1_20category_20partition_1',['1 category partition',['../ga_error_page.html#ga_error_cp',1,'5.1 Category Partition'],['../ga_survivor_selection_page.html#ga_survivor_testing_cp',1,'6.1 Category Partition']]],
+  ['1_20context_2',['3.1 Context',['../ga_survivor_selection_page.html#ga_survivor_api_ctx',1,'']]],
+  ['1_20memory_20layout_3',['2.1 Memory layout',['../ga_survivor_selection_page.html#ga_survivor_layout',1,'']]],
+  ['1_20overview_4',['1 overview',['../ga_error_page.html#ga_error_overview',1,'1. Overview'],['../ga_survivor_selection_page.html#ga_survivor_overview',1,'1. Overview']]],
+  ['1_20random_20fill_20with_20default_20prng_5',['4.1 Random fill with default PRNG',['../ga_survivor_selection_page.html#ga_survivor_usage_random',1,'']]],
+  ['1_20status_20enumeration_6',['3.1 Status enumeration',['../ga_error_page.html#ga_error_status_t',1,'']]],
+  ['1_20the_20x_20macro_20registry_7',['2.1 The X-Macro registry',['../ga_error_page.html#ga_error_xmacro',1,'']]]
 ];

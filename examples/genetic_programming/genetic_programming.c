@@ -129,16 +129,18 @@ void gp_print_register(const gp_register_t* reg) {
     printf("]\n");
 }
 
+
+double gp_noise_fn(double min, double max, size_t* seed) {
+    //(void)min;
+    //(void)max;
+    //if (seed != NULL) (*seed)++;
+    return prng_range_d(seed,min, max);
+}
+
 double gp_target_fn(double x) {
     return (10 * sin(x))  * exp(- 0.5 * x);
 }
 
-double gp_noise_fn(double min, double max, size_t* seed) {
-    (void)min;
-    (void)max;
-    if (seed != NULL) (*seed)++;
-    return 0.0;
-}
 
 typedef struct gp_problem_t {
     double (*target_fn)(double x);
@@ -463,7 +465,7 @@ double gp_fitness(gene_t *chromosome, ch_config_t *ch_config, void *user_data) {
 
     for (size_t i = 0; i < problem->num_samples; i++) {
         double x = problem->x_min + step * (double)i;
-        double noise = (problem->noise_fn == NULL) ? 0.0 : problem->noise_fn(-1.0, 1.0, problem->seed);
+        double noise = (problem->noise_fn == NULL) ? 0.0 : problem->noise_fn(-0.3, 0.3, problem->seed);
         double expect = problem->target_fn(x) + noise;
 
         if (gp_evaluate_chromosome(chromosome, ch_config->specs, ch_config->length, x, problem->reg) != GA_OK)
@@ -528,7 +530,7 @@ static gp_register_t gp_global_reg = {
 
 static size_t gp_global_seed = 123456;
 #define GP_POPULATION_SIZE 5000
-#define GP_GENERATION 1000
+#define GP_GENERATION 500
 #define GP_SAMPLES 150
 
 

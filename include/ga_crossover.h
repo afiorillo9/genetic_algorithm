@@ -67,7 +67,7 @@
  * @code
  * ga_crossover_ctx_t ctx = {
  *     .user_data = NULL,
- *     .prng      = prng_range_uint64,
+ *     .prng      = prng_range_u64,
  *     .seed      = &seed
  * };
  * ga_status_t rc = ga_crossover_single_point_uniform_random(
@@ -88,18 +88,18 @@
  * Deterministic operators ignore this context.
  *
  * If a field is `NULL`, the operator falls back to its built-in defaults
- * (::prng_range_uint64 and a `rand()`-derived local seed).
+ * (::prng_range_u64 and a ::prng_random_seed()-derived local seed).
  */
 typedef struct ga_crossover_ctx_t {
   /** @brief Optional caller-supplied context pointer (opaque to operators). */
   void *user_data;
 
   /** @brief PRNG range function used to sample cut positions.
-   *  @details If `NULL`, ::prng_range_uint64 is used. */
+   *  @details If `NULL`, ::prng_range_u64 is used. */
   prng_range_u64_f prng;
 
   /** @brief Pointer to the PRNG state/seed.
-   *  @details If `NULL`, a temporary seed derived from `rand()` is used. */
+   *  @details If `NULL`, a temporary seed derived from ::prng_random_seed() is used. */
   ga_seed_t *seed;
 } ga_crossover_ctx_t;
 
@@ -138,8 +138,8 @@ ga_status_t ga_crossover_single_point(gene_t *parent_a, gene_t *parent_b,
  * @details Samples a cut position `point` uniformly from `[1, length - 1]`
  * using the PRNG described by the supplied ::ga_crossover_ctx_t, then delegates
  * to the internal single-point helper. If `user_data` is `NULL` (or its `prng`
- * / `seed` fields are `NULL`), the default ::prng_range_uint64 and a
- * `rand()`-derived seed are used.
+ * / `seed` fields are `NULL`), the default ::prng_range_u64 and a
+ * ::prng_random_seed()-derived seed are used.
  *
  * @param[in]  parent_a  Pointer to the first parent's chromosome buffer.
  * @param[in]  parent_b  Pointer to the second parent's chromosome buffer.

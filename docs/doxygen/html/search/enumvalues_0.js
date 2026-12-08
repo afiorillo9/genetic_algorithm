@@ -1,10 +1,19 @@
 var searchData=
 [
-  ['ga_5ferror_5fcount_0',['GA_ERROR_COUNT',['../group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a3c575b96a7f38411fe734ea3f4bd30fc',1,'ga_error.h']]],
-  ['ga_5fseed_5fcount_1',['GA_SEED_COUNT',['../group__ga__engine.html#gga57b3f15ffce8eb69948d191573980981a2a0f8c3dfd7884c7bf832751ea2b69d0',1,'ga_engine.h']]],
-  ['ga_5fseed_5fcrossover_2',['GA_SEED_CROSSOVER',['../group__ga__engine.html#gga57b3f15ffce8eb69948d191573980981a4837fd8b8a322cd85d2223828ad537ff',1,'ga_engine.h']]],
-  ['ga_5fseed_5finit_3',['GA_SEED_INIT',['../group__ga__engine.html#gga57b3f15ffce8eb69948d191573980981aac700b6c09d6835dbe3dab3305254db5',1,'ga_engine.h']]],
-  ['ga_5fseed_5fmutation_4',['GA_SEED_MUTATION',['../group__ga__engine.html#gga57b3f15ffce8eb69948d191573980981a21b39ac10d78e5acc6df6f9043050135',1,'ga_engine.h']]],
-  ['ga_5fseed_5fparent_5fselection_5',['GA_SEED_PARENT_SELECTION',['../group__ga__engine.html#gga57b3f15ffce8eb69948d191573980981a8ec86e74f5bb44f01e7bdf577674a284',1,'ga_engine.h']]],
-  ['ga_5fseed_5frun_6',['GA_SEED_RUN',['../group__ga__engine.html#gga57b3f15ffce8eb69948d191573980981a483a1c877b75e639d47f118a49454f71',1,'ga_engine.h']]]
+  ['ga_5ferr_5fallocation_5ffailed_0',['GA_ERR_ALLOCATION_FAILED',['../group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648adef9c65e03152fc5ebd65bc0c2ca54b2',1,'ga_error.h']]],
+  ['ga_5ferr_5finvalid_5fparam_1',['GA_ERR_INVALID_PARAM',['../group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a1de1c29601f5c091f3ed3f4d4f7b54c4',1,'ga_error.h']]],
+  ['ga_5ferr_5fnull_5fpointer_2',['GA_ERR_NULL_POINTER',['../group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a9fe96770c26738dfc4ffec4f0038a065',1,'ga_error.h']]],
+  ['ga_5ferr_5fout_5fof_5fbounds_3',['GA_ERR_OUT_OF_BOUNDS',['../group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a500cd20ddd687c54483b90149eaaa3b0',1,'ga_error.h']]],
+  ['ga_5ferr_5foverflow_4',['GA_ERR_OVERFLOW',['../group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648aadc375cf8e29f6b377a3b97de547cb62',1,'ga_error.h']]],
+  ['ga_5ferr_5fpipeline_5ffailed_5',['GA_ERR_PIPELINE_FAILED',['../group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a7e7732cc42873174946b2bb8a5c747fa',1,'ga_error.h']]],
+  ['ga_5ferr_5funknow_6',['GA_ERR_UNKNOW',['../group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a5d88acbcae914f049fdfbb513eabf751',1,'ga_error.h']]],
+  ['ga_5ferror_5fcount_7',['GA_ERROR_COUNT',['../group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a3c575b96a7f38411fe734ea3f4bd30fc',1,'ga_error.h']]],
+  ['ga_5fok_8',['GA_OK',['../group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a767d7859657abbc2cb553bfa4a847ba5',1,'ga_error.h']]],
+  ['ga_5fseed_5fcount_9',['GA_SEED_COUNT',['../group__ga__engine.html#gga57b3f15ffce8eb69948d191573980981a2a0f8c3dfd7884c7bf832751ea2b69d0',1,'ga_engine.h']]],
+  ['ga_5fseed_5fcrossover_10',['GA_SEED_CROSSOVER',['../group__ga__engine.html#gga57b3f15ffce8eb69948d191573980981a4837fd8b8a322cd85d2223828ad537ff',1,'ga_engine.h']]],
+  ['ga_5fseed_5finit_11',['GA_SEED_INIT',['../group__ga__engine.html#gga57b3f15ffce8eb69948d191573980981aac700b6c09d6835dbe3dab3305254db5',1,'ga_engine.h']]],
+  ['ga_5fseed_5fmutation_12',['GA_SEED_MUTATION',['../group__ga__engine.html#gga57b3f15ffce8eb69948d191573980981a21b39ac10d78e5acc6df6f9043050135',1,'ga_engine.h']]],
+  ['ga_5fseed_5fparent_5fselection_13',['GA_SEED_PARENT_SELECTION',['../group__ga__engine.html#gga57b3f15ffce8eb69948d191573980981a8ec86e74f5bb44f01e7bdf577674a284',1,'ga_engine.h']]],
+  ['ga_5fseed_5frun_14',['GA_SEED_RUN',['../group__ga__engine.html#gga57b3f15ffce8eb69948d191573980981a483a1c877b75e639d47f118a49454f71',1,'ga_engine.h']]],
+  ['ga_5fseed_5fsurvivor_5fselection_15',['GA_SEED_SURVIVOR_SELECTION',['../group__ga__engine.html#gga57b3f15ffce8eb69948d191573980981ae65cdf6b5c4864c038fae329f59657d8',1,'ga_engine.h']]]
 ];

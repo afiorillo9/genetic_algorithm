@@ -71,6 +71,7 @@ $(function() {
 
 <div class="header">
   <div class="summary">
+<a href="#files">Files</a> &#124;
 <a href="#nested-classes">Classes</a> &#124;
 <a href="#define-members">Macros</a> &#124;
 <a href="#typedef-members">Typedefs</a> &#124;
@@ -84,6 +85,15 @@ $(function() {
 <p>Lifecycle, memory management, evolution pipeline, and history tracking for the GA engine.  
 <a href="#details">More...</a></p>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="files" name="files"></a>
+Files</h2></td></tr>
+<tr class="memitem:ga__engine__internal_8h" id="r_ga__engine__internal_8h"><td class="memItemLeft" align="right" valign="top">file &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="ga__engine__internal_8h.html">ga_engine_internal.h</a></td></tr>
+<tr class="memdesc:ga__engine__internal_8h"><td class="mdescLeft">&#160;</td><td class="mdescRight">Internal lifecycle, memory arena, and history helpers for <code>ga_engine</code>. <br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga__engine_8c" id="r_ga__engine_8c"><td class="memItemLeft" align="right" valign="top">file &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="ga__engine_8c.html">ga_engine.c</a></td></tr>
+<tr class="memdesc:ga__engine_8c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Implementation of Genetic Algorithm (GA) lifecycle, memory management, pipeline steps, and diagnostics. <br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structga__methods__t.html">ga_methods_t</a></td></tr>
@@ -101,14 +111,8 @@ Classes</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structga__seed__pool__t.html">ga_seed_pool_t</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Owned collection of PRNG seeds indexed by <code>ga_seed_type_t</code>.  <a href="structga__seed__pool__t.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structga__parent__selection__ctx__t.html">ga_parent_selection_ctx_t</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Execution context passed to parent selection callbacks.  <a href="structga__parent__selection__ctx__t.html#details">More...</a><br /></td></tr>
-<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structga__crossover__ctx__t.html">ga_crossover_ctx_t</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Execution context passed to crossover callbacks.  <a href="structga__crossover__ctx__t.html#details">More...</a><br /></td></tr>
-<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structga__mutation__ctx__t.html">ga_mutation_ctx_t</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Execution context passed to mutation callbacks.  <a href="structga__mutation__ctx__t.html#details">More...</a><br /></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structga__operator__ctx__t.html">ga_operator_ctx_t</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Aggregate table of per-operator context pointers for a GA run.  <a href="structga__operator__ctx__t.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structga__run__ctx__t.html">ga_run_ctx_t</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Execution context wrapper for <code>ga_run</code> callers.  <a href="structga__run__ctx__t.html#details">More...</a><br /></td></tr>
@@ -116,27 +120,36 @@ Classes</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structga__t.html">ga_t</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Main structure representing a Genetic Algorithm engine instance.  <a href="structga__t.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structga__pipeline__t.html">ga_pipeline_t</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A single pipeline stage pairing a step callback with its stage context.  <a href="structga__pipeline__t.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="define-members" name="define-members"></a>
 Macros</h2></td></tr>
 <tr class="memitem:ga910bb0a6a592bb10aa2bdd83b22fc31d" id="r_ga910bb0a6a592bb10aa2bdd83b22fc31d"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__engine.html#ga910bb0a6a592bb10aa2bdd83b22fc31d">GA_INDEX_NOT_VALID</a>&#160;&#160;&#160;SIZE_MAX</td></tr>
 <tr class="memdesc:ga910bb0a6a592bb10aa2bdd83b22fc31d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sentinel index indicating that no valid individual index is currently set.  <br /></td></tr>
 <tr class="separator:ga910bb0a6a592bb10aa2bdd83b22fc31d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gadb656d28769a70b5bd8a18317b1e069e" id="r_gadb656d28769a70b5bd8a18317b1e069e"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__engine.html#gadb656d28769a70b5bd8a18317b1e069e">GA_HISTORY_METRICS_COUNT</a>&#160;&#160;&#160;4U</td></tr>
+<tr class="memdesc:gadb656d28769a70b5bd8a18317b1e069e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of parallel metric series stored in <a class="el" href="structga__history__t.html" title="Per-generation evolutionary statistics and cumulative counters.">ga_history_t</a> (<code>max</code>, <code>min</code>, <code>mean</code>, <code>std_dev</code>).  <br /></td></tr>
+<tr class="separator:gadb656d28769a70b5bd8a18317b1e069e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="typedef-members" name="typedef-members"></a>
 Typedefs</h2></td></tr>
 <tr class="memitem:gab3c7fcbaba8683ae417652c5e1a05ed0" id="r_gab3c7fcbaba8683ae417652c5e1a05ed0"><td class="memItemLeft" align="right" valign="top">typedef double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__engine.html#gab3c7fcbaba8683ae417652c5e1a05ed0">ga_rate_t</a></td></tr>
 <tr class="memdesc:gab3c7fcbaba8683ae417652c5e1a05ed0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Probability or proportion type typically expressed in <code>[0.0, 1.0]</code>.  <br /></td></tr>
 <tr class="separator:gab3c7fcbaba8683ae417652c5e1a05ed0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga6f24b5f4febc9767a1d976bde0cbdffd" id="r_ga6f24b5f4febc9767a1d976bde0cbdffd"><td class="memItemLeft" align="right" valign="top">typedef <a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__engine.html#ga6f24b5f4febc9767a1d976bde0cbdffd">ga_init_f</a>) (<a class="el" href="uniongene__t.html">gene_t</a> *chromosome, <a class="el" href="structch__config__t.html">ch_config_t</a> *ch_config, void *user_data)</td></tr>
+<tr class="memdesc:ga6f24b5f4febc9767a1d976bde0cbdffd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Callback initializing a single chromosome's genes.  <br /></td></tr>
+<tr class="separator:ga6f24b5f4febc9767a1d976bde0cbdffd"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:gafe6a58243e201ef4552199c541f20de3" id="r_gafe6a58243e201ef4552199c541f20de3"><td class="memItemLeft" align="right" valign="top">typedef double(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__engine.html#gafe6a58243e201ef4552199c541f20de3">ga_fitness_f</a>) (<a class="el" href="uniongene__t.html">gene_t</a> *chromosome, <a class="el" href="structch__config__t.html">ch_config_t</a> *ch_config, void *user_data)</td></tr>
 <tr class="memdesc:gafe6a58243e201ef4552199c541f20de3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Callback evaluating the fitness score of a single chromosome.  <br /></td></tr>
 <tr class="separator:gafe6a58243e201ef4552199c541f20de3"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga0552be40d5d7727c0d3119368be60125" id="r_ga0552be40d5d7727c0d3119368be60125"><td class="memItemLeft" align="right" valign="top">typedef <a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__engine.html#ga0552be40d5d7727c0d3119368be60125">ga_crossover_f</a>) (<a class="el" href="uniongene__t.html">gene_t</a> *parent_a, <a class="el" href="uniongene__t.html">gene_t</a> *parent_b, <a class="el" href="uniongene__t.html">gene_t</a> *child_a, <a class="el" href="uniongene__t.html">gene_t</a> *child_b, <a class="el" href="structch__config__t.html">ch_config_t</a> *ch_config, void *user_data)</td></tr>
 <tr class="memdesc:ga0552be40d5d7727c0d3119368be60125"><td class="mdescLeft">&#160;</td><td class="mdescRight">Callback recombining two parent chromosomes into two offspring chromosomes.  <br /></td></tr>
 <tr class="separator:ga0552be40d5d7727c0d3119368be60125"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ga6fe7185c76a427facda847a2b3e174b5" id="r_ga6fe7185c76a427facda847a2b3e174b5"><td class="memItemLeft" align="right" valign="top">typedef size_t(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__engine.html#ga6fe7185c76a427facda847a2b3e174b5">ga_mutation_f</a>) (<a class="el" href="uniongene__t.html">gene_t</a> *ch, <a class="el" href="structch__config__t.html">ch_config_t</a> *<a class="el" href="ga__program_8c.html#a1fd852fa08ce96eeaffee3ca5044d0f0">config</a>, <a class="el" href="group__ga__engine.html#gab3c7fcbaba8683ae417652c5e1a05ed0">ga_rate_t</a> mutation_rate, void *user_data)</td></tr>
-<tr class="memdesc:ga6fe7185c76a427facda847a2b3e174b5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Callback mutating an offspring chromosome in place and returning the number of mutated genes.  <br /></td></tr>
-<tr class="separator:ga6fe7185c76a427facda847a2b3e174b5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gabcc09990416988ea1ada13a0b4141cd4" id="r_gabcc09990416988ea1ada13a0b4141cd4"><td class="memItemLeft" align="right" valign="top">typedef <a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__engine.html#gabcc09990416988ea1ada13a0b4141cd4">ga_mutation_f</a>) (<a class="el" href="uniongene__t.html">gene_t</a> *ch, <a class="el" href="structch__config__t.html">ch_config_t</a> *config, <a class="el" href="group__ga__engine.html#gab3c7fcbaba8683ae417652c5e1a05ed0">ga_rate_t</a> mutation_rate, size_t *mutation_count, void *user_data)</td></tr>
+<tr class="memdesc:gabcc09990416988ea1ada13a0b4141cd4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Callback mutating an offspring chromosome in place and returning the number of mutated genes.  <br /></td></tr>
+<tr class="separator:gabcc09990416988ea1ada13a0b4141cd4"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga274491cad742b3c103e971b209221741" id="r_ga274491cad742b3c103e971b209221741"><td class="memItemLeft" align="right" valign="top">typedef <a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__engine.html#ga274491cad742b3c103e971b209221741">ga_parent_selection_f</a>) (double *fitness_scores, size_t size, size_t *index_list, size_t *count_ret, void *user_data)</td></tr>
 <tr class="memdesc:ga274491cad742b3c103e971b209221741"><td class="mdescLeft">&#160;</td><td class="mdescRight">Callback selecting parent indices from population fitness scores.  <br /></td></tr>
 <tr class="separator:ga274491cad742b3c103e971b209221741"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -156,12 +169,8 @@ Typedefs</h2></td></tr>
 <tr class="separator:gae568cc0342a2ddf3201b5f4dbc8513aa"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:gae85b46cf7679c936ecf55e0b9b074edb" id="r_gae85b46cf7679c936ecf55e0b9b074edb"><td class="memItemLeft" align="right" valign="top">typedef struct <a class="el" href="structga__seed__pool__t.html">ga_seed_pool_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__engine.html#gae85b46cf7679c936ecf55e0b9b074edb">ga_seed_pool_t</a></td></tr>
 <tr class="separator:gae85b46cf7679c936ecf55e0b9b074edb"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:gafc2f6e0c6be2789d58cc479ff74f9b44" id="r_gafc2f6e0c6be2789d58cc479ff74f9b44"><td class="memItemLeft" align="right" valign="top">typedef struct <a class="el" href="structga__parent__selection__ctx__t.html">ga_parent_selection_ctx_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__engine.html#gafc2f6e0c6be2789d58cc479ff74f9b44">ga_parent_selection_ctx_t</a></td></tr>
-<tr class="separator:gafc2f6e0c6be2789d58cc479ff74f9b44"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ga7542a9b1e38711c409891db059ebda0b" id="r_ga7542a9b1e38711c409891db059ebda0b"><td class="memItemLeft" align="right" valign="top">typedef struct <a class="el" href="structga__crossover__ctx__t.html">ga_crossover_ctx_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__engine.html#ga7542a9b1e38711c409891db059ebda0b">ga_crossover_ctx_t</a></td></tr>
-<tr class="separator:ga7542a9b1e38711c409891db059ebda0b"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ga2fd0e2e9066e66474c2203a7a657cf2a" id="r_ga2fd0e2e9066e66474c2203a7a657cf2a"><td class="memItemLeft" align="right" valign="top">typedef struct <a class="el" href="structga__mutation__ctx__t.html">ga_mutation_ctx_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__engine.html#ga2fd0e2e9066e66474c2203a7a657cf2a">ga_mutation_ctx_t</a></td></tr>
-<tr class="separator:ga2fd0e2e9066e66474c2203a7a657cf2a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga66280173e8dd05358be6c78f846cde4c" id="r_ga66280173e8dd05358be6c78f846cde4c"><td class="memItemLeft" align="right" valign="top">typedef struct <a class="el" href="structga__operator__ctx__t.html">ga_operator_ctx_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__engine.html#ga66280173e8dd05358be6c78f846cde4c">ga_operator_ctx_t</a></td></tr>
+<tr class="separator:ga66280173e8dd05358be6c78f846cde4c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:gad9e135fe1baa177ed9da4b48fb64ea7f" id="r_gad9e135fe1baa177ed9da4b48fb64ea7f"><td class="memItemLeft" align="right" valign="top">typedef struct <a class="el" href="structga__run__ctx__t.html">ga_run_ctx_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__engine.html#gad9e135fe1baa177ed9da4b48fb64ea7f">ga_run_ctx_t</a></td></tr>
 <tr class="separator:gad9e135fe1baa177ed9da4b48fb64ea7f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:gaf589e36195c17e8442a83bd78588b9ba" id="r_gaf589e36195c17e8442a83bd78588b9ba"><td class="memItemLeft" align="right" valign="top">typedef enum <a class="el" href="group__ga__engine.html#ga57b3f15ffce8eb69948d191573980981">ga_seed_type_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__engine.html#gaf589e36195c17e8442a83bd78588b9ba">ga_seed_type_t</a></td></tr>
@@ -172,6 +181,8 @@ Typedefs</h2></td></tr>
 <tr class="memitem:gadf68af1e4131c7da8ef1b1d6712970e6" id="r_gadf68af1e4131c7da8ef1b1d6712970e6"><td class="memItemLeft" align="right" valign="top">typedef <a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__engine.html#gadf68af1e4131c7da8ef1b1d6712970e6">ga_step_f</a>) (<a class="el" href="structga__t.html">ga_t</a> *ga, void *user_data)</td></tr>
 <tr class="memdesc:gadf68af1e4131c7da8ef1b1d6712970e6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pipeline stage callback executed on a <code><a class="el" href="structga__t.html" title="Main structure representing a Genetic Algorithm engine instance.">ga_t</a></code> instance per generation.  <br /></td></tr>
 <tr class="separator:gadf68af1e4131c7da8ef1b1d6712970e6"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gafcd90e620cbe205f0046a53d17259db1" id="r_gafcd90e620cbe205f0046a53d17259db1"><td class="memItemLeft" align="right" valign="top">typedef struct <a class="el" href="structga__pipeline__t.html">ga_pipeline_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__engine.html#gafcd90e620cbe205f0046a53d17259db1">ga_pipeline_t</a></td></tr>
+<tr class="separator:gafcd90e620cbe205f0046a53d17259db1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="enum-members" name="enum-members"></a>
 Enumerations</h2></td></tr>
@@ -181,7 +192,8 @@ Enumerations</h2></td></tr>
 , <a class="el" href="group__ga__engine.html#gga57b3f15ffce8eb69948d191573980981a4837fd8b8a322cd85d2223828ad537ff">GA_SEED_CROSSOVER</a>
 , <a class="el" href="group__ga__engine.html#gga57b3f15ffce8eb69948d191573980981a21b39ac10d78e5acc6df6f9043050135">GA_SEED_MUTATION</a>
 , <br />
-&#160;&#160;<a class="el" href="group__ga__engine.html#gga57b3f15ffce8eb69948d191573980981a483a1c877b75e639d47f118a49454f71">GA_SEED_RUN</a>
+&#160;&#160;<a class="el" href="group__ga__engine.html#gga57b3f15ffce8eb69948d191573980981ae65cdf6b5c4864c038fae329f59657d8">GA_SEED_SURVIVOR_SELECTION</a>
+, <a class="el" href="group__ga__engine.html#gga57b3f15ffce8eb69948d191573980981a483a1c877b75e639d47f118a49454f71">GA_SEED_RUN</a>
 , <a class="el" href="group__ga__engine.html#gga57b3f15ffce8eb69948d191573980981a2a0f8c3dfd7884c7bf832751ea2b69d0">GA_SEED_COUNT</a>
 <br />
  }</td></tr>
@@ -196,7 +208,7 @@ Functions</h2></td></tr>
 <tr class="memitem:ga0bd20eae177ec37b3f1d9ae785f677fd" id="r_ga0bd20eae177ec37b3f1d9ae785f677fd"><td class="memItemLeft" align="right" valign="top"><a class="el" href="uniongene__t.html">gene_t</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__engine.html#ga0bd20eae177ec37b3f1d9ae785f677fd">ga_get_chromosome</a> (<a class="el" href="uniongene__t.html">gene_t</a> *pop, size_t pop_size, size_t ch_length, size_t index)</td></tr>
 <tr class="memdesc:ga0bd20eae177ec37b3f1d9ae785f677fd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Computes a pointer to the <code>index</code>-th chromosome inside a contiguous population buffer.  <br /></td></tr>
 <tr class="separator:ga0bd20eae177ec37b3f1d9ae785f677fd"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ga608dc5c27bc60c22366532d0dc797f64" id="r_ga608dc5c27bc60c22366532d0dc797f64"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__engine.html#ga608dc5c27bc60c22366532d0dc797f64">ga_create</a> (size_t population_size, const <a class="el" href="structga__methods__t.html">ga_methods_t</a> *<a class="el" href="ga__program_8c.html#a9d9dfd114349573f2eec3620be9d7fb9">methods</a>, const <a class="el" href="structch__config__t.html">ch_config_t</a> *ch_config, const <a class="el" href="structga__params__t.html">ga_params_t</a> *<a class="el" href="ga__program_8c.html#a3c588c3e621f08d5fadab6c00ac10241">params</a>, const <a class="el" href="structga__seed__pool__t.html">ga_seed_pool_t</a> *<a class="el" href="ga__program_8c.html#af3d16bc5bd097989852006c3410805b1">seed_pool</a>, <a class="el" href="structga__t.html">ga_t</a> **ga_out)</td></tr>
+<tr class="memitem:ga608dc5c27bc60c22366532d0dc797f64" id="r_ga608dc5c27bc60c22366532d0dc797f64"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__engine.html#ga608dc5c27bc60c22366532d0dc797f64">ga_create</a> (size_t population_size, const <a class="el" href="structga__methods__t.html">ga_methods_t</a> *methods, const <a class="el" href="structch__config__t.html">ch_config_t</a> *ch_config, const <a class="el" href="structga__params__t.html">ga_params_t</a> *params, const <a class="el" href="structga__seed__pool__t.html">ga_seed_pool_t</a> *seed_pool, <a class="el" href="structga__t.html">ga_t</a> **ga_out)</td></tr>
 <tr class="memdesc:ga608dc5c27bc60c22366532d0dc797f64"><td class="mdescLeft">&#160;</td><td class="mdescRight">Allocates and initializes a new GA engine instance.  <br /></td></tr>
 <tr class="separator:ga608dc5c27bc60c22366532d0dc797f64"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga2a36665f5618185fafbcdab3cb47d679" id="r_ga2a36665f5618185fafbcdab3cb47d679"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__engine.html#ga2a36665f5618185fafbcdab3cb47d679">ga_destroy</a> (<a class="el" href="structga__t.html">ga_t</a> *ga)</td></tr>
@@ -205,67 +217,46 @@ Functions</h2></td></tr>
 <tr class="memitem:ga6ae124c0bb92b739de5d1cee08f063cf" id="r_ga6ae124c0bb92b739de5d1cee08f063cf"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__engine.html#ga6ae124c0bb92b739de5d1cee08f063cf">ga_info</a> (const <a class="el" href="structga__t.html">ga_t</a> *ga)</td></tr>
 <tr class="memdesc:ga6ae124c0bb92b739de5d1cee08f063cf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Prints formatted engine configuration and latest generation fitness statistics to <code>stdout</code>.  <br /></td></tr>
 <tr class="separator:ga6ae124c0bb92b739de5d1cee08f063cf"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ga307824a978973f7bd5a4f76cebc64a14" id="r_ga307824a978973f7bd5a4f76cebc64a14"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__engine.html#ga307824a978973f7bd5a4f76cebc64a14">ga_init</a> (<a class="el" href="structga__t.html">ga_t</a> *ga, size_t *seed, <a class="el" href="group__gene.html#gaf840d3312b6d7e0edb1bdb8550753fa1">prng_dispatcher_f</a> prng_dispatcher)</td></tr>
-<tr class="memdesc:ga307824a978973f7bd5a4f76cebc64a14"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initializes all chromosomes in the population using <code>prng_dispatcher</code> and <code>seed</code>.  <br /></td></tr>
-<tr class="separator:ga307824a978973f7bd5a4f76cebc64a14"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga2b91928abc785ed455a9066ef906b3b4" id="r_ga2b91928abc785ed455a9066ef906b3b4"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__engine.html#ga2b91928abc785ed455a9066ef906b3b4">ga_init</a> (<a class="el" href="structga__t.html">ga_t</a> *ga, void *user_data)</td></tr>
+<tr class="memdesc:ga2b91928abc785ed455a9066ef906b3b4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initializes all chromosomes in the population and evaluates initial fitness.  <br /></td></tr>
+<tr class="separator:ga2b91928abc785ed455a9066ef906b3b4"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:gaa593e27c67d1e9d59dcfce704e3c47b9" id="r_gaa593e27c67d1e9d59dcfce704e3c47b9"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__engine.html#gaa593e27c67d1e9d59dcfce704e3c47b9">ga_fitness</a> (<a class="el" href="structga__t.html">ga_t</a> *ga, void *user_data)</td></tr>
-<tr class="memdesc:gaa593e27c67d1e9d59dcfce704e3c47b9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Evaluates fitness across all individuals in the current population.  <br /></td></tr>
+<tr class="memdesc:gaa593e27c67d1e9d59dcfce704e3c47b9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Evaluates fitness across all individuals in the current population and updates <code>history.best_fitness_index</code>.  <br /></td></tr>
 <tr class="separator:gaa593e27c67d1e9d59dcfce704e3c47b9"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:gafbeb1ad774f27d2c1655ef23880c5754" id="r_gafbeb1ad774f27d2c1655ef23880c5754"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__engine.html#gafbeb1ad774f27d2c1655ef23880c5754">ga_parent_selection</a> (<a class="el" href="structga__t.html">ga_t</a> *ga, void *user_data)</td></tr>
 <tr class="memdesc:gafbeb1ad774f27d2c1655ef23880c5754"><td class="mdescLeft">&#160;</td><td class="mdescRight">Selects parent indices into <code>params.parent_selection_indices</code>.  <br /></td></tr>
 <tr class="separator:gafbeb1ad774f27d2c1655ef23880c5754"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:gae3d4d3d065068855de774463e76c1c8e" id="r_gae3d4d3d065068855de774463e76c1c8e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__engine.html#gae3d4d3d065068855de774463e76c1c8e">ga_crossover</a> (<a class="el" href="structga__t.html">ga_t</a> *ga, void *user_data)</td></tr>
-<tr class="memdesc:gae3d4d3d065068855de774463e76c1c8e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Generates offspring into <code>pop.new_gen</code> and evaluates <code>pop.new_fitness_scores</code>.  <br /></td></tr>
+<tr class="memdesc:gae3d4d3d065068855de774463e76c1c8e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Generates offspring pairs into <code>pop.new_gen</code> via <code>methods.crossover</code>.  <br /></td></tr>
 <tr class="separator:gae3d4d3d065068855de774463e76c1c8e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:gab9154a51b74eb2cb9a91ac6cdd910305" id="r_gab9154a51b74eb2cb9a91ac6cdd910305"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__engine.html#gab9154a51b74eb2cb9a91ac6cdd910305">ga_mutation</a> (<a class="el" href="structga__t.html">ga_t</a> *ga, void *user_data)</td></tr>
-<tr class="memdesc:gab9154a51b74eb2cb9a91ac6cdd910305"><td class="mdescLeft">&#160;</td><td class="mdescRight">Applies mutation to offspring in <code>pop.new_gen</code> and updates <code>history.mutation_count</code>.  <br /></td></tr>
+<tr class="memdesc:gab9154a51b74eb2cb9a91ac6cdd910305"><td class="mdescLeft">&#160;</td><td class="mdescRight">Applies mutation to offspring in <code>pop.new_gen</code> and accumulates <code>history.mutation_count</code>.  <br /></td></tr>
 <tr class="separator:gab9154a51b74eb2cb9a91ac6cdd910305"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga3c6f2bbfb78063fb1487c2dd8ac367d5" id="r_ga3c6f2bbfb78063fb1487c2dd8ac367d5"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__engine.html#ga3c6f2bbfb78063fb1487c2dd8ac367d5">ga_survivor_selection</a> (<a class="el" href="structga__t.html">ga_t</a> *ga, void *user_data)</td></tr>
-<tr class="memdesc:ga3c6f2bbfb78063fb1487c2dd8ac367d5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Runs survivor selection and swaps <code>new_gen</code> / <code>new_fitness_scores</code> into the active population.  <br /></td></tr>
+<tr class="memdesc:ga3c6f2bbfb78063fb1487c2dd8ac367d5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Runs survivor selection and swaps <code>new_gen</code> / <code>new_fitness_scores</code> into the active population in O(1).  <br /></td></tr>
 <tr class="separator:ga3c6f2bbfb78063fb1487c2dd8ac367d5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga50981edf69788bd0e43fc2ec74690452" id="r_ga50981edf69788bd0e43fc2ec74690452"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__engine.html#ga50981edf69788bd0e43fc2ec74690452">ga_update_history</a> (<a class="el" href="structga__t.html">ga_t</a> *ga, void *user_data)</td></tr>
-<tr class="memdesc:ga50981edf69788bd0e43fc2ec74690452"><td class="mdescLeft">&#160;</td><td class="mdescRight">Computes and appends summary fitness statistics for the current generation to <code>history</code>.  <br /></td></tr>
+<tr class="memdesc:ga50981edf69788bd0e43fc2ec74690452"><td class="mdescLeft">&#160;</td><td class="mdescRight">Computes and appends summary fitness statistics (<code>mean</code>, <code>std_dev</code>, <code>min</code>, <code>max</code>, and <code>best_fitness_index</code>) for the current generation to <code>history</code>.  <br /></td></tr>
 <tr class="separator:ga50981edf69788bd0e43fc2ec74690452"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ga55cafa65af03e292afe4a1d5bf9802c2" id="r_ga55cafa65af03e292afe4a1d5bf9802c2"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__engine.html#ga55cafa65af03e292afe4a1d5bf9802c2">ga_run</a> (<a class="el" href="structga__t.html">ga_t</a> *ga, const <a class="el" href="group__ga__engine.html#gadf68af1e4131c7da8ef1b1d6712970e6">ga_step_f</a> *pipeline, size_t generations, void *user_data)</td></tr>
-<tr class="memdesc:ga55cafa65af03e292afe4a1d5bf9802c2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Executes <code>pipeline</code> (or <code>GA_PIPELINE_DEFAULT</code> if <code>NULL</code>) for <code>generations</code> iterations.  <br /></td></tr>
-<tr class="separator:ga55cafa65af03e292afe4a1d5bf9802c2"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ga9ba421e7a0a4c5a9b0a07d5d817faddb" id="r_ga9ba421e7a0a4c5a9b0a07d5d817faddb"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__engine.html#ga9ba421e7a0a4c5a9b0a07d5d817faddb">ch_sizeof</a> (const <a class="el" href="structch__config__t.html">ch_config_t</a> *ch_config)</td></tr>
-<tr class="memdesc:ga9ba421e7a0a4c5a9b0a07d5d817faddb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Computes the total byte size of a chromosome configuration including its gene specifications array.  <br /></td></tr>
-<tr class="separator:ga9ba421e7a0a4c5a9b0a07d5d817faddb"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ga8e71c7faba4b255d0dd5c5ed044d81c2" id="r_ga8e71c7faba4b255d0dd5c5ed044d81c2"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__engine.html#ga8e71c7faba4b255d0dd5c5ed044d81c2">ga_config_destroy</a> (<a class="el" href="structch__config__t.html">ch_config_t</a> *ch_config)</td></tr>
-<tr class="memdesc:ga8e71c7faba4b255d0dd5c5ed044d81c2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Releases resources owned by a chromosome configuration and resets <code>specs</code> to <code>NULL</code>.  <br /></td></tr>
-<tr class="separator:ga8e71c7faba4b255d0dd5c5ed044d81c2"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:gad8713b8d9f6b8fe2ce7181005f0b5218" id="r_gad8713b8d9f6b8fe2ce7181005f0b5218"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__engine.html#gad8713b8d9f6b8fe2ce7181005f0b5218">ga_population_destroy</a> (<a class="el" href="structga__population__t.html">ga_population_t</a> *pop)</td></tr>
-<tr class="memdesc:gad8713b8d9f6b8fe2ce7181005f0b5218"><td class="mdescLeft">&#160;</td><td class="mdescRight">Releases all dynamic buffers owned by a population structure and resets pointers to <code>NULL</code>.  <br /></td></tr>
-<tr class="separator:gad8713b8d9f6b8fe2ce7181005f0b5218"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:gaf6f4009ba02ea51fe4390174a6f84fdc" id="r_gaf6f4009ba02ea51fe4390174a6f84fdc"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__engine.html#gaf6f4009ba02ea51fe4390174a6f84fdc">ga_history_destroy</a> (<a class="el" href="structga__history__t.html">ga_history_t</a> *history)</td></tr>
-<tr class="memdesc:gaf6f4009ba02ea51fe4390174a6f84fdc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Releases all statistical history arrays and resets pointers to <code>NULL</code>.  <br /></td></tr>
-<tr class="separator:gaf6f4009ba02ea51fe4390174a6f84fdc"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ga3d5dc1ea4e5e7d07922527ca752ce864" id="r_ga3d5dc1ea4e5e7d07922527ca752ce864"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__engine.html#ga3d5dc1ea4e5e7d07922527ca752ce864">ga_params_destroy</a> (<a class="el" href="structga__params__t.html">ga_params_t</a> *<a class="el" href="ga__program_8c.html#a3c588c3e621f08d5fadab6c00ac10241">params</a>)</td></tr>
-<tr class="memdesc:ga3d5dc1ea4e5e7d07922527ca752ce864"><td class="mdescLeft">&#160;</td><td class="mdescRight">Releases parent selection index buffers and resets GA parameter fields.  <br /></td></tr>
-<tr class="separator:ga3d5dc1ea4e5e7d07922527ca752ce864"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ga7a9f9a66b426b7739002cd232c3af07b" id="r_ga7a9f9a66b426b7739002cd232c3af07b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__engine.html#ga7a9f9a66b426b7739002cd232c3af07b">ga_seed_pool_destroy</a> (<a class="el" href="structga__seed__pool__t.html">ga_seed_pool_t</a> *<a class="el" href="ga__program_8c.html#af3d16bc5bd097989852006c3410805b1">seed_pool</a>)</td></tr>
-<tr class="memdesc:ga7a9f9a66b426b7739002cd232c3af07b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Releases the seed array inside a seed pool and resets capacity and pointer.  <br /></td></tr>
-<tr class="separator:ga7a9f9a66b426b7739002cd232c3af07b"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ga571a1010d025ea19f0263301403bb1af" id="r_ga571a1010d025ea19f0263301403bb1af"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__engine.html#ga571a1010d025ea19f0263301403bb1af">ga_history_grow</a> (<a class="el" href="structga__t.html">ga_t</a> *ga, size_t additional_generations)</td></tr>
-<tr class="memdesc:ga571a1010d025ea19f0263301403bb1af"><td class="mdescLeft">&#160;</td><td class="mdescRight">Expands history arrays (<code>min</code>, <code>max</code>, <code>mean</code>, <code>std_dev</code>) by <code>additional_generations</code> entries.  <br /></td></tr>
-<tr class="separator:ga571a1010d025ea19f0263301403bb1af"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gae952967c01c2a22e6ebf5dba2e0bda78" id="r_gae952967c01c2a22e6ebf5dba2e0bda78"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__engine.html#gae952967c01c2a22e6ebf5dba2e0bda78">ga_run</a> (<a class="el" href="structga__t.html">ga_t</a> *ga, const <a class="el" href="structga__pipeline__t.html">ga_pipeline_t</a> *pipeline, size_t pipeline_size, size_t generations, void *user_data)</td></tr>
+<tr class="memdesc:gae952967c01c2a22e6ebf5dba2e0bda78"><td class="mdescLeft">&#160;</td><td class="mdescRight">Executes <code>pipeline</code> (or <code>GA_PIPELINE_DEFAULT</code> if <code>NULL</code>) for <code>generations</code> iterations.  <br /></td></tr>
+<tr class="separator:gae952967c01c2a22e6ebf5dba2e0bda78"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
-<tr class="memitem:gaee72a0a4b7b01ffb07acfaa56b18e3e3" id="r_gaee72a0a4b7b01ffb07acfaa56b18e3e3"><td class="memItemLeft" align="right" valign="top">const <a class="el" href="group__ga__engine.html#gadf68af1e4131c7da8ef1b1d6712970e6">ga_step_f</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__engine.html#gaee72a0a4b7b01ffb07acfaa56b18e3e3">GA_PIPELINE_DEFAULT</a> []</td></tr>
-<tr class="memdesc:gaee72a0a4b7b01ffb07acfaa56b18e3e3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Default <code>NULL</code>-terminated sequence of pipeline steps run each generation.  <br /></td></tr>
-<tr class="separator:gaee72a0a4b7b01ffb07acfaa56b18e3e3"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:gaee72a0a4b7b01ffb07acfaa56b18e3e3" id="r_gaee72a0a4b7b01ffb07acfaa56b18e3e3"><td class="memItemLeft" align="right" valign="top">const <a class="el" href="group__ga__engine.html#gadf68af1e4131c7da8ef1b1d6712970e6">ga_step_f</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__engine.html#gaee72a0a4b7b01ffb07acfaa56b18e3e3">GA_PIPELINE_DEFAULT</a> []</td></tr>
-<tr class="memdesc:gaee72a0a4b7b01ffb07acfaa56b18e3e3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Default <code>NULL</code>-terminated evolution step pipeline executed per generation by <code>ga_run</code>.  <br /></td></tr>
-<tr class="separator:gaee72a0a4b7b01ffb07acfaa56b18e3e3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga0a12b42f71fbec14debbced6de4e0dda" id="r_ga0a12b42f71fbec14debbced6de4e0dda"><td class="memItemLeft" align="right" valign="top">const <a class="el" href="structga__pipeline__t.html">ga_pipeline_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__engine.html#ga0a12b42f71fbec14debbced6de4e0dda">GA_PIPELINE_DEFAULT</a> []</td></tr>
+<tr class="memdesc:ga0a12b42f71fbec14debbced6de4e0dda"><td class="mdescLeft">&#160;</td><td class="mdescRight">Default 5-stage pipeline executed per generation by <a class="el" href="group__ga__engine.html#gae952967c01c2a22e6ebf5dba2e0bda78" title="Executes pipeline (or GA_PIPELINE_DEFAULT if NULL) for generations iterations.">ga_run</a> when <code>pipeline</code> is <code>NULL</code> (<code>parent_selection</code> → <code>crossover</code> → <code>mutation</code> → <code>survivor_selection</code> → <code>fitness</code>).  <br /></td></tr>
+<tr class="separator:ga0a12b42f71fbec14debbced6de4e0dda"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <p>Lifecycle, memory management, evolution pipeline, and history tracking for the GA engine. </p>
 <p>&mdash; COPYRIGHT &amp; LICENSE &mdash; </p><dl class="section author"><dt>Author</dt><dd>Angelo Fiorillo <a href="#" onclick="location.href='mai'+'lto:'+'ang'+'el'+'ofi'+'or'+'ill'+'o@'+'hot'+'ma'+'il.'+'co'+'m'; return false;">angel<span class="obfuscator">.nosp@m.</span>ofio<span class="obfuscator">.nosp@m.</span>rillo<span class="obfuscator">.nosp@m.</span>@hot<span class="obfuscator">.nosp@m.</span>mail.<span class="obfuscator">.nosp@m.</span>com</a> </dd></dl>
-<dl class="section copyright"><dt>Copyright</dt><dd>2026 Angelo Fiorillo @license GPLv3</dd></dl>
+<dl class="section copyright"><dt>Copyright</dt><dd>2026 Angelo Fiorillo </dd></dl>
+<dl class="section user"><dt>License:</dt><dd>GPLv3</dd></dl>
 <p>&mdash; HISTORY &mdash; </p><dl class="section version"><dt>Version</dt><dd>0.2.0 </dd></dl>
-<dl class="section date"><dt>Date</dt><dd>2026-11-08 @last_modified 2026-11-11 @last_modifier Angelo Fiorillo</dd></dl>
+<dl class="section date"><dt>Date</dt><dd>2026-11-08 </dd></dl>
+<dl class="section user"><dt>Last Modified:</dt><dd>2026-11-11 </dd></dl>
+<dl class="section user"><dt>Last Modifier:</dt><dd>Angelo Fiorillo</dd></dl>
 <p>&mdash; MAIN FEATURES &mdash;</p><ul>
 <li>Agnostic orchestration engine with customizable function-pointer pipelines.</li>
 <li>Support for heterogeneous chromosomes stored in contiguous gene buffers.</li>
@@ -273,19 +264,24 @@ Variables</h2></td></tr>
 <li>Comprehensive generational statistics tracking (<code>min</code>, <code>max</code>, <code>mean</code>, <code>std_dev</code>).</li>
 <li>Decoupled callback architecture for all evolutionary operators and stage contexts.</li>
 </ul>
-<dl class="section note"><dt>Note</dt><dd>Ensure proper resource cleanup using <code>ga_destroy</code> to avoid leaks in temporary generation buffers.</dd></dl>
-<p>&mdash; COPYRIGHT &amp; LICENSE &mdash; </p><dl class="section author"><dt>Author</dt><dd>Angelo Fiorillo <a href="#" onclick="location.href='mai'+'lto:'+'ang'+'el'+'ofi'+'or'+'ill'+'o@'+'hot'+'ma'+'il.'+'co'+'m'; return false;">angel<span class="obfuscator">.nosp@m.</span>ofio<span class="obfuscator">.nosp@m.</span>rillo<span class="obfuscator">.nosp@m.</span>@hot<span class="obfuscator">.nosp@m.</span>mail.<span class="obfuscator">.nosp@m.</span>com</a> </dd></dl>
-<dl class="section copyright"><dt>Copyright</dt><dd>2026 Angelo Fiorillo @license GPLv3</dd></dl>
-<p>&mdash; HISTORY &mdash; </p><dl class="section version"><dt>Version</dt><dd>0.2.0 </dd></dl>
-<dl class="section date"><dt>Date</dt><dd>2026-11-08 @last_modified 2026-11-19 @last_modifier Angelo Fiorillo</dd></dl>
-<p>&mdash; MAIN FEATURES &mdash;</p><ul>
-<li>Robust GA Engine Instantiation (<code>ga_create</code>): Safe allocation with transactional cleanup.</li>
-<li>Modular Memory Deallocation: Dedicated destructors for configs, populations, parameters, seeds, and history.</li>
-<li>Composable Step Pipeline (<code>GA_PIPELINE_DEFAULT</code> / <code>ga_run</code>): Modular execution of fitness, selection, crossover, mutation, and survival.</li>
-<li>Diagnostic Overview (<code>ga_info</code>): Formatted stdout reporting of population status and generation fitness statistics.</li>
-</ul>
-<dl class="section note"><dt>Note</dt><dd>Relies on core module components (<code><a class="el" href="gene_8h.html" title="Definition of polymorphic gene types, specifications, and PRNG interfaces.">gene.h</a></code>, <code><a class="el" href="ga__engine_8h.html" title="High-performance, modular, and agnostic Genetic Algorithm (GA) engine core.">ga_engine.h</a></code>, <code><a class="el" href="prng_8h.html" title="Pseudo-Random Number Generator (PRNG) Subsystem Interface.">prng.h</a></code>) for genomic and PRNG structures. </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>Ensure proper resource cleanup using <code>ga_destroy</code> to avoid leaks in temporary generation buffers. </dd></dl>
 <h2 class="groupheader">Macro Definition Documentation</h2>
+<a id="gadb656d28769a70b5bd8a18317b1e069e" name="gadb656d28769a70b5bd8a18317b1e069e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gadb656d28769a70b5bd8a18317b1e069e">&#9670;&#160;</a></span>GA_HISTORY_METRICS_COUNT</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define GA_HISTORY_METRICS_COUNT&#160;&#160;&#160;4U</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Number of parallel metric series stored in <a class="el" href="structga__history__t.html" title="Per-generation evolutionary statistics and cumulative counters.">ga_history_t</a> (<code>max</code>, <code>min</code>, <code>mean</code>, <code>std_dev</code>). </p>
+
+</div>
+</div>
 <a id="ga910bb0a6a592bb10aa2bdd83b22fc31d" name="ga910bb0a6a592bb10aa2bdd83b22fc31d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ga910bb0a6a592bb10aa2bdd83b22fc31d">&#9670;&#160;</a></span>GA_INDEX_NOT_VALID</h2>
 
@@ -303,20 +299,6 @@ Variables</h2></td></tr>
 </div>
 </div>
 <h2 class="groupheader">Typedef Documentation</h2>
-<a id="ga7542a9b1e38711c409891db059ebda0b" name="ga7542a9b1e38711c409891db059ebda0b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga7542a9b1e38711c409891db059ebda0b">&#9670;&#160;</a></span>ga_crossover_ctx_t</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">typedef struct <a class="el" href="structga__crossover__ctx__t.html">ga_crossover_ctx_t</a> <a class="el" href="structga__crossover__ctx__t.html">ga_crossover_ctx_t</a></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
 <a id="ga0552be40d5d7727c0d3119368be60125" name="ga0552be40d5d7727c0d3119368be60125"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ga0552be40d5d7727c0d3119368be60125">&#9670;&#160;</a></span>ga_crossover_f</h2>
 
@@ -363,6 +345,22 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a id="ga6f24b5f4febc9767a1d976bde0cbdffd" name="ga6f24b5f4febc9767a1d976bde0cbdffd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga6f24b5f4febc9767a1d976bde0cbdffd">&#9670;&#160;</a></span>ga_init_f</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">ga_init_f</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Callback initializing a single chromosome's genes. </p>
+
+</div>
+</div>
 <a id="ga06537a42b4a2381a84307fea99340e9a" name="ga06537a42b4a2381a84307fea99340e9a"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ga06537a42b4a2381a84307fea99340e9a">&#9670;&#160;</a></span>ga_methods_t</h2>
 
@@ -377,22 +375,8 @@ Variables</h2></td></tr>
 
 </div>
 </div>
-<a id="ga2fd0e2e9066e66474c2203a7a657cf2a" name="ga2fd0e2e9066e66474c2203a7a657cf2a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga2fd0e2e9066e66474c2203a7a657cf2a">&#9670;&#160;</a></span>ga_mutation_ctx_t</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">typedef struct <a class="el" href="structga__mutation__ctx__t.html">ga_mutation_ctx_t</a> <a class="el" href="structga__mutation__ctx__t.html">ga_mutation_ctx_t</a></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="ga6fe7185c76a427facda847a2b3e174b5" name="ga6fe7185c76a427facda847a2b3e174b5"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga6fe7185c76a427facda847a2b3e174b5">&#9670;&#160;</a></span>ga_mutation_f</h2>
+<a id="gabcc09990416988ea1ada13a0b4141cd4" name="gabcc09990416988ea1ada13a0b4141cd4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gabcc09990416988ea1ada13a0b4141cd4">&#9670;&#160;</a></span>ga_mutation_f</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -407,6 +391,20 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a id="ga66280173e8dd05358be6c78f846cde4c" name="ga66280173e8dd05358be6c78f846cde4c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga66280173e8dd05358be6c78f846cde4c">&#9670;&#160;</a></span>ga_operator_ctx_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">typedef struct <a class="el" href="structga__operator__ctx__t.html">ga_operator_ctx_t</a> <a class="el" href="structga__operator__ctx__t.html">ga_operator_ctx_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="ga0a6b4fcc3695ab78fe8a167024a8cc30" name="ga0a6b4fcc3695ab78fe8a167024a8cc30"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ga0a6b4fcc3695ab78fe8a167024a8cc30">&#9670;&#160;</a></span>ga_params_t</h2>
 
@@ -415,20 +413,6 @@ Variables</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">typedef struct <a class="el" href="structga__params__t.html">ga_params_t</a> <a class="el" href="structga__params__t.html">ga_params_t</a></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="gafc2f6e0c6be2789d58cc479ff74f9b44" name="gafc2f6e0c6be2789d58cc479ff74f9b44"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#gafc2f6e0c6be2789d58cc479ff74f9b44">&#9670;&#160;</a></span>ga_parent_selection_ctx_t</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">typedef struct <a class="el" href="structga__parent__selection__ctx__t.html">ga_parent_selection_ctx_t</a> <a class="el" href="structga__parent__selection__ctx__t.html">ga_parent_selection_ctx_t</a></td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -448,6 +432,20 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Callback selecting parent indices from population fitness scores. </p>
+
+</div>
+</div>
+<a id="gafcd90e620cbe205f0046a53d17259db1" name="gafcd90e620cbe205f0046a53d17259db1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gafcd90e620cbe205f0046a53d17259db1">&#9670;&#160;</a></span>ga_pipeline_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">typedef struct <a class="el" href="structga__pipeline__t.html">ga_pipeline_t</a> <a class="el" href="structga__pipeline__t.html">ga_pipeline_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
 
 </div>
 </div>
@@ -610,6 +608,8 @@ Variables</h2></td></tr>
 </td></tr>
 <tr><td class="fieldname"><a id="gga57b3f15ffce8eb69948d191573980981a21b39ac10d78e5acc6df6f9043050135" name="gga57b3f15ffce8eb69948d191573980981a21b39ac10d78e5acc6df6f9043050135"></a>GA_SEED_MUTATION&#160;</td><td class="fielddoc"><p>Seed index for mutation operators. </p>
 </td></tr>
+<tr><td class="fieldname"><a id="gga57b3f15ffce8eb69948d191573980981ae65cdf6b5c4864c038fae329f59657d8" name="gga57b3f15ffce8eb69948d191573980981ae65cdf6b5c4864c038fae329f59657d8"></a>GA_SEED_SURVIVOR_SELECTION&#160;</td><td class="fielddoc"><p>Seed index for survivor selection operators. </p>
+</td></tr>
 <tr><td class="fieldname"><a id="gga57b3f15ffce8eb69948d191573980981a483a1c877b75e639d47f118a49454f71" name="gga57b3f15ffce8eb69948d191573980981a483a1c877b75e639d47f118a49454f71"></a>GA_SEED_RUN&#160;</td><td class="fielddoc"><p>Seed index for run-level orchestration. </p>
 </td></tr>
 <tr><td class="fieldname"><a id="gga57b3f15ffce8eb69948d191573980981a2a0f8c3dfd7884c7bf832751ea2b69d0" name="gga57b3f15ffce8eb69948d191573980981a2a0f8c3dfd7884c7bf832751ea2b69d0"></a>GA_SEED_COUNT&#160;</td><td class="fielddoc"><p>Total number of predefined seed slots. </p>
@@ -619,65 +619,6 @@ Variables</h2></td></tr>
 </div>
 </div>
 <h2 class="groupheader">Function Documentation</h2>
-<a id="ga9ba421e7a0a4c5a9b0a07d5d817faddb" name="ga9ba421e7a0a4c5a9b0a07d5d817faddb"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga9ba421e7a0a4c5a9b0a07d5d817faddb">&#9670;&#160;</a></span>ch_sizeof()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">size_t ch_sizeof </td>
-          <td>(</td>
-          <td class="paramtype">const <a class="el" href="structch__config__t.html">ch_config_t</a> *&#160;</td>
-          <td class="paramname"><em>ch_config</em></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Computes the total byte size of a chromosome configuration including its gene specifications array. </p>
-<p>Computes the total memory footprint required for a chromosome configuration structure.</p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramdir">[in]</td><td class="paramname">ch_config</td><td>Pointer to the chromosome configuration structure. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>Total size in bytes, or <code>0</code> if <code>ch_config</code> is <code>NULL</code>. </dd></dl>
-
-</div>
-</div>
-<a id="ga8e71c7faba4b255d0dd5c5ed044d81c2" name="ga8e71c7faba4b255d0dd5c5ed044d81c2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga8e71c7faba4b255d0dd5c5ed044d81c2">&#9670;&#160;</a></span>ga_config_destroy()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">void ga_config_destroy </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="structch__config__t.html">ch_config_t</a> *&#160;</td>
-          <td class="paramname"><em>ch_config</em></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Releases resources owned by a chromosome configuration and resets <code>specs</code> to <code>NULL</code>. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramdir">[in,out]</td><td class="paramname">ch_config</td><td>Chromosome configuration to destroy (safe if <code>NULL</code>). </td></tr>
-  </table>
-  </dd>
-</dl>
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="group__ga__engine_ga8e71c7faba4b255d0dd5c5ed044d81c2_icgraph.svg" width="531" height="62"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
-
-</div>
-</div>
 <a id="ga608dc5c27bc60c22366532d0dc797f64" name="ga608dc5c27bc60c22366532d0dc797f64"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ga608dc5c27bc60c22366532d0dc797f64">&#9670;&#160;</a></span>ga_create()</h2>
 
@@ -729,30 +670,33 @@ Here is the caller graph for this function:</div>
 </div><div class="memdoc">
 
 <p>Allocates and initializes a new GA engine instance. </p>
-<p>Allocates and initializes a new genetic algorithm engine instance.</p>
-<p>Copies operator callbacks (<code>methods</code>), parameters (<code>params</code>), chromosome specs (<code>ch_config</code>), and seed pool (<code>seed_pool</code>) into deep-owned buffers inside <code><a class="el" href="structga__t.html" title="Main structure representing a Genetic Algorithm engine instance.">ga_t</a></code>. If any allocation fails after partial setup, all allocated memory is cleaned up via <code>ga_destroy</code> and <code>*ga_out</code> is set to <code>NULL</code>.</p>
+<p>Validates arguments, allocates a <code><a class="el" href="structga__t.html" title="Main structure representing a Genetic Algorithm engine instance.">ga_t</a></code> handle, deep-copies operator callbacks (<code>methods</code>), parameters (<code>params</code>), chromosome layout (<code>ch_config</code>), and seed pool (<code>seed_pool</code>), and allocates the contiguous double-buffered population arena. Rolls back all partial allocations via <a class="el" href="group__ga__engine.html#ga2a36665f5618185fafbcdab3cb47d679" title="Releases all memory owned by a ga_t instance.">ga_destroy</a> and sets <code>*ga_out = NULL</code> on failure.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramdir">[in]</td><td class="paramname">population_size</td><td>Number of individuals in the main population (must be greater than 0). </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">methods</td><td>Pointer to operator callback table (<code><a class="el" href="structga__methods__t.html" title="Table of user- or library-supplied operator callbacks used by the GA engine.">ga_methods_t</a></code>). </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">ch_config</td><td>Pointer to chromosome layout and gene specifications. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">params</td><td>Pointer to algorithm parameters (mutation rate, selection rate, etc.). </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">seed_pool</td><td>Pointer to PRNG seed pool used across initialization and pipeline stages. </td></tr>
-    <tr><td class="paramdir">[out]</td><td class="paramname">ga_out</td><td>Output pointer receiving the newly created <code><a class="el" href="structga__t.html" title="Main structure representing a Genetic Algorithm engine instance.">ga_t</a></code> handle on success. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">population_size</td><td>Number of individuals in the population (<code>&gt; 0</code>). </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">methods</td><td>Pointer to operator callback table. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">ch_config</td><td>Pointer to chromosome layout and gene specs. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">params</td><td>Pointer to algorithm rates (<code>[0.0, 1.0]</code>). </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">seed_pool</td><td>Pointer to PRNG seed pool (<code>capacity &gt; 0</code>). </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">ga_out</td><td>Receives the newly allocated <a class="el" href="structga__t.html" title="Main structure representing a Genetic Algorithm engine instance.">ga_t</a> handle. </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd><code>GA_OK</code> on success, <code>GA_ERR_NULL_POINTER</code> for invalid/null inputs or zero population size, or <code>GA_ERR_ALLOCATION_FAILED</code> if heap allocation fails. </dd></dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="group__ga__engine.html#ga2a36665f5618185fafbcdab3cb47d679" title="Releases all memory owned by a ga_t instance.">ga_destroy</a>, <a class="el" href="group__ga__engine.html#ga307824a978973f7bd5a4f76cebc64a14" title="Initializes all chromosomes in the population using prng_dispatcher and seed.">ga_init</a>, <a class="el" href="group__ga__engine.html#ga55cafa65af03e292afe4a1d5bf9802c2" title="Executes pipeline (or GA_PIPELINE_DEFAULT if NULL) for generations iterations.">ga_run</a> </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd><a class="el" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a767d7859657abbc2cb553bfa4a847ba5">GA_OK</a> on success. </dd></dl>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname"><a class="el" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a9fe96770c26738dfc4ffec4f0038a065">GA_ERR_NULL_POINTER</a></td><td>if any required pointer argument is <code>NULL</code>. </td></tr>
+    <tr><td class="paramname"><a class="el" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a1de1c29601f5c091f3ed3f4d4f7b54c4">GA_ERR_INVALID_PARAM</a></td><td>if sizes/capacities are <code>0</code> or rates are out of <code>[0.0, 1.0]</code>. </td></tr>
+    <tr><td class="paramname"><a class="el" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648adef9c65e03152fc5ebd65bc0c2ca54b2">GA_ERR_ALLOCATION_FAILED</a></td><td>if heap allocation fails. </td></tr>
+    <tr><td class="paramname"><a class="el" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648aadc375cf8e29f6b377a3b97de547cb62">GA_ERR_OVERFLOW</a></td><td>if population buffer size computation overflows <code>SIZE_MAX</code>. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="group__ga__engine.html#ga2a36665f5618185fafbcdab3cb47d679" title="Releases all memory owned by a ga_t instance.">ga_destroy</a>, <a class="el" href="group__ga__engine.html#ga2b91928abc785ed455a9066ef906b3b4" title="Initializes all chromosomes in the population and evaluates initial fitness.">ga_init</a>, <a class="el" href="group__ga__engine.html#gae952967c01c2a22e6ebf5dba2e0bda78" title="Executes pipeline (or GA_PIPELINE_DEFAULT if NULL) for generations iterations.">ga_run</a> </dd></dl>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="group__ga__engine_ga608dc5c27bc60c22366532d0dc797f64_cgraph.svg" width="459" height="234"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="group__ga__engine_ga608dc5c27bc60c22366532d0dc797f64_icgraph.svg" width="200" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="group__ga__engine_ga608dc5c27bc60c22366532d0dc797f64_cgraph.svg" width="664" height="558"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>
@@ -783,26 +727,25 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p>Generates offspring into <code>pop.new_gen</code> and evaluates <code>pop.new_fitness_scores</code>. </p>
-<p>Produces offspring pairs from selected parents via <code>methods.crossover</code> and evaluates their fitness.</p>
-<p>Allocates <code>pop.new_gen</code> and <code>pop.new_fitness_scores</code>, pairs consecutive selected parent indices, runs <code>methods.crossover</code> on each pair, and stores offspring fitness values in <code>new_fitness_scores</code>.</p>
-<dl class="params"><dt>Parameters</dt><dd>
+<p>Generates offspring pairs into <code>pop.new_gen</code> via <code>methods.crossover</code>. </p>
+<p>Pairs consecutive selected parent indices <code>(i, i + 1)</code> from <code>params.parent_selection_indices</code> and writes offspring into the pre-allocated <code>pop.new_gen</code> buffer. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in,out]</td><td class="paramname">ga</td><td>GA engine instance. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">user_data</td><td>Optional <code><a class="el" href="structga__crossover__ctx__t.html" title="Execution context passed to crossover callbacks.">ga_crossover_ctx_t</a></code> override or problem data forwarded to <code>methods.fitness</code>. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">user_data</td><td>Optional context forwarded to <code>methods.crossover</code>. </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd><code>GA_OK</code> on success, <code>GA_ERR_NULL_POINTER</code>, <code>GA_ERR_ALLOCATION_FAILED</code>, or <code>GA_ERR_INVALID_PARAM</code>. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd><a class="el" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a767d7859657abbc2cb553bfa4a847ba5">GA_OK</a> on success. </dd></dl>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname"><a class="el" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a9fe96770c26738dfc4ffec4f0038a065">GA_ERR_NULL_POINTER</a></td><td>if <code>ga</code>, <code>parent_selection_indices</code>, <code>methods.crossover</code>, or <code>methods.fitness</code> is <code>NULL</code>, or if <code>parent_selection_size == 0</code>. </td></tr>
+  </table>
+  </dd>
+</dl>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="group__ga__engine_gae3d4d3d065068855de774463e76c1c8e_cgraph.svg" width="334" height="86"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="group__ga__engine_gae3d4d3d065068855de774463e76c1c8e_icgraph.svg" width="222" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="group__ga__engine_gae3d4d3d065068855de774463e76c1c8e_cgraph.svg" width="326" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>
@@ -824,7 +767,6 @@ Here is the caller graph for this function:</div>
 </div><div class="memdoc">
 
 <p>Releases all memory owned by a <code><a class="el" href="structga__t.html" title="Main structure representing a Genetic Algorithm engine instance.">ga_t</a></code> instance. </p>
-<p>Destroys a <code><a class="el" href="structga__t.html" title="Main structure representing a Genetic Algorithm engine instance.">ga_t</a></code> instance and frees all associated sub-structures and memory.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in,out]</td><td class="paramname">ga</td><td>Engine handle to destroy (safe if <code>NULL</code>). </td></tr>
@@ -834,12 +776,12 @@ Here is the caller graph for this function:</div>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="group__ga__engine_ga2a36665f5618185fafbcdab3cb47d679_cgraph.svg" width="324" height="234"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="group__ga__engine_ga2a36665f5618185fafbcdab3cb47d679_cgraph.svg" width="443" height="286"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="group__ga__engine_ga2a36665f5618185fafbcdab3cb47d679_icgraph.svg" width="343" height="62"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="group__ga__engine_ga2a36665f5618185fafbcdab3cb47d679_icgraph.svg" width="240" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>
@@ -870,8 +812,7 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p>Evaluates fitness across all individuals in the current population. </p>
-<p>Evaluates fitness for all individuals in the current population and tracks the best individual.</p>
+<p>Evaluates fitness across all individuals in the current population and updates <code>history.best_fitness_index</code>. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in,out]</td><td class="paramname">ga</td><td>GA engine instance. </td></tr>
@@ -879,7 +820,13 @@ Here is the caller graph for this function:</div>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd><code>GA_OK</code> on success, or <code>GA_ERR_NULL_POINTER</code> if <code>ga</code>, <code>methods.fitness</code>, or a chromosome is <code>NULL</code>. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd><a class="el" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a767d7859657abbc2cb553bfa4a847ba5">GA_OK</a> on success. </dd></dl>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname"><a class="el" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a9fe96770c26738dfc4ffec4f0038a065">GA_ERR_NULL_POINTER</a></td><td>if <code>ga</code>, <code>methods.fitness</code>, or a chromosome pointer is <code>NULL</code>. </td></tr>
+  </table>
+  </dd>
+</dl>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -888,7 +835,7 @@ Here is the call graph for this function:</div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="group__ga__engine_gaa593e27c67d1e9d59dcfce704e3c47b9_icgraph.svg" width="202" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="group__ga__engine_gaa593e27c67d1e9d59dcfce704e3c47b9_icgraph.svg" width="214" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>
@@ -932,7 +879,6 @@ Here is the caller graph for this function:</div>
 </div><div class="memdoc">
 
 <p>Computes a pointer to the <code>index</code>-th chromosome inside a contiguous population buffer. </p>
-<p>Returns a pointer to a specific chromosome inside a flat population gene buffer.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">pop</td><td>Contiguous array of <code>pop_size * ch_length</code> genes. </td></tr>
@@ -942,95 +888,11 @@ Here is the caller graph for this function:</div>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>Pointer to the start of chromosome <code>index</code>, or <code>NULL</code> if <code>pop</code> is <code>NULL</code> or <code>index &gt;= pop_size</code>.</dd></dl>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramdir">[in]</td><td class="paramname">pop</td><td>Pointer to the flat array storing all chromosomes in the population. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">pop_size</td><td>Total number of individuals in <code>pop</code>. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">ch_length</td><td>Number of genes per chromosome. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">index</td><td>Zero-based index of the requested individual. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>Pointer to the first gene of chromosome <code>index</code>, or <code>NULL</code> if <code>pop</code> is <code>NULL</code> or <code>index &gt;= pop_size</code>. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>Pointer to the start of chromosome <code>index</code>, or <code>NULL</code> if <code>pop</code> is <code>NULL</code> or <code>index &gt;= pop_size</code>. </dd></dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="group__ga__engine_ga0bd20eae177ec37b3f1d9ae785f677fd_icgraph.svg" width="484" height="316"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
-
-</div>
-</div>
-<a id="gaf6f4009ba02ea51fe4390174a6f84fdc" name="gaf6f4009ba02ea51fe4390174a6f84fdc"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#gaf6f4009ba02ea51fe4390174a6f84fdc">&#9670;&#160;</a></span>ga_history_destroy()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">void ga_history_destroy </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="structga__history__t.html">ga_history_t</a> *&#160;</td>
-          <td class="paramname"><em>history</em></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Releases all statistical history arrays and resets pointers to <code>NULL</code>. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramdir">[in,out]</td><td class="paramname">history</td><td>History structure to destroy (safe if <code>NULL</code>). </td></tr>
-  </table>
-  </dd>
-</dl>
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="group__ga__engine_gaf6f4009ba02ea51fe4390174a6f84fdc_icgraph.svg" width="538" height="62"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
-
-</div>
-</div>
-<a id="ga571a1010d025ea19f0263301403bb1af" name="ga571a1010d025ea19f0263301403bb1af"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga571a1010d025ea19f0263301403bb1af">&#9670;&#160;</a></span>ga_history_grow()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a> ga_history_grow </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="structga__t.html">ga_t</a> *&#160;</td>
-          <td class="paramname"><em>ga</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">size_t&#160;</td>
-          <td class="paramname"><em>additional_generations</em>&#160;</td>
-        </tr>
-        <tr>
-          <td></td>
-          <td>)</td>
-          <td></td><td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Expands history arrays (<code>min</code>, <code>max</code>, <code>mean</code>, <code>std_dev</code>) by <code>additional_generations</code> entries. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramdir">[in,out]</td><td class="paramname">ga</td><td>GA engine instance. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">additional_generations</td><td>Number of generation slots to append to current capacity. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd><code>GA_OK</code> on success, <code>GA_ERR_NULL_POINTER</code> if <code>ga</code> is <code>NULL</code>, or <code>GA_ERR_ALLOCATION_FAILED</code> if <code>realloc</code> fails. </dd></dl>
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="group__ga__engine_ga571a1010d025ea19f0263301403bb1af_icgraph.svg" width="358" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="group__ga__engine_ga0bd20eae177ec37b3f1d9ae785f677fd_icgraph.svg" width="496" height="316"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>
@@ -1052,23 +914,17 @@ Here is the caller graph for this function:</div>
 </div><div class="memdoc">
 
 <p>Prints formatted engine configuration and latest generation fitness statistics to <code>stdout</code>. </p>
-<p>Prints formatted engine metadata and latest generation fitness statistics to <code>stdout</code>.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">ga</td><td>Read-only pointer to the GA engine instance. </td></tr>
   </table>
   </dd>
 </dl>
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="group__ga__engine_ga6ae124c0bb92b739de5d1cee08f063cf_icgraph.svg" width="184" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
 
 </div>
 </div>
-<a id="ga307824a978973f7bd5a4f76cebc64a14" name="ga307824a978973f7bd5a4f76cebc64a14"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga307824a978973f7bd5a4f76cebc64a14">&#9670;&#160;</a></span>ga_init()</h2>
+<a id="ga2b91928abc785ed455a9066ef906b3b4" name="ga2b91928abc785ed455a9066ef906b3b4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga2b91928abc785ed455a9066ef906b3b4">&#9670;&#160;</a></span>ga_init()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1082,14 +938,8 @@ Here is the caller graph for this function:</div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">size_t *&#160;</td>
-          <td class="paramname"><em>seed</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype"><a class="el" href="group__gene.html#gaf840d3312b6d7e0edb1bdb8550753fa1">prng_dispatcher_f</a>&#160;</td>
-          <td class="paramname"><em>prng_dispatcher</em>&#160;</td>
+          <td class="paramtype">void *&#160;</td>
+          <td class="paramname"><em>user_data</em>&#160;</td>
         </tr>
         <tr>
           <td></td>
@@ -1099,26 +949,19 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p>Initializes all chromosomes in the population using <code>prng_dispatcher</code> and <code>seed</code>. </p>
-<p>Initializes every gene of every individual in the population using the provided PRNG dispatcher.</p>
-<dl class="params"><dt>Parameters</dt><dd>
+<p>Initializes all chromosomes in the population and evaluates initial fitness. </p>
+<p>Invokes <code>methods.init</code> on each individual with <code>user_data</code> (a <a class="el" href="structga__init__ctx__t.html" title="Execution context passed to initializer callbacks.">ga_init_ctx_t</a> pointer) and then calls <a class="el" href="group__ga__engine.html#gaa593e27c67d1e9d59dcfce704e3c47b9" title="Evaluates fitness across all individuals in the current population and updates history....">ga_fitness</a> with <code>((<a class="el" href="structga__init__ctx__t.html" title="Execution context passed to initializer callbacks.">ga_init_ctx_t</a> *)user_data)-&gt;user_data</code>. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramdir">[in,out]</td><td class="paramname">ga</td><td>GA engine instance whose population will be initialized. </td></tr>
-    <tr><td class="paramdir">[in,out]</td><td class="paramname">seed</td><td>Pointer to the PRNG seed state updated during initialization. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">prng_dispatcher</td><td>PRNG dispatcher callback used by <code>gene_init</code>. </td></tr>
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">ga</td><td>GA engine instance. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">user_data</td><td>Pointer to <a class="el" href="structga__init__ctx__t.html" title="Execution context passed to initializer callbacks.">ga_init_ctx_t</a> (must be non-<code>NULL</code>). </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd><code>GA_OK</code> on success, or <code>GA_ERR_NULL_POINTER</code> if any argument is <code>NULL</code>. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd><a class="el" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a767d7859657abbc2cb553bfa4a847ba5">GA_OK</a> on success, <a class="el" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a9fe96770c26738dfc4ffec4f0038a065">GA_ERR_NULL_POINTER</a> if <code>ga</code> or <code>methods.init</code> is <code>NULL</code>, or any error returned by <code>methods.init</code> or <a class="el" href="group__ga__engine.html#gaa593e27c67d1e9d59dcfce704e3c47b9" title="Evaluates fitness across all individuals in the current population and updates history....">ga_fitness</a>. </dd></dl>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="group__ga__engine_ga307824a978973f7bd5a4f76cebc64a14_cgraph.svg" width="208" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="group__ga__engine_ga307824a978973f7bd5a4f76cebc64a14_icgraph.svg" width="180" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="group__ga__engine_ga2b91928abc785ed455a9066ef906b3b4_cgraph.svg" width="420" height="62"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>
@@ -1149,56 +992,26 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p>Applies mutation to offspring in <code>pop.new_gen</code> and updates <code>history.mutation_count</code>. </p>
-<p>Applies <code>methods.mutation</code> to each offspring in <code>pop.new_gen</code> and accumulates total mutations.</p>
+<p>Applies mutation to offspring in <code>pop.new_gen</code> and accumulates <code>history.mutation_count</code>. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in,out]</td><td class="paramname">ga</td><td>GA engine instance. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">user_data</td><td>Optional <code><a class="el" href="structga__mutation__ctx__t.html" title="Execution context passed to mutation callbacks.">ga_mutation_ctx_t</a></code> override. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">user_data</td><td>Optional context forwarded to <code>methods.mutation</code>. </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd><code>GA_OK</code> on success, <code>GA_ERR_NULL_POINTER</code> if <code>ga</code> or <code>methods.mutation</code> is <code>NULL</code> or <code>mutation_rate &lt; 0.0</code>, or <code>GA_ERR_INVALID_PARAM</code> if <code>new_gen</code> is missing when offspring exist. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd><a class="el" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a767d7859657abbc2cb553bfa4a847ba5">GA_OK</a> on success. </dd></dl>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname"><a class="el" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a9fe96770c26738dfc4ffec4f0038a065">GA_ERR_NULL_POINTER</a></td><td>if <code>ga</code> or <code>methods.mutation</code> is <code>NULL</code>. </td></tr>
+    <tr><td class="paramname"><a class="el" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a1de1c29601f5c091f3ed3f4d4f7b54c4">GA_ERR_INVALID_PARAM</a></td><td>if <code>parent_selection_size == 0</code>, <code>new_gen</code> is <code>NULL</code>, or <code>mutation_rate</code> is outside <code>[0.0, 1.0]</code>. </td></tr>
+  </table>
+  </dd>
+</dl>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="group__ga__engine_gab9154a51b74eb2cb9a91ac6cdd910305_cgraph.svg" width="519" height="135"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="group__ga__engine_gab9154a51b74eb2cb9a91ac6cdd910305_icgraph.svg" width="218" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
-
-</div>
-</div>
-<a id="ga3d5dc1ea4e5e7d07922527ca752ce864" name="ga3d5dc1ea4e5e7d07922527ca752ce864"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga3d5dc1ea4e5e7d07922527ca752ce864">&#9670;&#160;</a></span>ga_params_destroy()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">void ga_params_destroy </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="structga__params__t.html">ga_params_t</a> *&#160;</td>
-          <td class="paramname"><em>params</em></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Releases parent selection index buffers and resets GA parameter fields. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramdir">[in,out]</td><td class="paramname">params</td><td>GA parameters structure to destroy (safe if <code>NULL</code>). </td></tr>
-  </table>
-  </dd>
-</dl>
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="group__ga__engine_ga3d5dc1ea4e5e7d07922527ca752ce864_icgraph.svg" width="542" height="62"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="group__ga__engine_gab9154a51b74eb2cb9a91ac6cdd910305_cgraph.svg" width="322" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>
@@ -1230,57 +1043,14 @@ Here is the caller graph for this function:</div>
 </div><div class="memdoc">
 
 <p>Selects parent indices into <code>params.parent_selection_indices</code>. </p>
-<p>Selects parent indices from the current population using <code>methods.parent_selection</code>.</p>
-<p>Computes the even parent count from <code>parent_selection_rate</code> (minimum 2 if population is non-empty), allocates <code>parent_selection_indices</code>, builds <code><a class="el" href="structga__parent__selection__ctx__t.html" title="Execution context passed to parent selection callbacks.">ga_parent_selection_ctx_t</a></code> (or copies a caller-supplied context from <code>user_data</code>), and invokes the configured selection callback.</p>
-<dl class="params"><dt>Parameters</dt><dd>
+<p>Invokes <code>methods.parent_selection</code> and updates <code>ga-&gt;params.parent_selection_size</code> with the selected count. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in,out]</td><td class="paramname">ga</td><td>GA engine instance. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">user_data</td><td>Optional <code><a class="el" href="structga__parent__selection__ctx__t.html" title="Execution context passed to parent selection callbacks.">ga_parent_selection_ctx_t</a></code> override or custom context. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">user_data</td><td>Optional context forwarded to <code>methods.parent_selection</code>. </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd><code>GA_OK</code> on success, <code>GA_ERR_NULL_POINTER</code>, <code>GA_ERR_ALLOCATION_FAILED</code>, <code>GA_ERR_INVALID_PARAM</code>, or the status returned by <code>methods.parent_selection</code>. </dd></dl>
-<div class="dynheader">
-Here is the call graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="group__ga__engine_gafbeb1ad774f27d2c1655ef23880c5754_cgraph.svg" width="544" height="86"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="group__ga__engine_gafbeb1ad774f27d2c1655ef23880c5754_icgraph.svg" width="267" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
-
-</div>
-</div>
-<a id="gad8713b8d9f6b8fe2ce7181005f0b5218" name="gad8713b8d9f6b8fe2ce7181005f0b5218"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#gad8713b8d9f6b8fe2ce7181005f0b5218">&#9670;&#160;</a></span>ga_population_destroy()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">void ga_population_destroy </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="structga__population__t.html">ga_population_t</a> *&#160;</td>
-          <td class="paramname"><em>pop</em></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Releases all dynamic buffers owned by a population structure and resets pointers to <code>NULL</code>. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramdir">[in,out]</td><td class="paramname">pop</td><td>Population structure to destroy (safe if <code>NULL</code>). </td></tr>
-  </table>
-  </dd>
-</dl>
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="group__ga__engine_gad8713b8d9f6b8fe2ce7181005f0b5218_icgraph.svg" width="562" height="62"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
+<dl class="section return"><dt>Returns</dt><dd><a class="el" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a767d7859657abbc2cb553bfa4a847ba5">GA_OK</a> on success, <a class="el" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a9fe96770c26738dfc4ffec4f0038a065">GA_ERR_NULL_POINTER</a> if required pointers are <code>NULL</code>, <a class="el" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a1de1c29601f5c091f3ed3f4d4f7b54c4">GA_ERR_INVALID_PARAM</a> if <code>parent_selection_size &lt; 2</code>, or the status returned by <code>methods.parent_selection</code>. </dd></dl>
 
 </div>
 </div>
@@ -1301,17 +1071,9 @@ Here is the caller graph for this function:</div>
 </div><div class="memdoc">
 
 <p>Checks whether a rate lies within <code>[0.0, 1.0]</code>. </p>
-<p>Checks whether a genetic algorithm rate (e.g., mutation or selection rate) is within <code>[0.0, 1.0]</code>.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">rate</td><td>Rate value to check. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd><code>true</code> if <code>0.0 &lt;= rate &lt;= 1.0</code>, <code>false</code> otherwise.</dd></dl>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramdir">[in]</td><td class="paramname">rate</td><td>Rate value to validate. </td></tr>
   </table>
   </dd>
 </dl>
@@ -1319,8 +1081,8 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
-<a id="ga55cafa65af03e292afe4a1d5bf9802c2" name="ga55cafa65af03e292afe4a1d5bf9802c2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga55cafa65af03e292afe4a1d5bf9802c2">&#9670;&#160;</a></span>ga_run()</h2>
+<a id="gae952967c01c2a22e6ebf5dba2e0bda78" name="gae952967c01c2a22e6ebf5dba2e0bda78"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gae952967c01c2a22e6ebf5dba2e0bda78">&#9670;&#160;</a></span>ga_run()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1334,8 +1096,14 @@ Here is the caller graph for this function:</div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const <a class="el" href="group__ga__engine.html#gadf68af1e4131c7da8ef1b1d6712970e6">ga_step_f</a> *&#160;</td>
+          <td class="paramtype">const <a class="el" href="structga__pipeline__t.html">ga_pipeline_t</a> *&#160;</td>
           <td class="paramname"><em>pipeline</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t&#160;</td>
+          <td class="paramname"><em>pipeline_size</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -1358,59 +1126,22 @@ Here is the caller graph for this function:</div>
 </div><div class="memdoc">
 
 <p>Executes <code>pipeline</code> (or <code>GA_PIPELINE_DEFAULT</code> if <code>NULL</code>) for <code>generations</code> iterations. </p>
-<p>Executes the genetic algorithm pipeline for a given number of generations.</p>
-<p>Grows history storage for <code>generations</code>, runs each step in <code>pipeline</code> (or <code>GA_PIPELINE_DEFAULT</code> when <code>pipeline</code> is <code>NULL</code>) for every generation, and records statistics via <code>ga_update_history</code>.</p>
-<dl class="params"><dt>Parameters</dt><dd>
+<p>Grows history storage by <code>generations</code>, executes each stage in <code>pipeline</code> (or the 5-step <code>GA_PIPELINE_DEFAULT</code>), and appends generation statistics via <a class="el" href="group__ga__engine.html#ga50981edf69788bd0e43fc2ec74690452" title="Computes and appends summary fitness statistics (mean, std_dev, min, max, and best_fitness_index) for...">ga_update_history</a>. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in,out]</td><td class="paramname">ga</td><td>Initialized GA engine instance. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">pipeline</td><td><code>NULL</code>-terminated array of <code>ga_step_f</code> callbacks, or <code>NULL</code> for <code>GA_PIPELINE_DEFAULT</code>. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">generations</td><td>Number of generations to simulate. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">user_data</td><td>Opaque context pointer passed through to pipeline steps and history update. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">pipeline</td><td>Array of <code>pipeline_size</code> <a class="el" href="structga__pipeline__t.html" title="A single pipeline stage pairing a step callback with its stage context.">ga_pipeline_t</a> steps, or <code>NULL</code> to use <code>GA_PIPELINE_DEFAULT</code>. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">pipeline_size</td><td>Number of steps in <code>pipeline</code> (ignored when <code>pipeline</code> is <code>NULL</code>). </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">generations</td><td>Number of generations to execute. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">user_data</td><td>Context pointer forwarded to <a class="el" href="group__ga__engine.html#ga50981edf69788bd0e43fc2ec74690452" title="Computes and appends summary fitness statistics (mean, std_dev, min, max, and best_fitness_index) for...">ga_update_history</a>. </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd><code>GA_OK</code> on success, or the first non-zero <code>ga_status_t</code> encountered during setup or step execution. </dd></dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="group__ga__engine.html#ga608dc5c27bc60c22366532d0dc797f64" title="Allocates and initializes a new GA engine instance.">ga_create</a>, <a class="el" href="group__ga__engine.html#gaee72a0a4b7b01ffb07acfaa56b18e3e3" title="Default NULL-terminated evolution step pipeline executed per generation by ga_run.">GA_PIPELINE_DEFAULT</a>, <a class="el" href="group__ga__engine.html#ga50981edf69788bd0e43fc2ec74690452" title="Computes and appends summary fitness statistics for the current generation to history.">ga_update_history</a> </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd><a class="el" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a767d7859657abbc2cb553bfa4a847ba5">GA_OK</a> on success, or the first non-<code>GA_OK</code> status encountered. </dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="group__ga__engine.html#ga608dc5c27bc60c22366532d0dc797f64" title="Allocates and initializes a new GA engine instance.">ga_create</a>, <a class="el" href="group__ga__engine.html#ga0a12b42f71fbec14debbced6de4e0dda" title="Default 5-stage pipeline executed per generation by ga_run when pipeline is NULL (parent_selection → ...">GA_PIPELINE_DEFAULT</a>, <a class="el" href="group__ga__engine.html#ga50981edf69788bd0e43fc2ec74690452" title="Computes and appends summary fitness statistics (mean, std_dev, min, max, and best_fitness_index) for...">ga_update_history</a> </dd></dl>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="group__ga__engine_ga55cafa65af03e292afe4a1d5bf9802c2_cgraph.svg" width="268" height="86"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="group__ga__engine_ga55cafa65af03e292afe4a1d5bf9802c2_icgraph.svg" width="180" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
-
-</div>
-</div>
-<a id="ga7a9f9a66b426b7739002cd232c3af07b" name="ga7a9f9a66b426b7739002cd232c3af07b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga7a9f9a66b426b7739002cd232c3af07b">&#9670;&#160;</a></span>ga_seed_pool_destroy()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">void ga_seed_pool_destroy </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="structga__seed__pool__t.html">ga_seed_pool_t</a> *&#160;</td>
-          <td class="paramname"><em>seed_pool</em></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Releases the seed array inside a seed pool and resets capacity and pointer. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramdir">[in,out]</td><td class="paramname">seed_pool</td><td>Seed pool structure to destroy (safe if <code>NULL</code>). </td></tr>
-  </table>
-  </dd>
-</dl>
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="group__ga__engine_ga7a9f9a66b426b7739002cd232c3af07b_icgraph.svg" width="558" height="62"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="group__ga__engine_gae952967c01c2a22e6ebf5dba2e0bda78_cgraph.svg" width="487" height="110"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>
@@ -1441,8 +1172,7 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p>Runs survivor selection and swaps <code>new_gen</code> / <code>new_fitness_scores</code> into the active population. </p>
-<p>Builds the next population via <code>methods.survivor_selection</code> and swaps <code>new_gen</code> into <code>pop.chromosomes</code>.</p>
+<p>Runs survivor selection and swaps <code>new_gen</code> / <code>new_fitness_scores</code> into the active population in O(1). </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in,out]</td><td class="paramname">ga</td><td>GA engine instance. </td></tr>
@@ -1450,12 +1180,7 @@ Here is the caller graph for this function:</div>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd><code>GA_OK</code> on success, <code>GA_ERR_NULL_POINTER</code>, <code>GA_ERR_INVALID_PARAM</code>, or the error code from <code>methods.survivor_selection</code>. </dd></dl>
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="group__ga__engine_ga3c6f2bbfb78063fb1487c2dd8ac367d5_icgraph.svg" width="278" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
+<dl class="section return"><dt>Returns</dt><dd><a class="el" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a767d7859657abbc2cb553bfa4a847ba5">GA_OK</a> on success, <a class="el" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a9fe96770c26738dfc4ffec4f0038a065">GA_ERR_NULL_POINTER</a>, <a class="el" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a1de1c29601f5c091f3ed3f4d4f7b54c4">GA_ERR_INVALID_PARAM</a>, or the status returned by <code>methods.survivor_selection</code>. </dd></dl>
 
 </div>
 </div>
@@ -1485,8 +1210,7 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p>Computes and appends summary fitness statistics for the current generation to <code>history</code>. </p>
-<p>Computes mean, population standard deviation, min, max, and best index for the current generation.</p>
+<p>Computes and appends summary fitness statistics (<code>mean</code>, <code>std_dev</code>, <code>min</code>, <code>max</code>, and <code>best_fitness_index</code>) for the current generation to <code>history</code>. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in,out]</td><td class="paramname">ga</td><td>GA engine instance with pre-allocated history capacity. </td></tr>
@@ -1494,18 +1218,26 @@ Here is the caller graph for this function:</div>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd><code>GA_OK</code> on success, <code>GA_ERR_NULL_POINTER</code>, <code>GA_ERR_INVALID_PARAM</code>, or <code>GA_ERR_OUT_OF_BOUNDS</code>. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd><a class="el" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a767d7859657abbc2cb553bfa4a847ba5">GA_OK</a> on success. </dd></dl>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname"><a class="el" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a9fe96770c26738dfc4ffec4f0038a065">GA_ERR_NULL_POINTER</a></td><td>if <code>ga</code>, <code>fitness_scores</code>, or history metric arrays are <code>NULL</code>. </td></tr>
+    <tr><td class="paramname"><a class="el" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a1de1c29601f5c091f3ed3f4d4f7b54c4">GA_ERR_INVALID_PARAM</a></td><td>if <code>pop.size == 0</code>. </td></tr>
+    <tr><td class="paramname"><a class="el" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a500cd20ddd687c54483b90149eaaa3b0">GA_ERR_OUT_OF_BOUNDS</a></td><td>if <code>history.count &gt;= history.capacity</code>. </td></tr>
+  </table>
+  </dd>
+</dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="group__ga__engine_ga50981edf69788bd0e43fc2ec74690452_icgraph.svg" width="371" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="group__ga__engine_ga50981edf69788bd0e43fc2ec74690452_icgraph.svg" width="268" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>
 </div>
 <h2 class="groupheader">Variable Documentation</h2>
-<a id="gaee72a0a4b7b01ffb07acfaa56b18e3e3" name="gaee72a0a4b7b01ffb07acfaa56b18e3e3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#gaee72a0a4b7b01ffb07acfaa56b18e3e3">&#9670;&#160;</a></span>GA_PIPELINE_DEFAULT <span class="overload">[1/2]</span></h2>
+<a id="ga0a12b42f71fbec14debbced6de4e0dda" name="ga0a12b42f71fbec14debbced6de4e0dda"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga0a12b42f71fbec14debbced6de4e0dda">&#9670;&#160;</a></span>GA_PIPELINE_DEFAULT</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1514,7 +1246,7 @@ Here is the caller graph for this function:</div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">const <a class="el" href="group__ga__engine.html#gadf68af1e4131c7da8ef1b1d6712970e6">ga_step_f</a> GA_PIPELINE_DEFAULT[]</td>
+          <td class="memname">const <a class="el" href="structga__pipeline__t.html">ga_pipeline_t</a> GA_PIPELINE_DEFAULT[]</td>
         </tr>
       </table>
   </td>
@@ -1524,38 +1256,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p>Default <code>NULL</code>-terminated sequence of pipeline steps run each generation. </p>
-<p>Default <code>NULL</code>-terminated sequence of pipeline steps run each generation. </p>
-
-</div>
-</div>
-<a id="gaee72a0a4b7b01ffb07acfaa56b18e3e3" name="gaee72a0a4b7b01ffb07acfaa56b18e3e3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#gaee72a0a4b7b01ffb07acfaa56b18e3e3">&#9670;&#160;</a></span>GA_PIPELINE_DEFAULT <span class="overload">[2/2]</span></h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">const <a class="el" href="group__ga__engine.html#gadf68af1e4131c7da8ef1b1d6712970e6">ga_step_f</a> GA_PIPELINE_DEFAULT[]</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-<b>Initial value:</b><div class="fragment"><div class="line">= {</div>
-<div class="line">    <a class="code hl_function" href="group__ga__engine.html#gaa593e27c67d1e9d59dcfce704e3c47b9">ga_fitness</a>,</div>
-<div class="line">    <a class="code hl_function" href="group__ga__engine.html#gafbeb1ad774f27d2c1655ef23880c5754">ga_parent_selection</a>,</div>
-<div class="line">    <a class="code hl_function" href="group__ga__engine.html#gae3d4d3d065068855de774463e76c1c8e">ga_crossover</a>,</div>
-<div class="line">    <a class="code hl_function" href="group__ga__engine.html#gab9154a51b74eb2cb9a91ac6cdd910305">ga_mutation</a>,</div>
-<div class="line">    <a class="code hl_function" href="group__ga__engine.html#ga3c6f2bbfb78063fb1487c2dd8ac367d5">ga_survivor_selection</a>,</div>
-<div class="line">    NULL</div>
-<div class="line">}</div>
-<div class="ttc" id="agroup__ga__engine_html_ga3c6f2bbfb78063fb1487c2dd8ac367d5"><div class="ttname"><a href="group__ga__engine.html#ga3c6f2bbfb78063fb1487c2dd8ac367d5">ga_survivor_selection</a></div><div class="ttdeci">ga_status_t ga_survivor_selection(ga_t *ga, void *user_data)</div><div class="ttdoc">Runs survivor selection and swaps new_gen / new_fitness_scores into the active population.</div><div class="ttdef"><b>Definition</b> ga_engine.c:491</div></div>
-<div class="ttc" id="agroup__ga__engine_html_gaa593e27c67d1e9d59dcfce704e3c47b9"><div class="ttname"><a href="group__ga__engine.html#gaa593e27c67d1e9d59dcfce704e3c47b9">ga_fitness</a></div><div class="ttdeci">ga_status_t ga_fitness(ga_t *ga, void *user_data)</div><div class="ttdoc">Evaluates fitness across all individuals in the current population.</div><div class="ttdef"><b>Definition</b> ga_engine.c:306</div></div>
-<div class="ttc" id="agroup__ga__engine_html_gab9154a51b74eb2cb9a91ac6cdd910305"><div class="ttname"><a href="group__ga__engine.html#gab9154a51b74eb2cb9a91ac6cdd910305">ga_mutation</a></div><div class="ttdeci">ga_status_t ga_mutation(ga_t *ga, void *user_data)</div><div class="ttdoc">Applies mutation to offspring in pop.new_gen and updates history.mutation_count.</div><div class="ttdef"><b>Definition</b> ga_engine.c:463</div></div>
-<div class="ttc" id="agroup__ga__engine_html_gae3d4d3d065068855de774463e76c1c8e"><div class="ttname"><a href="group__ga__engine.html#gae3d4d3d065068855de774463e76c1c8e">ga_crossover</a></div><div class="ttdeci">ga_status_t ga_crossover(ga_t *ga, void *user_data)</div><div class="ttdoc">Generates offspring into pop.new_gen and evaluates pop.new_fitness_scores.</div><div class="ttdef"><b>Definition</b> ga_engine.c:393</div></div>
-<div class="ttc" id="agroup__ga__engine_html_gafbeb1ad774f27d2c1655ef23880c5754"><div class="ttname"><a href="group__ga__engine.html#gafbeb1ad774f27d2c1655ef23880c5754">ga_parent_selection</a></div><div class="ttdeci">ga_status_t ga_parent_selection(ga_t *ga, void *user_data)</div><div class="ttdoc">Selects parent indices into params.parent_selection_indices.</div><div class="ttdef"><b>Definition</b> ga_engine.c:342</div></div>
-</div><!-- fragment -->
-<p>Default <code>NULL</code>-terminated evolution step pipeline executed per generation by <code>ga_run</code>. </p>
-<p>Default <code>NULL</code>-terminated sequence of pipeline steps run each generation. </p>
+<p>Default 5-stage pipeline executed per generation by <a class="el" href="group__ga__engine.html#gae952967c01c2a22e6ebf5dba2e0bda78" title="Executes pipeline (or GA_PIPELINE_DEFAULT if NULL) for generations iterations.">ga_run</a> when <code>pipeline</code> is <code>NULL</code> (<code>parent_selection</code> → <code>crossover</code> → <code>mutation</code> → <code>survivor_selection</code> → <code>fitness</code>). </p>
 
 </div>
 </div>

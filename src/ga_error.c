@@ -7,9 +7,7 @@
  * messages. It incorporates strict bounds checking to ensure safe access and
  * prevent out-of-bounds errors.
  *
- * @defgroup ga_error Error Handling
- * @brief Centralized GA status codes and human-readable error message lookup.
- * @{
+ * @ingroup ga_error
  *
  * --- COPYRIGHT & LICENSE ---
  * @author Angelo Fiorillo <angelofiorillo@hotmail.com>
@@ -46,15 +44,10 @@ static const char* GA_ERROR_MESSAGES[] = {
 };
 
 
-/**
- * @brief Converts a `ga_status_t` status code into a human-readable message
- * string.
- * @details Validates that `status` falls within `[0, GA_ERROR_COUNT)` before
- * indexing `GA_ERROR_MESSAGES`; falls back to
- * `GA_ERROR_MESSAGES[GA_ERR_UNKNOW]` otherwise.
- *
- * @param[in] status Error or status code to translate.
- * @return Constant null-terminated string describing `status`.
+/*
+ * Converts a ga_status_t status code into a human-readable message string.
+ * Validates that status falls within [0, GA_ERROR_COUNT) before indexing
+ * GA_ERROR_MESSAGES; falls back to GA_ERROR_MESSAGES[GA_ERR_UNKNOW] otherwise.
  */
 const char* ga_strerror(ga_status_t status) {
   if (0 <= status && status < GA_ERROR_COUNT) {
@@ -62,5 +55,3 @@ const char* ga_strerror(ga_status_t status) {
   }
   return GA_ERROR_MESSAGES[GA_ERR_UNKNOW];
 }
-
-/** @} */

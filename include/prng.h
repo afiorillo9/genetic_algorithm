@@ -161,22 +161,6 @@ double prng_range_d(prng_seed_t* seed, double min, double max);
 /** @} */
 
 /**
- * @brief Produce a Gaussian random number clipped to a two‑sigma interval.
- *
- * This internal helper is used by @ref prng_gaussian_range. When `strict_bell`
- * is true the function retries until the value falls inside `[mean‑2σ, mean+2σ]`.
- * Otherwise the result is clamped.
- *
- * @param[in,out] seed   PRNG seed.
- * @param[in] mean       Desired mean of the distribution.
- * @param[in] sigma      Standard deviation (must be non‑negative).
- * @param[in] strict_bell If true the function loops until a value lies within
- *                         the two‑sigma band.
- * @return A Gaussian‑distributed value satisfying the chosen policy.
- */
-/* Note: Defined in prng.c as a static helper; prototype not exposed here. */
-
-/**
  * @brief Generate a Gaussian random number constrained to `[min, max]`.
  *
  * The function computes a mean at the centre of the interval and a standard

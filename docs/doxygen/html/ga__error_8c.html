@@ -78,7 +78,7 @@ $(function() {
 <a href="#define-members">Macros</a> &#124;
 <a href="#func-members">Functions</a> &#124;
 <a href="#var-members">Variables</a>  </div>
-  <div class="headertitle"><div class="title">ga_error.c File Reference</div></div>
+  <div class="headertitle"><div class="title">ga_error.c File Reference<div class="ingroups"><a class="el" href="group__ga__error.html">Error Handling</a></div></div></div>
 </div><!--header-->
 <div class="contents">
 
@@ -104,13 +104,26 @@ Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
-<tr class="memitem:gaf1b725080258a5afbd0b0323ab438cce" id="r_gaf1b725080258a5afbd0b0323ab438cce"><td class="memItemLeft" align="right" valign="top">static const char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__error.html#gaf1b725080258a5afbd0b0323ab438cce">GA_ERROR_MESSAGES</a> []</td></tr>
-<tr class="memdesc:gaf1b725080258a5afbd0b0323ab438cce"><td class="mdescLeft">&#160;</td><td class="mdescRight">Lookup table of human-readable error messages generated from <code>GA_ERROR_LIST</code>.  <br /></td></tr>
-<tr class="separator:gaf1b725080258a5afbd0b0323ab438cce"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af1b725080258a5afbd0b0323ab438cce" id="r_af1b725080258a5afbd0b0323ab438cce"><td class="memItemLeft" align="right" valign="top">static const char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="ga__error_8c.html#af1b725080258a5afbd0b0323ab438cce">GA_ERROR_MESSAGES</a> []</td></tr>
+<tr class="memdesc:af1b725080258a5afbd0b0323ab438cce"><td class="mdescLeft">&#160;</td><td class="mdescRight">Lookup table of human-readable error messages generated from <code>GA_ERROR_LIST</code>.  <br /></td></tr>
+<tr class="separator:af1b725080258a5afbd0b0323ab438cce"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Implementation of centralized error handling and string conversion for the GA engine. </p>
-<p>Implements the <code>ga_strerror</code> function using X-Macros to map error status codes defined in <code><a class="el" href="ga__error_8h.html" title="Centralized error handling and status code definitions for the GA engine.">ga_error.h</a></code> to descriptive human-readable string messages. It incorporates strict bounds checking to ensure safe access and prevent out-of-bounds errors. </p>
+<p>Implements the <code>ga_strerror</code> function using X-Macros to map error status codes defined in <code><a class="el" href="ga__error_8h.html" title="Centralized error handling and status code definitions for the GA engine.">ga_error.h</a></code> to descriptive human-readable string messages. It incorporates strict bounds checking to ensure safe access and prevent out-of-bounds errors.</p>
+<p>&mdash; COPYRIGHT &amp; LICENSE &mdash; </p><dl class="section author"><dt>Author</dt><dd>Angelo Fiorillo <a href="#" onclick="location.href='mai'+'lto:'+'ang'+'el'+'ofi'+'or'+'ill'+'o@'+'hot'+'ma'+'il.'+'co'+'m'; return false;">angel<span class="obfuscator">.nosp@m.</span>ofio<span class="obfuscator">.nosp@m.</span>rillo<span class="obfuscator">.nosp@m.</span>@hot<span class="obfuscator">.nosp@m.</span>mail.<span class="obfuscator">.nosp@m.</span>com</a> </dd></dl>
+<dl class="section copyright"><dt>Copyright</dt><dd>2026 Angelo Fiorillo </dd></dl>
+<dl class="section user"><dt>License:</dt><dd>GPLv3</dd></dl>
+<p>&mdash; HISTORY &mdash; </p><dl class="section version"><dt>Version</dt><dd>0.1.0 </dd></dl>
+<dl class="section date"><dt>Date</dt><dd>2026-11-08 </dd></dl>
+<dl class="section user"><dt>Last Modified:</dt><dd>2026-11-19 </dd></dl>
+<dl class="section user"><dt>Last Modifier:</dt><dd>Angelo Fiorillo</dd></dl>
+<p>&mdash; MAIN FEATURES &mdash;</p><ul>
+<li>Automated string generation for error codes via X-Macros.</li>
+<li>Safe bounds checking with a robust fallback for unknown or invalid status codes.</li>
+<li>Decoupled error messaging infrastructure supporting clean diagnostics.</li>
+</ul>
+<dl class="section note"><dt>Note</dt><dd>Requires <code><a class="el" href="ga__error_8h.html" title="Centralized error handling and status code definitions for the GA engine.">ga_error.h</a></code> to be included and properly structured with <code>GA_ERROR_LIST</code>. </dd></dl>
 </div><h2 class="groupheader">Macro Definition Documentation</h2>
 <a id="a88711ec95bb0dff305d6569935bd00c2" name="a88711ec95bb0dff305d6569935bd00c2"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a88711ec95bb0dff305d6569935bd00c2">&#9670;&#160;</a></span>X</h2>
@@ -137,6 +150,37 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<h2 class="groupheader">Variable Documentation</h2>
+<a id="af1b725080258a5afbd0b0323ab438cce" name="af1b725080258a5afbd0b0323ab438cce"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af1b725080258a5afbd0b0323ab438cce">&#9670;&#160;</a></span>GA_ERROR_MESSAGES</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const char* GA_ERROR_MESSAGES[]</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<b>Initial value:</b><div class="fragment"><div class="line">= {</div>
+<div class="line"><span class="preprocessor">#define X(error_code, msg)     </span></div>
+<div class="line">    <a class="code hl_define" href="group__ga__error.html#gab564d835a6d19d4539ad1a47ef1d8d11">GA_ERROR_LIST</a></div>
+<div class="line"> </div>
+<div class="line">}</div>
+<div class="ttc" id="agroup__ga__error_html_gab564d835a6d19d4539ad1a47ef1d8d11"><div class="ttname"><a href="group__ga__error.html#gab564d835a6d19d4539ad1a47ef1d8d11">GA_ERROR_LIST</a></div><div class="ttdeci">#define GA_ERROR_LIST</div><div class="ttdoc">Master X-Macro registry of GA status and error codes paired with human-readable descriptions.</div><div class="ttdef"><b>Definition</b> ga_error.h:44</div></div>
+</div><!-- fragment -->
+<p>Lookup table of human-readable error messages generated from <code>GA_ERROR_LIST</code>. </p>
 
 </div>
 </div>

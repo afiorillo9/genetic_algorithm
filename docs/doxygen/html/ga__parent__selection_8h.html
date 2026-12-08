@@ -75,6 +75,8 @@ $(function() {
 </div><!-- top -->
 <div class="header">
   <div class="summary">
+<a href="#nested-classes">Classes</a> &#124;
+<a href="#typedef-members">Typedefs</a> &#124;
 <a href="#func-members">Functions</a>  </div>
   <div class="headertitle"><div class="title">ga_parent_selection.h File Reference</div></div>
 </div><!--header-->
@@ -82,339 +84,50 @@ $(function() {
 
 <p>Public interface for parent selection strategies in the GA engine.  
 <a href="#details">More...</a></p>
-<div class="textblock"><code>#include &quot;<a class="el" href="ga__engine_8h_source.html">ga_engine.h</a>&quot;</code><br />
+<div class="textblock"><code>#include &quot;<a class="el" href="chromosome_8h_source.html">chromosome.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="ga__error_8h_source.html">ga_error.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="gene_8h_source.html">gene.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="prng_8h_source.html">prng.h</a>&quot;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for ga_parent_selection.h:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="ga__parent__selection_8h__incl.svg" width="470" height="403"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="ga__parent__selection_8h__incl.svg" width="446" height="330"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div><div class="textblock"><div class="dynheader">
 This graph shows which files directly or indirectly include this file:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="ga__parent__selection_8h__dep__incl.svg" width="580" height="110"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="ga__parent__selection_8h__dep__incl.svg" width="227" height="110"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div>
 <p><a href="ga__parent__selection_8h_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+Classes</h2></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structga__parent__selection__ctx__t.html">ga_parent_selection_ctx_t</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Execution context passed to parent selection callbacks.  <a href="structga__parent__selection__ctx__t.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="typedef-members" name="typedef-members"></a>
+Typedefs</h2></td></tr>
+<tr class="memitem:gafc2f6e0c6be2789d58cc479ff74f9b44" id="r_gafc2f6e0c6be2789d58cc479ff74f9b44"><td class="memItemLeft" align="right" valign="top">typedef struct <a class="el" href="structga__parent__selection__ctx__t.html">ga_parent_selection_ctx_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__parent__selection.html#gafc2f6e0c6be2789d58cc479ff74f9b44">ga_parent_selection_ctx_t</a></td></tr>
+<tr class="separator:gafc2f6e0c6be2789d58cc479ff74f9b44"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:aa0528aec23c98116ee48f11d90c2ff1b" id="r_aa0528aec23c98116ee48f11d90c2ff1b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="ga__parent__selection_8h.html#aa0528aec23c98116ee48f11d90c2ff1b">ga_shuffle_indices</a> (size_t *indices, size_t size, prng_range_u_f prng, size_t *seed)</td></tr>
-<tr class="memdesc:aa0528aec23c98116ee48f11d90c2ff1b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fisher-Yates shuffle algorithm for population indices.  <br /></td></tr>
-<tr class="separator:aa0528aec23c98116ee48f11d90c2ff1b"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a99b1cd530e9cd564ec8c239d988b0495" id="r_a99b1cd530e9cd564ec8c239d988b0495"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="ga__parent__selection_8h.html#a99b1cd530e9cd564ec8c239d988b0495">ga_find_tournament_winner_k</a> (const double *fitness, const size_t *pool, size_t start_idx, size_t k)</td></tr>
-<tr class="memdesc:a99b1cd530e9cd564ec8c239d988b0495"><td class="mdescLeft">&#160;</td><td class="mdescRight">Finds the index of the individual with the highest fitness in a tournament group.  <br /></td></tr>
-<tr class="separator:a99b1cd530e9cd564ec8c239d988b0495"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a3948f095f0b6e003ae56636b8a4e44e0" id="r_a3948f095f0b6e003ae56636b8a4e44e0"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="ga__parent__selection_8h.html#a3948f095f0b6e003ae56636b8a4e44e0">ga_parent_selection_tournament_2</a> (double *fitness_scores, size_t size, size_t *index_list, size_t *count, void *user_data)</td></tr>
-<tr class="memdesc:a3948f095f0b6e003ae56636b8a4e44e0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Performs 2-tournament selection without replacement.  <br /></td></tr>
-<tr class="separator:a3948f095f0b6e003ae56636b8a4e44e0"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a270a42050a8c5d5ecebf25c67d162966" id="r_a270a42050a8c5d5ecebf25c67d162966"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="ga__parent__selection_8h.html#a270a42050a8c5d5ecebf25c67d162966">ga_parent_selection_tournament_3</a> (double *fitness_scores, size_t size, size_t *index_list, size_t *count, void *user_data)</td></tr>
-<tr class="memdesc:a270a42050a8c5d5ecebf25c67d162966"><td class="mdescLeft">&#160;</td><td class="mdescRight">Performs 3-tournament selection without replacement.  <br /></td></tr>
-<tr class="separator:a270a42050a8c5d5ecebf25c67d162966"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:af002012d08f8e0c877811df72ad48ba0" id="r_af002012d08f8e0c877811df72ad48ba0"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="ga__parent__selection_8h.html#af002012d08f8e0c877811df72ad48ba0">ga_parent_selection_tournament_4</a> (double *fitness_scores, size_t size, size_t *index_list, size_t *count, void *user_data)</td></tr>
-<tr class="memdesc:af002012d08f8e0c877811df72ad48ba0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Performs 4-tournament selection without replacement.  <br /></td></tr>
-<tr class="separator:af002012d08f8e0c877811df72ad48ba0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga3948f095f0b6e003ae56636b8a4e44e0" id="r_ga3948f095f0b6e003ae56636b8a4e44e0"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__parent__selection.html#ga3948f095f0b6e003ae56636b8a4e44e0">ga_parent_selection_tournament_2</a> (double *fitness_scores, size_t size, size_t *index_list, size_t *count, void *user_data)</td></tr>
+<tr class="memdesc:ga3948f095f0b6e003ae56636b8a4e44e0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Performs 2-tournament selection without replacement.  <br /></td></tr>
+<tr class="separator:ga3948f095f0b6e003ae56636b8a4e44e0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga270a42050a8c5d5ecebf25c67d162966" id="r_ga270a42050a8c5d5ecebf25c67d162966"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__parent__selection.html#ga270a42050a8c5d5ecebf25c67d162966">ga_parent_selection_tournament_3</a> (double *fitness_scores, size_t size, size_t *index_list, size_t *count, void *user_data)</td></tr>
+<tr class="memdesc:ga270a42050a8c5d5ecebf25c67d162966"><td class="mdescLeft">&#160;</td><td class="mdescRight">Performs 3-tournament selection without replacement.  <br /></td></tr>
+<tr class="separator:ga270a42050a8c5d5ecebf25c67d162966"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gaf002012d08f8e0c877811df72ad48ba0" id="r_gaf002012d08f8e0c877811df72ad48ba0"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__parent__selection.html#gaf002012d08f8e0c877811df72ad48ba0">ga_parent_selection_tournament_4</a> (double *fitness_scores, size_t size, size_t *index_list, size_t *count, void *user_data)</td></tr>
+<tr class="memdesc:gaf002012d08f8e0c877811df72ad48ba0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Performs 4-tournament selection without replacement.  <br /></td></tr>
+<tr class="separator:gaf002012d08f8e0c877811df72ad48ba0"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Public interface for parent selection strategies in the GA engine. </p>
-<p>Declares specialized tournament selection functions (k=2, 3, 4) operating without replacement via Fisher-Yates shuffling for optimal performance and genetic diversity.</p>
-<p>&mdash; COPYRIGHT &amp; LICENSE &mdash; </p><dl class="section author"><dt>Author</dt><dd>Angelo Fiorillo <a href="#" onclick="location.href='mai'+'lto:'+'ang'+'el'+'ofi'+'or'+'ill'+'o@'+'hot'+'ma'+'il.'+'co'+'m'; return false;">angel<span class="obfuscator">.nosp@m.</span>ofio<span class="obfuscator">.nosp@m.</span>rillo<span class="obfuscator">.nosp@m.</span>@hot<span class="obfuscator">.nosp@m.</span>mail.<span class="obfuscator">.nosp@m.</span>com</a> </dd></dl>
-<dl class="section copyright"><dt>Copyright</dt><dd>2026 Angelo Fiorillo @license GPLv3</dd></dl>
-<p>&mdash; HISTORY &mdash; </p><dl class="section version"><dt>Version</dt><dd>0.1.0 </dd></dl>
-<dl class="section date"><dt>Date</dt><dd>2026-11-08 @last_modified 2026-11-09 @last_modifier Angelo Fiorillo</dd></dl>
-<p>&mdash; MAIN FEATURES &mdash;</p><ul>
-<li>Exhaustive k-tournament selection API without replacement.</li>
-<li>Specialized wrappers for k=2, 3, and 4 to maximize loop unrolling and execution speed.</li>
-<li>Encapsulated PRNG context binding via user_data.</li>
-</ul>
-<dl class="section note"><dt>Note</dt><dd>All functions comply with the standard ga_parent_selection_f function signature. </dd></dl>
-</div><h2 class="groupheader">Function Documentation</h2>
-<a id="a99b1cd530e9cd564ec8c239d988b0495" name="a99b1cd530e9cd564ec8c239d988b0495"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a99b1cd530e9cd564ec8c239d988b0495">&#9670;&#160;</a></span>ga_find_tournament_winner_k()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">size_t ga_find_tournament_winner_k </td>
-          <td>(</td>
-          <td class="paramtype">const double *&#160;</td>
-          <td class="paramname"><em>fitness</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const size_t *&#160;</td>
-          <td class="paramname"><em>pool</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">size_t&#160;</td>
-          <td class="paramname"><em>start_idx</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">size_t&#160;</td>
-          <td class="paramname"><em>k</em>&#160;</td>
-        </tr>
-        <tr>
-          <td></td>
-          <td>)</td>
-          <td></td><td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Finds the index of the individual with the highest fitness in a tournament group. </p>
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="ga__parent__selection_8h_a99b1cd530e9cd564ec8c239d988b0495_icgraph.svg" width="583" height="243"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
-
-</div>
-</div>
-<a id="a3948f095f0b6e003ae56636b8a4e44e0" name="a3948f095f0b6e003ae56636b8a4e44e0"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3948f095f0b6e003ae56636b8a4e44e0">&#9670;&#160;</a></span>ga_parent_selection_tournament_2()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a> ga_parent_selection_tournament_2 </td>
-          <td>(</td>
-          <td class="paramtype">double *&#160;</td>
-          <td class="paramname"><em>fitness_scores</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">size_t&#160;</td>
-          <td class="paramname"><em>size</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">size_t *&#160;</td>
-          <td class="paramname"><em>index_list</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">size_t *&#160;</td>
-          <td class="paramname"><em>count</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">void *&#160;</td>
-          <td class="paramname"><em>user_data</em>&#160;</td>
-        </tr>
-        <tr>
-          <td></td>
-          <td>)</td>
-          <td></td><td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Performs 2-tournament selection without replacement. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">fitness_scores</td><td>Array of fitness values for the current population. </td></tr>
-    <tr><td class="paramname">size</td><td>Total population size. </td></tr>
-    <tr><td class="paramname">index_list</td><td>Output array where selected parent indices will be stored. </td></tr>
-    <tr><td class="paramname">count</td><td>Number of parents to select. </td></tr>
-    <tr><td class="paramname">user_data</td><td>Pointer to a <code><a class="el" href="structga__parent__selection__ctx__t.html" title="Execution context passed to parent selection callbacks.">ga_parent_selection_ctx_t</a></code> containing the PRNG configuration. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>ga_status_t GA_OK on success, or an appropriate error code on failure. </dd></dl>
-<div class="dynheader">
-Here is the call graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="ga__parent__selection_8h_a3948f095f0b6e003ae56636b8a4e44e0_cgraph.svg" width="572" height="102"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
-
-</div>
-</div>
-<a id="a270a42050a8c5d5ecebf25c67d162966" name="a270a42050a8c5d5ecebf25c67d162966"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a270a42050a8c5d5ecebf25c67d162966">&#9670;&#160;</a></span>ga_parent_selection_tournament_3()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a> ga_parent_selection_tournament_3 </td>
-          <td>(</td>
-          <td class="paramtype">double *&#160;</td>
-          <td class="paramname"><em>fitness_scores</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">size_t&#160;</td>
-          <td class="paramname"><em>size</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">size_t *&#160;</td>
-          <td class="paramname"><em>index_list</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">size_t *&#160;</td>
-          <td class="paramname"><em>count</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">void *&#160;</td>
-          <td class="paramname"><em>user_data</em>&#160;</td>
-        </tr>
-        <tr>
-          <td></td>
-          <td>)</td>
-          <td></td><td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Performs 3-tournament selection without replacement. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">fitness_scores</td><td>Array of fitness values for the current population. </td></tr>
-    <tr><td class="paramname">size</td><td>Total population size. </td></tr>
-    <tr><td class="paramname">index_list</td><td>Output array where selected parent indices will be stored. </td></tr>
-    <tr><td class="paramname">count</td><td>Number of parents to select. </td></tr>
-    <tr><td class="paramname">user_data</td><td>Pointer to a <code><a class="el" href="structga__parent__selection__ctx__t.html" title="Execution context passed to parent selection callbacks.">ga_parent_selection_ctx_t</a></code> containing the PRNG configuration. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>ga_status_t GA_OK on success, or an appropriate error code on failure. </dd></dl>
-<div class="dynheader">
-Here is the call graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="ga__parent__selection_8h_a270a42050a8c5d5ecebf25c67d162966_cgraph.svg" width="572" height="102"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
-
-</div>
-</div>
-<a id="af002012d08f8e0c877811df72ad48ba0" name="af002012d08f8e0c877811df72ad48ba0"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af002012d08f8e0c877811df72ad48ba0">&#9670;&#160;</a></span>ga_parent_selection_tournament_4()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a> ga_parent_selection_tournament_4 </td>
-          <td>(</td>
-          <td class="paramtype">double *&#160;</td>
-          <td class="paramname"><em>fitness_scores</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">size_t&#160;</td>
-          <td class="paramname"><em>size</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">size_t *&#160;</td>
-          <td class="paramname"><em>index_list</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">size_t *&#160;</td>
-          <td class="paramname"><em>count</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">void *&#160;</td>
-          <td class="paramname"><em>user_data</em>&#160;</td>
-        </tr>
-        <tr>
-          <td></td>
-          <td>)</td>
-          <td></td><td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Performs 4-tournament selection without replacement. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">fitness_scores</td><td>Array of fitness values for the current population. </td></tr>
-    <tr><td class="paramname">size</td><td>Total population size. </td></tr>
-    <tr><td class="paramname">index_list</td><td>Output array where selected parent indices will be stored. </td></tr>
-    <tr><td class="paramname">count</td><td>Number of parents to select. </td></tr>
-    <tr><td class="paramname">user_data</td><td>Pointer to a <code><a class="el" href="structga__parent__selection__ctx__t.html" title="Execution context passed to parent selection callbacks.">ga_parent_selection_ctx_t</a></code> containing the PRNG configuration. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>ga_status_t GA_OK on success, or an appropriate error code on failure. </dd></dl>
-<div class="dynheader">
-Here is the call graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="ga__parent__selection_8h_af002012d08f8e0c877811df72ad48ba0_cgraph.svg" width="572" height="102"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
-
-</div>
-</div>
-<a id="aa0528aec23c98116ee48f11d90c2ff1b" name="aa0528aec23c98116ee48f11d90c2ff1b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa0528aec23c98116ee48f11d90c2ff1b">&#9670;&#160;</a></span>ga_shuffle_indices()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">void ga_shuffle_indices </td>
-          <td>(</td>
-          <td class="paramtype">size_t *&#160;</td>
-          <td class="paramname"><em>indices</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">size_t&#160;</td>
-          <td class="paramname"><em>size</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">prng_range_u_f&#160;</td>
-          <td class="paramname"><em>prng</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">size_t *&#160;</td>
-          <td class="paramname"><em>seed</em>&#160;</td>
-        </tr>
-        <tr>
-          <td></td>
-          <td>)</td>
-          <td></td><td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Fisher-Yates shuffle algorithm for population indices. </p>
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="ga__parent__selection_8h_aa0528aec23c98116ee48f11d90c2ff1b_icgraph.svg" width="574" height="243"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
-
-</div>
-</div>
-</div><!-- contents -->
+<p>Declares specialized tournament selection functions (k=2, 3, 4) operating without replacement via Fisher-Yates shuffling for optimal performance and genetic diversity. </p>
+</div></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
 Generated by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8

@@ -6,6 +6,8 @@
  * shuffle to ensure fair, exhaustive traversal of the population without
  * replacement.
  *
+ * @ingroup ga_parent_selection
+ *
  * --- COPYRIGHT & LICENSE ---
  * @author Angelo Fiorillo <angelofiorillo@hotmail.com>
  * @copyright 2026 Angelo Fiorillo
@@ -31,10 +33,7 @@
 #include <stdlib.h>
 
 
-/**
- * @brief Core parameterized implementation of k-tournament selection without
- * replacement.
- */
+/* Core parameterized implementation of k-tournament selection without replacement. */
 ga_status_t parent_selection_tournament_k(double *fitness_scores,
                                               size_t pop_size,
                                               size_t *index_list,

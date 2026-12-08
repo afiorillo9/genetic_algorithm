@@ -42,11 +42,9 @@
 #include <stdlib.h>
 
 
-/**
- * @brief 
- */
-#define X(id, type, prefix, format) typedef type gene_##prefix_t;\
-  PRNG_TYPE_DEFINITION_PARAM
+/* Expand primitive gene typedefs (gene_b_t, gene_i64_t, gene_u64_t, gene_d_t). */
+#define X(id, type, prefix, format) typedef type gene_##prefix##_t;
+PRNG_TYPE_DEFINITION_PARAM
 #undef X
 
 /**
@@ -54,13 +52,18 @@
  * specifications for equality.
  */
 #define GENE_EPSILON 1e-6
+
+/**
+ * @typedef gene_type_t
+ * @brief Alias for ::prng_type_t identifying the active type of a gene allele.
+ */
 typedef prng_type_t gene_type_t;
 /**
  * @union gene_t
  * @brief Polymorphic container union holding a single gene allele value.
  *
- * Expands via `TYPE_DEFINITION_PARAM` into members `val_b`, `val_i64`, `val_u64`,
- * and `val_d`.
+ * Expands via `PRNG_TYPE_DEFINITION_PARAM` into members `val_b`, `val_i64`,
+ * `val_u64`, and `val_d`.
  */
 typedef union gene_t {
 #define X(id, type, prefix, format) type val_##prefix;
@@ -81,15 +84,19 @@ typedef struct gene_specs_t {
                   specification. */
 } gene_specs_t;
 
+/** @brief Convenience initializer macro for a boolean `gene_specs_t`. */
 #define GENE_BOOL \
   { .type = TYPE_BOOL, .min.val_b = 0, .max.val_b = 1, .step.val_b = 1 }
 
-  #define GENE_INT(_min, _max) \
+/** @brief Convenience initializer macro for a signed 64-bit integer `gene_specs_t`. */
+#define GENE_INT(_min, _max) \
   {.type = TYPE_INT, .min.val_i64 = (_min), .max.val_i64 = (_max),.step.val_i64 = 1}
 
+/** @brief Convenience initializer macro for an unsigned 64-bit integer `gene_specs_t`. */
 #define GENE_UINT(_min, _max) \
   {.type = TYPE_UINT, .min.val_u64 = (_min), .max.val_u64 = (_max),.step.val_u64 = 1}
 
+/** @brief Convenience initializer macro for a `double` `gene_specs_t`. */
 #define GENE_DOUBLE(_min, _max) \
   {.type = TYPE_DOUBLE, .min.val_d = (_min), .max.val_d = (_max),.step.val_d = GENE_EPSILON}
 
@@ -119,8 +126,8 @@ typedef prng_gene_f (*prng_dispatcher_f)(prng_type_t type);
 void gene_prng_b(size_t *seed, gene_t *out, gene_t min, gene_t max);
 
 /**
- * @brief Generates a signed 64-bit integer gene value within `[min.val_i,
- * max.val_i]`.
+ * @brief Generates a signed 64-bit integer gene value within `[min.val_i64,
+ * max.val_i64]`.
  * @param[in,out] seed Pointer to the mutable PRNG state.
  * @param[out]    out  Output gene receiving the generated signed integer value.
  * @param[in]     min  Lower bound specification.
@@ -129,8 +136,8 @@ void gene_prng_b(size_t *seed, gene_t *out, gene_t min, gene_t max);
 void gene_prng_i64(size_t *seed, gene_t *out, gene_t min, gene_t max);
 
 /**
- * @brief Generates an unsigned 64-bit integer gene value within `[min.val_u,
- * max.val_u]`.
+ * @brief Generates an unsigned 64-bit integer gene value within `[min.val_u64,
+ * max.val_u64]`.
  * @param[in,out] seed Pointer to the mutable PRNG state.
  * @param[out]    out  Output gene receiving the generated unsigned integer
  * value.
@@ -201,8 +208,13 @@ double gene_to_double(gene_t gene, prng_type_t type);
 bool gene_is_equal(gene_t a, gene_specs_t *specs_a, gene_t b,
                    gene_specs_t *specs_b);
 
-/** @} */
-
+/**
+ * @brief Swaps two `gene_t` values in place.
+ * @param[in,out] a Pointer to the first gene value (must be non-`NULL`).
+ * @param[in,out] b Pointer to the second gene value (must be non-`NULL`).
+ */
 void gene_swap(gene_t *a, gene_t *b);
+
+/** @} */
 
 #endif  // GENE_H

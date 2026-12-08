@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['values_0',['values',['../structknapsack__problem__t.html#a0bb9b3350c46912c1f671436adf05594',1,'knapsack_problem_t::values'],['../ga__program_8c.html#afe2c1f88e90289e7fffc0c4cca5544c2',1,'values:&#160;ga_program.c']]]
+  ['realloc_0',['realloc',['../structga__allocator__t.html#aaa727f6ead2cbbe4e61a0e9a2de34245',1,'ga_allocator_t']]]
 ];

@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['fitness_0',['fitness',['../structga__methods__t.html#ab17c8847522df0560cf1f29e19155c12',1,'ga_methods_t']]],
-  ['fitness_5fscores_1',['fitness_scores',['../structga__population__t.html#ab64306d59072004ef57e0e9c2e85e585',1,'ga_population_t']]]
+  ['dispatcher_0',['dispatcher',['../structga__init__ctx__t.html#aacd521c807bc41f37256ef65f6d0ab88',1,'ga_init_ctx_t::dispatcher'],['../structga__mutation__ctx__t.html#ac097d2eac0b2c1e5962bb057dad039d1',1,'ga_mutation_ctx_t::dispatcher']]]
 ];

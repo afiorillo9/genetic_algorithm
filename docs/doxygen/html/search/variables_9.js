@@ -1,15 +1,12 @@
 var searchData=
 [
-  ['params_0',['params',['../structga__t.html#a4d98ab493df3a462fdfbae0dbac8c679',1,'ga_t::params'],['../ga__program_8c.html#a3c588c3e621f08d5fadab6c00ac10241',1,'params:&#160;ga_program.c']]],
-  ['parent_5fselection_1',['parent_selection',['../structga__methods__t.html#a6f160d3ad1f518a65c8dcd8109dff13f',1,'ga_methods_t']]],
-  ['parent_5fselection_5findices_2',['parent_selection_indices',['../structga__params__t.html#a314ca3bb6c7f505267225b3c022e3752',1,'ga_params_t']]],
-  ['parent_5fselection_5frate_3',['parent_selection_rate',['../structga__params__t.html#a0740230135e151e06629fb6236510658',1,'ga_params_t']]],
-  ['parent_5fselection_5fsize_4',['parent_selection_size',['../structga__params__t.html#a2d06b7435a87edcceff7cbcf32097d7f',1,'ga_params_t']]],
-  ['penalty_5fper_5funit_5',['penalty_per_unit',['../structknapsack__problem__t.html#a069462c417700202eccbe51a0693984d',1,'knapsack_problem_t']]],
-  ['pop_6',['pop',['../structga__t.html#a5771144b2234fa7bc8997d15cb89acbd',1,'ga_t']]],
-  ['prng_7',['prng',['../structga__parent__selection__ctx__t.html#a9ed069849bca877f6d71421b825681f4',1,'ga_parent_selection_ctx_t']]],
-  ['prng_5fdispatch_5ftable_8',['PRNG_DISPATCH_TABLE',['../group__gene.html#gac7335c33d275156c5bb110708c79b1a5',1,'gene.c']]],
-  ['prng_5fdispatcher_9',['prng_dispatcher',['../structprng__env__t.html#a0f85a6d69dee7ca9a195396c8ad8d834',1,'prng_env_t']]],
-  ['prng_5fdouble_10',['prng_double',['../structga__mutation__ctx__t.html#ad6cec134473433213b513cf08df19605',1,'ga_mutation_ctx_t']]],
-  ['prng_5fenv_11',['prng_env',['../structga__crossover__ctx__t.html#adf9093b5a49aff652a697f2f78e95c8d',1,'ga_crossover_ctx_t::prng_env'],['../structga__mutation__ctx__t.html#a8b59dd98e730c88a0cb9fe503a20f500',1,'ga_mutation_ctx_t::prng_env'],['../structga__run__ctx__t.html#a6fd6293808028822afde887940abfd2c',1,'ga_run_ctx_t::prng_env']]]
+  ['malloc_0',['malloc',['../structga__allocator__t.html#a3fa2fe677bbeb4c1191f97af4903e292',1,'ga_allocator_t']]],
+  ['max_1',['max',['../structga__history__t.html#a095dda6ff21beb2e92b2a313f4c4ad08',1,'ga_history_t::max'],['../structgene__specs__t.html#a1b601bea10a1b2e0457f5e166d43145a',1,'gene_specs_t::max']]],
+  ['mean_2',['mean',['../structga__history__t.html#a3b3318380d8e1ce1f1705581dfc2ac42',1,'ga_history_t']]],
+  ['methods_3',['methods',['../structga__t.html#a4b323c6bcd59e42facc375a86f851de1',1,'ga_t']]],
+  ['min_4',['min',['../structga__history__t.html#a4d0a5b8e2187130a7bab03b9eb25c452',1,'ga_history_t::min'],['../structgene__specs__t.html#ac634541b65162a7ea2f75a5b21e412ef',1,'gene_specs_t::min']]],
+  ['mutation_5',['mutation',['../structga__methods__t.html#a96521122a3153fb7c3cd70fca35ae546',1,'ga_methods_t']]],
+  ['mutation_5fcount_6',['mutation_count',['../structga__history__t.html#a2546467fc5c4a9ecf8ff5ce6e2365066',1,'ga_history_t']]],
+  ['mutation_5fctx_7',['mutation_ctx',['../structga__operator__ctx__t.html#a0f569f0e55314c862db3f0a61c3753b9',1,'ga_operator_ctx_t']]],
+  ['mutation_5frate_8',['mutation_rate',['../structga__params__t.html#ae15649b9077b73b9133d5ff2316f8b8c',1,'ga_params_t']]]
 ];

@@ -83,28 +83,29 @@ $(document).ready(function() { init_codefold(0); });
 </div><!--header-->
 <div class="contents">
 <a href="chromosome_8h.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span> </div>
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span><span class="preprocessor">#ifndef CHROMOSOME_H</span></div>
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span><span class="preprocessor">#define CHROMOSOME_H</span></div>
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span> </div>
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span><span class="preprocessor">#include &lt;stdlib.h&gt;</span></div>
-<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span><span class="preprocessor">#include &quot;<a class="code" href="gene_8h.html">gene.h</a>&quot;</span></div>
-<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span> </div>
-<div class="foldopen" id="foldopen00039" data-start="{" data-end="};">
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno"><a class="line" href="structch__config__t.html">   39</a></span><span class="keyword">typedef</span> <span class="keyword">struct </span><a class="code hl_struct" href="structch__config__t.html">ch_config_t</a> {</div>
-<div class="line"><a id="l00040" name="l00040"></a><span class="lineno"><a class="line" href="structch__config__t.html#ada1fb3ecd47f1522a3697c74a00f65b6">   40</a></span>    <span class="keywordtype">size_t</span> <a class="code hl_variable" href="structch__config__t.html#ada1fb3ecd47f1522a3697c74a00f65b6">length</a>;         </div>
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno"><a class="line" href="structch__config__t.html#a802d3fb6db340120b8fb5387e2468e7e">   41</a></span>    <a class="code hl_struct" href="structgene__specs__t.html">gene_specs_t</a> *<a class="code hl_variable" href="structch__config__t.html#a802d3fb6db340120b8fb5387e2468e7e">specs</a>;   </div>
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno"><a class="line" href="chromosome_8h.html#affc232e6d6bc41e79e82c58d9fdfec36">   42</a></span>} <a class="code hl_struct" href="structch__config__t.html">ch_config_t</a>;</div>
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span><span class="preprocessor">#ifndef CHROMOSOME_H</span></div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span><span class="preprocessor">#define CHROMOSOME_H</span></div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span> </div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span><span class="preprocessor">#include &lt;stdlib.h&gt;</span></div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span> </div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span><span class="preprocessor">#include &quot;<a class="code" href="gene_8h.html">gene.h</a>&quot;</span></div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span> </div>
+<div class="foldopen" id="foldopen00045" data-start="{" data-end="};">
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno"><a class="line" href="structch__config__t.html">   45</a></span><span class="keyword">typedef</span> <span class="keyword">struct </span><a class="code hl_struct" href="structch__config__t.html">ch_config_t</a> {</div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno"><a class="line" href="structch__config__t.html#ada1fb3ecd47f1522a3697c74a00f65b6">   46</a></span>  <span class="keywordtype">size_t</span> <a class="code hl_variable" href="structch__config__t.html#ada1fb3ecd47f1522a3697c74a00f65b6">length</a>;       </div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno"><a class="line" href="structch__config__t.html#a802d3fb6db340120b8fb5387e2468e7e">   47</a></span>  <a class="code hl_struct" href="structgene__specs__t.html">gene_specs_t</a> *<a class="code hl_variable" href="structch__config__t.html#a802d3fb6db340120b8fb5387e2468e7e">specs</a>; </div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno"><a class="line" href="group__chromosome.html#gaffc232e6d6bc41e79e82c58d9fdfec36">   49</a></span>} <a class="code hl_struct" href="structch__config__t.html">ch_config_t</a>;</div>
 </div>
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span> </div>
-<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span><span class="keywordtype">size_t</span> <a class="code hl_function" href="group__ga__engine.html#ga9ba421e7a0a4c5a9b0a07d5d817faddb">ch_sizeof</a>(<span class="keyword">const</span> <a class="code hl_struct" href="structch__config__t.html">ch_config_t</a> *ch_config);</div>
 <div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span> </div>
-<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span><span class="preprocessor">#endif </span><span class="comment">// CHROMOSOME_H</span></div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span><span class="keywordtype">size_t</span> <a class="code hl_function" href="group__chromosome.html#ga9ba421e7a0a4c5a9b0a07d5d817faddb">ch_sizeof</a>(<span class="keyword">const</span> <a class="code hl_struct" href="structch__config__t.html">ch_config_t</a> *ch_config);</div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span> </div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span><span class="preprocessor">#endif  </span><span class="comment">// CHROMOSOME_H</span></div>
 <div class="ttc" id="agene_8h_html"><div class="ttname"><a href="gene_8h.html">gene.h</a></div><div class="ttdoc">Definition of polymorphic gene types, specifications, and PRNG interfaces.</div></div>
-<div class="ttc" id="agroup__ga__engine_html_ga9ba421e7a0a4c5a9b0a07d5d817faddb"><div class="ttname"><a href="group__ga__engine.html#ga9ba421e7a0a4c5a9b0a07d5d817faddb">ch_sizeof</a></div><div class="ttdeci">size_t ch_sizeof(const ch_config_t *ch_config)</div><div class="ttdoc">Computes the total memory footprint required for a chromosome configuration structure.</div><div class="ttdef"><b>Definition</b> ga_engine.c:56</div></div>
-<div class="ttc" id="astructch__config__t_html"><div class="ttname"><a href="structch__config__t.html">ch_config_t</a></div><div class="ttdoc">Configuration blueprint defining chromosome length and allele specifications.</div><div class="ttdef"><b>Definition</b> chromosome.h:39</div></div>
-<div class="ttc" id="astructch__config__t_html_a802d3fb6db340120b8fb5387e2468e7e"><div class="ttname"><a href="structch__config__t.html#a802d3fb6db340120b8fb5387e2468e7e">ch_config_t::specs</a></div><div class="ttdeci">gene_specs_t * specs</div><div class="ttdef"><b>Definition</b> chromosome.h:41</div></div>
-<div class="ttc" id="astructch__config__t_html_ada1fb3ecd47f1522a3697c74a00f65b6"><div class="ttname"><a href="structch__config__t.html#ada1fb3ecd47f1522a3697c74a00f65b6">ch_config_t::length</a></div><div class="ttdeci">size_t length</div><div class="ttdef"><b>Definition</b> chromosome.h:40</div></div>
-<div class="ttc" id="astructgene__specs__t_html"><div class="ttname"><a href="structgene__specs__t.html">gene_specs_t</a></div><div class="ttdoc">Configuration specifications and boundaries for a gene position.</div><div class="ttdef"><b>Definition</b> gene.h:60</div></div>
+<div class="ttc" id="agroup__chromosome_html_ga9ba421e7a0a4c5a9b0a07d5d817faddb"><div class="ttname"><a href="group__chromosome.html#ga9ba421e7a0a4c5a9b0a07d5d817faddb">ch_sizeof</a></div><div class="ttdeci">size_t ch_sizeof(const ch_config_t *ch_config)</div><div class="ttdoc">Computes the total memory footprint required for a chromosome configuration structure.</div><div class="ttdef"><b>Definition</b> ga_engine.c:57</div></div>
+<div class="ttc" id="astructch__config__t_html"><div class="ttname"><a href="structch__config__t.html">ch_config_t</a></div><div class="ttdoc">Configuration blueprint defining chromosome length and allele specifications.</div><div class="ttdef"><b>Definition</b> chromosome.h:45</div></div>
+<div class="ttc" id="astructch__config__t_html_a802d3fb6db340120b8fb5387e2468e7e"><div class="ttname"><a href="structch__config__t.html#a802d3fb6db340120b8fb5387e2468e7e">ch_config_t::specs</a></div><div class="ttdeci">gene_specs_t * specs</div><div class="ttdef"><b>Definition</b> chromosome.h:47</div></div>
+<div class="ttc" id="astructch__config__t_html_ada1fb3ecd47f1522a3697c74a00f65b6"><div class="ttname"><a href="structch__config__t.html#ada1fb3ecd47f1522a3697c74a00f65b6">ch_config_t::length</a></div><div class="ttdeci">size_t length</div><div class="ttdef"><b>Definition</b> chromosome.h:46</div></div>
+<div class="ttc" id="astructgene__specs__t_html"><div class="ttname"><a href="structgene__specs__t.html">gene_specs_t</a></div><div class="ttdoc">Configuration specifications and boundaries for a gene position.</div><div class="ttdef"><b>Definition</b> gene.h:78</div></div>
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>

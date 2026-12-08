@@ -76,46 +76,318 @@ $(function() {
 <div class="header">
   <div class="summary">
 <a href="#func-members">Functions</a>  </div>
-  <div class="headertitle"><div class="title">ga_crossover.c File Reference</div></div>
+  <div class="headertitle"><div class="title">ga_crossover.c File Reference<div class="ingroups"><a class="el" href="group__ga__crossover.html">Crossover Operators</a></div></div></div>
 </div><!--header-->
 <div class="contents">
 
 <p>Implementation of crossover operators for the Genetic Algorithm (GA) engine.  
 <a href="#details">More...</a></p>
-<div class="textblock"><code>#include &quot;<a class="el" href="ga__engine_8h_source.html">ga_engine.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="ga__crossover_8h_source.html">ga_crossover.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="prng_8h_source.html">prng.h</a>&quot;</code><br />
+<div class="textblock"><code>#include &quot;<a class="el" href="ga__crossover_8h_source.html">ga_crossover.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="ga__utility_8h_source.html">ga_utility.h</a>&quot;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for ga_crossover.c:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="ga__crossover_8c__incl.svg" width="527" height="403"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="ga__crossover_8c__incl.svg" width="100%" height="600"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
 </div>
 </div><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:gae8ad8078d3ebfc25b0bfee7398501aba" id="r_gae8ad8078d3ebfc25b0bfee7398501aba"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__crossover.html#gae8ad8078d3ebfc25b0bfee7398501aba">_ga_crossover_single_point</a> (<a class="el" href="uniongene__t.html">gene_t</a> *parent_a, <a class="el" href="uniongene__t.html">gene_t</a> *parent_b, <a class="el" href="uniongene__t.html">gene_t</a> *child_a, <a class="el" href="uniongene__t.html">gene_t</a> *child_b, <a class="el" href="structch__config__t.html">ch_config_t</a> *ch_config, size_t point)</td></tr>
-<tr class="memdesc:gae8ad8078d3ebfc25b0bfee7398501aba"><td class="mdescLeft">&#160;</td><td class="mdescRight">Internal helper performing single-point crossover at an explicit cut index <code>point</code>.  <br /></td></tr>
-<tr class="separator:gae8ad8078d3ebfc25b0bfee7398501aba"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ga4e4200c503d2c53072909d619b630364" id="r_ga4e4200c503d2c53072909d619b630364"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__crossover.html#ga4e4200c503d2c53072909d619b630364">_ga_crossover_k_point</a> (<a class="el" href="uniongene__t.html">gene_t</a> *parent_a, <a class="el" href="uniongene__t.html">gene_t</a> *parent_b, <a class="el" href="uniongene__t.html">gene_t</a> *child_a, <a class="el" href="uniongene__t.html">gene_t</a> *child_b, <a class="el" href="structch__config__t.html">ch_config_t</a> *ch_config, const size_t *points, size_t points_size)</td></tr>
-<tr class="memdesc:ga4e4200c503d2c53072909d619b630364"><td class="mdescLeft">&#160;</td><td class="mdescRight">Internal helper performing K-point crossover across sorted split indices <code>points</code>.  <br /></td></tr>
-<tr class="separator:ga4e4200c503d2c53072909d619b630364"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3ebe561732231202838f009c429454fa" id="r_a3ebe561732231202838f009c429454fa"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="ga__crossover_8c.html#a3ebe561732231202838f009c429454fa">crossover_single_point</a> (<a class="el" href="uniongene__t.html">gene_t</a> *parent_a, <a class="el" href="uniongene__t.html">gene_t</a> *parent_b, <a class="el" href="uniongene__t.html">gene_t</a> *child_a, <a class="el" href="uniongene__t.html">gene_t</a> *child_b, <a class="el" href="structch__config__t.html">ch_config_t</a> *ch_config, size_t point)</td></tr>
+<tr class="memdesc:a3ebe561732231202838f009c429454fa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Internal helper performing single-point crossover at an explicit cut index <code>point</code>.  <br /></td></tr>
+<tr class="separator:a3ebe561732231202838f009c429454fa"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3f2b4f4bf4b5a7d8a2f43ba8eb68c9f6" id="r_a3f2b4f4bf4b5a7d8a2f43ba8eb68c9f6"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="ga__crossover_8c.html#a3f2b4f4bf4b5a7d8a2f43ba8eb68c9f6">crossover_k_point</a> (<a class="el" href="uniongene__t.html">gene_t</a> *parent_a, <a class="el" href="uniongene__t.html">gene_t</a> *parent_b, <a class="el" href="uniongene__t.html">gene_t</a> *child_a, <a class="el" href="uniongene__t.html">gene_t</a> *child_b, <a class="el" href="structch__config__t.html">ch_config_t</a> *ch_config, const size_t *points, size_t points_size)</td></tr>
+<tr class="memdesc:a3f2b4f4bf4b5a7d8a2f43ba8eb68c9f6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Internal helper performing K-point crossover across sorted split indices <code>points</code>.  <br /></td></tr>
+<tr class="separator:a3f2b4f4bf4b5a7d8a2f43ba8eb68c9f6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:gae9a4b3c05cbc2631f451bee1d6299328" id="r_gae9a4b3c05cbc2631f451bee1d6299328"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__crossover.html#gae9a4b3c05cbc2631f451bee1d6299328">ga_crossover_single_point</a> (<a class="el" href="uniongene__t.html">gene_t</a> *parent_a, <a class="el" href="uniongene__t.html">gene_t</a> *parent_b, <a class="el" href="uniongene__t.html">gene_t</a> *child_a, <a class="el" href="uniongene__t.html">gene_t</a> *child_b, <a class="el" href="structch__config__t.html">ch_config_t</a> *ch_config, void *user_data)</td></tr>
-<tr class="memdesc:gae9a4b3c05cbc2631f451bee1d6299328"><td class="mdescLeft">&#160;</td><td class="mdescRight">Single-point crossover splitting chromosomes at <code>ch_config-&gt;length / 2</code>.  <br /></td></tr>
+<tr class="memdesc:gae9a4b3c05cbc2631f451bee1d6299328"><td class="mdescLeft">&#160;</td><td class="mdescRight">Performs a deterministic single-point crossover at the chromosome midpoint.  <br /></td></tr>
 <tr class="separator:gae9a4b3c05cbc2631f451bee1d6299328"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:gadbe111b8aa9dc7b9f5e87feb3cdef1a1" id="r_gadbe111b8aa9dc7b9f5e87feb3cdef1a1"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__crossover.html#gadbe111b8aa9dc7b9f5e87feb3cdef1a1">ga_crossover_single_point_uniform_random</a> (<a class="el" href="uniongene__t.html">gene_t</a> *parent_a, <a class="el" href="uniongene__t.html">gene_t</a> *parent_b, <a class="el" href="uniongene__t.html">gene_t</a> *child_a, <a class="el" href="uniongene__t.html">gene_t</a> *child_b, <a class="el" href="structch__config__t.html">ch_config_t</a> *ch_config, void *user_data)</td></tr>
-<tr class="memdesc:gadbe111b8aa9dc7b9f5e87feb3cdef1a1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Single-point crossover with a uniformly sampled cut position in <code>[1, ch_config-&gt;length - 1]</code>.  <br /></td></tr>
+<tr class="memdesc:gadbe111b8aa9dc7b9f5e87feb3cdef1a1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Performs a single-point crossover at a uniformly random split index.  <br /></td></tr>
 <tr class="separator:gadbe111b8aa9dc7b9f5e87feb3cdef1a1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga970a1ee0a3d148919759fc11aa855091" id="r_ga970a1ee0a3d148919759fc11aa855091"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__crossover.html#ga970a1ee0a3d148919759fc11aa855091">ga_crossover_double_point</a> (<a class="el" href="uniongene__t.html">gene_t</a> *parent_a, <a class="el" href="uniongene__t.html">gene_t</a> *parent_b, <a class="el" href="uniongene__t.html">gene_t</a> *child_a, <a class="el" href="uniongene__t.html">gene_t</a> *child_b, <a class="el" href="structch__config__t.html">ch_config_t</a> *ch_config, void *user_data)</td></tr>
-<tr class="memdesc:ga970a1ee0a3d148919759fc11aa855091"><td class="mdescLeft">&#160;</td><td class="mdescRight">Two-point crossover splitting chromosomes at <code>1/3</code> and <code>2/3</code> of <code>ch_config-&gt;length</code>.  <br /></td></tr>
+<tr class="memdesc:ga970a1ee0a3d148919759fc11aa855091"><td class="mdescLeft">&#160;</td><td class="mdescRight">Performs a deterministic double-point crossover.  <br /></td></tr>
 <tr class="separator:ga970a1ee0a3d148919759fc11aa855091"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:gaee33f9d177f47bb3b67c7e0faa369eba" id="r_gaee33f9d177f47bb3b67c7e0faa369eba"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__crossover.html#gaee33f9d177f47bb3b67c7e0faa369eba">ga_crossover_triple_point</a> (<a class="el" href="uniongene__t.html">gene_t</a> *parent_a, <a class="el" href="uniongene__t.html">gene_t</a> *parent_b, <a class="el" href="uniongene__t.html">gene_t</a> *child_a, <a class="el" href="uniongene__t.html">gene_t</a> *child_b, <a class="el" href="structch__config__t.html">ch_config_t</a> *ch_config, void *user_data)</td></tr>
-<tr class="memdesc:gaee33f9d177f47bb3b67c7e0faa369eba"><td class="mdescLeft">&#160;</td><td class="mdescRight">Three-point crossover splitting chromosomes at <code>1/4</code>, <code>2/4</code>, and <code>3/4</code> of <code>ch_config-&gt;length</code>.  <br /></td></tr>
+<tr class="memdesc:gaee33f9d177f47bb3b67c7e0faa369eba"><td class="mdescLeft">&#160;</td><td class="mdescRight">Performs a deterministic triple-point crossover.  <br /></td></tr>
 <tr class="separator:gaee33f9d177f47bb3b67c7e0faa369eba"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8be12e63af5a3e2f346cbcaa095070da" id="r_a8be12e63af5a3e2f346cbcaa095070da"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="ga__crossover_8c.html#a8be12e63af5a3e2f346cbcaa095070da">order_crossover_ox1</a> (const <a class="el" href="uniongene__t.html">gene_t</a> *parent_a, const <a class="el" href="uniongene__t.html">gene_t</a> *parent_b, <a class="el" href="uniongene__t.html">gene_t</a> *child_a, <a class="el" href="uniongene__t.html">gene_t</a> *child_b, size_t length, size_t cut1, size_t cut2)</td></tr>
+<tr class="memdesc:a8be12e63af5a3e2f346cbcaa095070da"><td class="mdescLeft">&#160;</td><td class="mdescRight">Internal OX1 Order Crossover implementation for permutation genomes.  <br /></td></tr>
+<tr class="separator:a8be12e63af5a3e2f346cbcaa095070da"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga4808cdc979764250be2a0d347fe8cc18" id="r_ga4808cdc979764250be2a0d347fe8cc18"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__crossover.html#ga4808cdc979764250be2a0d347fe8cc18">ga_crossover_permutation</a> (<a class="el" href="uniongene__t.html">gene_t</a> *parent_a, <a class="el" href="uniongene__t.html">gene_t</a> *parent_b, <a class="el" href="uniongene__t.html">gene_t</a> *child_a, <a class="el" href="uniongene__t.html">gene_t</a> *child_b, <a class="el" href="structch__config__t.html">ch_config_t</a> *ch_config, void *user_data)</td></tr>
+<tr class="memdesc:ga4808cdc979764250be2a0d347fe8cc18"><td class="mdescLeft">&#160;</td><td class="mdescRight">Performs permutation-preserving Order Crossover (OX1).  <br /></td></tr>
+<tr class="separator:ga4808cdc979764250be2a0d347fe8cc18"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Implementation of crossover operators for the Genetic Algorithm (GA) engine. </p>
-<p>Provides concrete implementations of single-point, multi-point, and uniform-random crossover strategies for recombining parental chromosomes. Features internal helper functions to minimize code duplication and ensure linear-time chromosome slicing. </p>
-</div></div><!-- contents -->
+<p>Provides concrete implementations of single-point, multi-point, and uniform-random crossover strategies for recombining parental chromosomes, plus an Order Crossover (OX1) operator for permutation-encoded genomes. Features internal helper functions to minimize code duplication and ensure linear-time chromosome slicing.</p>
+<p>&mdash; COPYRIGHT &amp; LICENSE &mdash; </p><dl class="section author"><dt>Author</dt><dd>Angelo Fiorillo <a href="#" onclick="location.href='mai'+'lto:'+'ang'+'el'+'ofi'+'or'+'ill'+'o@'+'hot'+'ma'+'il.'+'co'+'m'; return false;">angel<span class="obfuscator">.nosp@m.</span>ofio<span class="obfuscator">.nosp@m.</span>rillo<span class="obfuscator">.nosp@m.</span>@hot<span class="obfuscator">.nosp@m.</span>mail.<span class="obfuscator">.nosp@m.</span>com</a> </dd></dl>
+<dl class="section copyright"><dt>Copyright</dt><dd>2026 Angelo Fiorillo </dd></dl>
+<dl class="section user"><dt>License:</dt><dd>GPLv3</dd></dl>
+<p>&mdash; HISTORY &mdash; </p><dl class="section version"><dt>Version</dt><dd>0.2.0 </dd></dl>
+<dl class="section date"><dt>Date</dt><dd>2026-11-08 </dd></dl>
+<dl class="section user"><dt>Last Modified:</dt><dd>2026-11-26 </dd></dl>
+<dl class="section user"><dt>Last Modifier:</dt><dd>Angelo Fiorillo</dd></dl>
+<p>&mdash; MAIN FEATURES &mdash;</p><ul>
+<li>Generic K-point crossover engine supporting arbitrary slice boundaries.</li>
+<li>Single-point crossover variants (mid-point split and uniform-random cut position).</li>
+<li>Fixed multi-point presets (double-point and triple-point crossover).</li>
+<li>Permutation-preserving OX1 crossover for tour/ordering problems.</li>
+<li>Bounds-checked segment-based recombination logic using engine PRNG state. </li>
+</ul>
+</div><h2 class="groupheader">Function Documentation</h2>
+<a id="a3f2b4f4bf4b5a7d8a2f43ba8eb68c9f6" name="a3f2b4f4bf4b5a7d8a2f43ba8eb68c9f6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3f2b4f4bf4b5a7d8a2f43ba8eb68c9f6">&#9670;&#160;</a></span>crossover_k_point()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a> crossover_k_point </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="uniongene__t.html">gene_t</a> *&#160;</td>
+          <td class="paramname"><em>parent_a</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="uniongene__t.html">gene_t</a> *&#160;</td>
+          <td class="paramname"><em>parent_b</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="uniongene__t.html">gene_t</a> *&#160;</td>
+          <td class="paramname"><em>child_a</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="uniongene__t.html">gene_t</a> *&#160;</td>
+          <td class="paramname"><em>child_b</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structch__config__t.html">ch_config_t</a> *&#160;</td>
+          <td class="paramname"><em>ch_config</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const size_t *&#160;</td>
+          <td class="paramname"><em>points</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t&#160;</td>
+          <td class="paramname"><em>points_size</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Internal helper performing K-point crossover across sorted split indices <code>points</code>. </p>
+<p>Iterates through segments bounded by <code>points[0 .. points_size - 1]</code> up to <code>ch_config-&gt;length</code>, alternating which parent supplies genes to <code>child_a</code> and <code>child_b</code> on each segment. Runs in <code>O(length)</code> time.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">parent_a</td><td>First parent chromosome. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">parent_b</td><td>Second parent chromosome. </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">child_a</td><td>First offspring chromosome buffer. </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">child_b</td><td>Second offspring chromosome buffer. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">ch_config</td><td>Chromosome layout specification (<code>length</code>). </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">points</td><td>Array of ascending crossover cut positions (required when <code>points_size &gt; 0</code>). </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">points_size</td><td>Number of cut points in <code>points</code>.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><a class="el" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a767d7859657abbc2cb553bfa4a847ba5">GA_OK</a> on success. </dd></dl>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname"><a class="el" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a9fe96770c26738dfc4ffec4f0038a065">GA_ERR_NULL_POINTER</a></td><td>if a buffer/config pointer is <code>NULL</code>, or if <code>points_size &gt; 0</code> and <code>points == NULL</code>. </td></tr>
+    <tr><td class="paramname"><a class="el" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a1de1c29601f5c091f3ed3f4d4f7b54c4">GA_ERR_INVALID_PARAM</a></td><td>if <code>points_size &gt; ch_config-&gt;length</code> or the last cut index is <code>&gt;= ch_config-&gt;length</code>.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section pre"><dt>Precondition</dt><dd><code>points</code> must be strictly ascending (no validation is performed). </dd></dl>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" frameborder="0" src="ga__crossover_8c_a3f2b4f4bf4b5a7d8a2f43ba8eb68c9f6_icgraph.svg" width="358" height="115"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+
+</div>
+</div>
+<a id="a3ebe561732231202838f009c429454fa" name="a3ebe561732231202838f009c429454fa"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3ebe561732231202838f009c429454fa">&#9670;&#160;</a></span>crossover_single_point()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a> crossover_single_point </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="uniongene__t.html">gene_t</a> *&#160;</td>
+          <td class="paramname"><em>parent_a</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="uniongene__t.html">gene_t</a> *&#160;</td>
+          <td class="paramname"><em>parent_b</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="uniongene__t.html">gene_t</a> *&#160;</td>
+          <td class="paramname"><em>child_a</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="uniongene__t.html">gene_t</a> *&#160;</td>
+          <td class="paramname"><em>child_b</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structch__config__t.html">ch_config_t</a> *&#160;</td>
+          <td class="paramname"><em>ch_config</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t&#160;</td>
+          <td class="paramname"><em>point</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Internal helper performing single-point crossover at an explicit cut index <code>point</code>. </p>
+<p>Genes at indices <code>&lt; point</code> come from <code>parent_a</code> into <code>child_a</code> and from <code>parent_b</code> into <code>child_b</code>; genes at indices <code>&gt;= point</code> are swapped between parents. Runs in <code>O(length)</code> time.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">parent_a</td><td>First parent chromosome. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">parent_b</td><td>Second parent chromosome. </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">child_a</td><td>First offspring chromosome buffer. </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">child_b</td><td>Second offspring chromosome buffer. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">ch_config</td><td>Chromosome layout specification (<code>length</code>). </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">point</td><td>Crossover split index in <code>[0, ch_config-&gt;length]</code>.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><a class="el" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a767d7859657abbc2cb553bfa4a847ba5">GA_OK</a> on success, or <a class="el" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a9fe96770c26738dfc4ffec4f0038a065">GA_ERR_NULL_POINTER</a> if any pointer argument is <code>NULL</code>.</dd></dl>
+<dl class="section pre"><dt>Precondition</dt><dd><code>point &lt;= ch_config-&gt;length</code>. </dd></dl>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" frameborder="0" src="ga__crossover_8c_a3ebe561732231202838f009c429454fa_icgraph.svg" width="407" height="115"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+
+</div>
+</div>
+<a id="a8be12e63af5a3e2f346cbcaa095070da" name="a8be12e63af5a3e2f346cbcaa095070da"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8be12e63af5a3e2f346cbcaa095070da">&#9670;&#160;</a></span>order_crossover_ox1()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a> order_crossover_ox1 </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="uniongene__t.html">gene_t</a> *&#160;</td>
+          <td class="paramname"><em>parent_a</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="uniongene__t.html">gene_t</a> *&#160;</td>
+          <td class="paramname"><em>parent_b</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="uniongene__t.html">gene_t</a> *&#160;</td>
+          <td class="paramname"><em>child_a</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="uniongene__t.html">gene_t</a> *&#160;</td>
+          <td class="paramname"><em>child_b</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t&#160;</td>
+          <td class="paramname"><em>length</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t&#160;</td>
+          <td class="paramname"><em>cut1</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t&#160;</td>
+          <td class="paramname"><em>cut2</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Internal OX1 Order Crossover implementation for permutation genomes. </p>
+<p>Implements the classical <b>Order Crossover (OX1)</b> operator. The slice <code>[cut1, cut2)</code> is copied verbatim from each parent into its child, and the remaining positions are filled by traversing the <em>other</em> parent circularly starting at <code>cut2</code> and skipping genes already present in the child.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">parent_a</td><td>First parent permutation. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">parent_b</td><td>Second parent permutation. </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">child_a</td><td>First offspring permutation buffer. </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">child_b</td><td>Second offspring permutation buffer. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">length</td><td>Chromosome length (number of genes). </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">cut1</td><td>First cut index (inclusive), <code>0 &lt;= cut1 &lt; length</code>. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">cut2</td><td>Second cut index (exclusive), <code>cut1 &lt; cut2 &lt;= length</code>.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><a class="el" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a767d7859657abbc2cb553bfa4a847ba5">GA_OK</a> on success. </dd></dl>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname"><a class="el" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648adef9c65e03152fc5ebd65bc0c2ca54b2">GA_ERR_ALLOCATION_FAILED</a></td><td>if either internal <code>seen</code> bitmap cannot be allocated.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section warning"><dt>Warning</dt><dd>Both parents <b>must</b> be valid permutations of <code>[0, length)</code>; otherwise <code>seen[parent_x[i].val_u64]</code> indexing produces out-of-bounds access. </dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="group__ga__crossover.html#ga4808cdc979764250be2a0d347fe8cc18" title="Performs permutation-preserving Order Crossover (OX1).">ga_crossover_permutation</a> </dd></dl>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" frameborder="0" src="ga__crossover_8c_a8be12e63af5a3e2f346cbcaa095070da_cgraph.svg" width="299" height="86"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" frameborder="0" src="ga__crossover_8c_a8be12e63af5a3e2f346cbcaa095070da_icgraph.svg" width="411" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+
+</div>
+</div>
+</div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
 Generated by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8

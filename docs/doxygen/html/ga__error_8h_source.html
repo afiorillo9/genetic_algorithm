@@ -83,36 +83,37 @@ $(document).ready(function() { init_codefold(0); });
 </div><!--header-->
 <div class="contents">
 <a href="ga__error_8h.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span> </div>
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span><span class="preprocessor">#ifndef __GA_ERROR_H__</span></div>
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span><span class="preprocessor">#define __GA_ERROR_H__</span></div>
-<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span> </div>
-<div class="foldopen" id="foldopen00039" data-start="" data-end="">
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno"><a class="line" href="group__ga__error.html#gab564d835a6d19d4539ad1a47ef1d8d11">   39</a></span><span class="preprocessor">#define GA_ERROR_LIST \</span></div>
-<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span><span class="preprocessor">    X(GA_OK,                      &quot;Success (No error)&quot;) \</span></div>
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span><span class="preprocessor">    X(GA_ERR_NULL_POINTER,        &quot;Null pointer argument encountered&quot;) \</span></div>
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span><span class="preprocessor">    X(GA_ERR_ALLOCATION_FAILED,   &quot;Memory allocation failed&quot;) \</span></div>
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span><span class="preprocessor">    X(GA_ERR_INVALID_PARAM,       &quot;Invalid parameter or configuration&quot;) \</span></div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span><span class="preprocessor">    X(GA_ERR_OUT_OF_BOUNDS,       &quot;Index or history capacity out of bounds&quot;) \</span></div>
-<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span><span class="preprocessor">    X(GA_ERR_PIPELINE_FAILED,     &quot;Pipeline execution failed&quot;) \</span></div>
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span><span class="preprocessor">    X(GA_ERR_UNKNOW,              &quot;Unknown error code&quot;)</span></div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span><span class="preprocessor">#ifndef GA_ERROR_H__</span></div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span><span class="preprocessor">#define GA_ERROR_H__</span></div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span> </div>
+<div class="foldopen" id="foldopen00044" data-start="" data-end="">
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno"><a class="line" href="group__ga__error.html#gab564d835a6d19d4539ad1a47ef1d8d11">   44</a></span><span class="preprocessor">#define GA_ERROR_LIST                                                \</span></div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span><span class="preprocessor">  X(GA_OK, &quot;Success (No error)&quot;)                                     \</span></div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span><span class="preprocessor">  X(GA_ERR_NULL_POINTER, &quot;Null pointer argument encountered&quot;)        \</span></div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span><span class="preprocessor">  X(GA_ERR_ALLOCATION_FAILED, &quot;Memory allocation failed&quot;)            \</span></div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span><span class="preprocessor">  X(GA_ERR_INVALID_PARAM, &quot;Invalid parameter or configuration&quot;)      \</span></div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span><span class="preprocessor">  X(GA_ERR_OUT_OF_BOUNDS, &quot;Index or history capacity out of bounds&quot;) \</span></div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span><span class="preprocessor">  X(GA_ERR_PIPELINE_FAILED, &quot;Pipeline execution failed&quot;)             \</span></div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span><span class="preprocessor">  X(GA_ERR_OVERFLOW, &quot;Arithmetic or buffer overflow occurred&quot;)       \</span></div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span><span class="preprocessor">  X(GA_ERR_UNKNOW, &quot;Unknown error code&quot;)</span></div>
 </div>
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span> </div>
-<div class="foldopen" id="foldopen00051" data-start="{" data-end="};">
-<div class="line"><a id="l00051" name="l00051"></a><span class="lineno"><a class="line" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">   51</a></span><span class="keyword">typedef</span> <span class="keyword">enum</span> {</div>
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno"><a class="line" href="ga__error_8h.html#a1f09736ce2d0b353925675b9c17f9b58">   52</a></span><span class="preprocessor">    #define X(code, msg) code,</span></div>
-<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>    <a class="code hl_define" href="group__ga__error.html#gab564d835a6d19d4539ad1a47ef1d8d11">GA_ERROR_LIST</a></div>
-<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span><span class="preprocessor">    #undef X</span></div>
-<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>    <a class="code hl_enumvalue" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a3c575b96a7f38411fe734ea3f4bd30fc">GA_ERROR_COUNT</a> </div>
-<div class="line"><a id="l00056" name="l00056"></a><span class="lineno"><a class="line" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a3c575b96a7f38411fe734ea3f4bd30fc">   56</a></span>} <a class="code hl_enumeration" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>;</div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span> </div>
+<div class="foldopen" id="foldopen00057" data-start="{" data-end="};">
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno"><a class="line" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">   57</a></span><span class="keyword">typedef</span> <span class="keyword">enum</span> {</div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno"><a class="line" href="ga__error_8h.html#a1f09736ce2d0b353925675b9c17f9b58">   58</a></span><span class="preprocessor">#define X(code, msg) code,</span></div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno"><a class="line" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648adef9c65e03152fc5ebd65bc0c2ca54b2">   59</a></span>  <a class="code hl_define" href="group__ga__error.html#gab564d835a6d19d4539ad1a47ef1d8d11">GA_ERROR_LIST</a></div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span><span class="preprocessor">#undef X</span></div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>      <a class="code hl_enumvalue" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a3c575b96a7f38411fe734ea3f4bd30fc">GA_ERROR_COUNT</a> </div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno"><a class="line" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a3c575b96a7f38411fe734ea3f4bd30fc">   63</a></span>} <a class="code hl_enumeration" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>;</div>
 </div>
-<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span> </div>
-<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span><span class="keyword">const</span> <span class="keywordtype">char</span> *<a class="code hl_function" href="group__ga__error.html#gab3c0b4b98a074ade4f11ec09999aed56">ga_strerror</a>(<a class="code hl_enumeration" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a> status);</div>
-<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span> </div>
-<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span><span class="preprocessor">#endif </span><span class="comment">// __GA_ERROR_H__</span></div>
-<div class="ttc" id="agroup__ga__error_html_gab3c0b4b98a074ade4f11ec09999aed56"><div class="ttname"><a href="group__ga__error.html#gab3c0b4b98a074ade4f11ec09999aed56">ga_strerror</a></div><div class="ttdeci">const char * ga_strerror(ga_status_t status)</div><div class="ttdoc">Converts a ga_status_t status code into a human-readable message string.</div><div class="ttdef"><b>Definition</b> ga_error.c:50</div></div>
-<div class="ttc" id="agroup__ga__error_html_gab564d835a6d19d4539ad1a47ef1d8d11"><div class="ttname"><a href="group__ga__error.html#gab564d835a6d19d4539ad1a47ef1d8d11">GA_ERROR_LIST</a></div><div class="ttdeci">#define GA_ERROR_LIST</div><div class="ttdoc">Master X-Macro registry of GA status and error codes paired with human-readable descriptions.</div><div class="ttdef"><b>Definition</b> ga_error.h:39</div></div>
-<div class="ttc" id="agroup__ga__error_html_gab84bc631a5ab2dbaf927deefeef2e648"><div class="ttname"><a href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a></div><div class="ttdeci">ga_status_t</div><div class="ttdoc">Status and error codes returned by GA engine and operator functions.</div><div class="ttdef"><b>Definition</b> ga_error.h:51</div></div>
-<div class="ttc" id="agroup__ga__error_html_ggab84bc631a5ab2dbaf927deefeef2e648a3c575b96a7f38411fe734ea3f4bd30fc"><div class="ttname"><a href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a3c575b96a7f38411fe734ea3f4bd30fc">GA_ERROR_COUNT</a></div><div class="ttdeci">@ GA_ERROR_COUNT</div><div class="ttdef"><b>Definition</b> ga_error.h:55</div></div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span> </div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span><span class="keyword">const</span> <span class="keywordtype">char</span> *<a class="code hl_function" href="group__ga__error.html#gab3c0b4b98a074ade4f11ec09999aed56">ga_strerror</a>(<a class="code hl_enumeration" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a> status);</div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span> </div>
+<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span><span class="preprocessor">#endif  </span><span class="comment">// GA_ERROR_H__</span></div>
+<div class="ttc" id="agroup__ga__error_html_gab3c0b4b98a074ade4f11ec09999aed56"><div class="ttname"><a href="group__ga__error.html#gab3c0b4b98a074ade4f11ec09999aed56">ga_strerror</a></div><div class="ttdeci">const char * ga_strerror(ga_status_t status)</div><div class="ttdoc">Converts a ga_status_t status code into a human-readable message string.</div><div class="ttdef"><b>Definition</b> ga_error.c:52</div></div>
+<div class="ttc" id="agroup__ga__error_html_gab564d835a6d19d4539ad1a47ef1d8d11"><div class="ttname"><a href="group__ga__error.html#gab564d835a6d19d4539ad1a47ef1d8d11">GA_ERROR_LIST</a></div><div class="ttdeci">#define GA_ERROR_LIST</div><div class="ttdoc">Master X-Macro registry of GA status and error codes paired with human-readable descriptions.</div><div class="ttdef"><b>Definition</b> ga_error.h:44</div></div>
+<div class="ttc" id="agroup__ga__error_html_gab84bc631a5ab2dbaf927deefeef2e648"><div class="ttname"><a href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a></div><div class="ttdeci">ga_status_t</div><div class="ttdoc">Status and error codes returned by GA engine and operator functions.</div><div class="ttdef"><b>Definition</b> ga_error.h:57</div></div>
+<div class="ttc" id="agroup__ga__error_html_ggab84bc631a5ab2dbaf927deefeef2e648a3c575b96a7f38411fe734ea3f4bd30fc"><div class="ttname"><a href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a3c575b96a7f38411fe734ea3f4bd30fc">GA_ERROR_COUNT</a></div><div class="ttdeci">@ GA_ERROR_COUNT</div><div class="ttdef"><b>Definition</b> ga_error.h:61</div></div>
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>

@@ -11,10 +11,7 @@
  * (`ga_history_grow`, `ga_update_history`), main execution loop (`ga_run`), and
  * formatted diagnostic output (`ga_info`).
  *
- * @defgroup ga_engine Core GA Engine
- * @brief Lifecycle, memory management, evolution pipeline, and history tracking
- * for the GA engine.
- * @{
+ * @ingroup ga_engine
  *
  * --- COPYRIGHT & LICENSE ---
  * @author Angelo Fiorillo <angelofiorillo@hotmail.com>
@@ -53,36 +50,16 @@
 #include "ga_utility.h"
 #include "prng.h"
 
-/**
- * @brief Checks whether a genetic algorithm rate (e.g., mutation or selection
- * rate) is within `[0.0, 1.0]`.
- * @param[in] rate Rate value to validate.
- * @return `true` if `0.0 <= rate <= 1.0`, `false` otherwise.
- */
+/* Checks whether a rate is within [0.0, 1.0]. */
 bool ga_rate_is_valid(ga_rate_t rate) { return (0.0 <= rate && rate <= 1.0); }
 
-/**
- * @brief Computes the total byte size of a chromosome configuration including
- * its gene specifications array.
- * @param[in] ch_config Pointer to the chromosome configuration structure.
- * @return Total size in bytes, or `0` if `ch_config` is `NULL`.
- */
+/* Computes the total byte size of a chromosome configuration including specs. */
 size_t ch_sizeof(const ch_config_t *ch_config) {
   if (ch_config == NULL) return 0;
   return sizeof(ch_config_t) + (ch_config->length * sizeof(gene_specs_t));
 }
 
-/**
- * @brief Returns a pointer to a specific chromosome inside a flat population
- * gene buffer.
- * @param[in] pop Pointer to the flat array storing all chromosomes in the
- * population.
- * @param[in] pop_size Total number of individuals in `pop`.
- * @param[in] ch_length Number of genes per chromosome.
- * @param[in] index Zero-based index of the requested individual.
- * @return Pointer to the first gene of chromosome `index`, or `NULL` if `pop`
- * is `NULL` or `index >= pop_size`.
- */
+/* Returns a pointer to a specific chromosome inside a flat population buffer. */
 gene_t *ga_get_chromosome(gene_t *pop, size_t pop_size, size_t ch_length,
                           size_t index) {
   if (pop == NULL || index >= pop_size) return NULL;
@@ -90,12 +67,7 @@ gene_t *ga_get_chromosome(gene_t *pop, size_t pop_size, size_t ch_length,
   return &pop[pos];
 }
 
-/**
- * @brief Releases resources owned by a chromosome configuration and resets
- * `specs` to `NULL`.
- * @param[in,out] ch_config Chromosome configuration to destroy (safe if
- * `NULL`).
- */
+/* Releases resources owned by a chromosome configuration and resets specs to NULL. */
   void ga_config_destroy(ch_config_t *ch_config) {
   if (ch_config != NULL) {
     ga_free(ch_config->specs);
@@ -103,11 +75,7 @@ gene_t *ga_get_chromosome(gene_t *pop, size_t pop_size, size_t ch_length,
   }
 }
 
-/**
- * @brief Releases all dynamic buffers owned by a population structure and
- * resets pointers to `NULL`.
- * @param[in,out] pop Population structure to destroy (safe if `NULL`).
- */
+/* Releases all dynamic buffers owned by a population structure. */
   void ga_population_destroy(ga_population_t *pop) {
   if (pop != NULL) {
     ga_free(pop->block);
@@ -119,10 +87,7 @@ gene_t *ga_get_chromosome(gene_t *pop, size_t pop_size, size_t ch_length,
   }
 }
 
-/**
- * @brief Releases all statistical history arrays and resets pointers to `NULL`.
- * @param[in,out] history History structure to destroy (safe if `NULL`).
- */
+/* Releases the statistical history block and resets block to NULL. */
   void ga_history_destroy(ga_history_t *history) {
   if (history != NULL) {
     ga_free(history->block);
@@ -130,11 +95,7 @@ gene_t *ga_get_chromosome(gene_t *pop, size_t pop_size, size_t ch_length,
   }
 }
 
-/**
- * @brief Releases parent selection index buffers and resets GA parameter
- * fields.
- * @param[in,out] params GA parameters structure to destroy (safe if `NULL`).
- */
+/* Releases parent selection index buffers and resets GA parameter fields. */
   void ga_params_destroy(ga_params_t *params) {
   if (params != NULL) {
     ga_free(params->parent_selection_indices);
@@ -145,11 +106,7 @@ gene_t *ga_get_chromosome(gene_t *pop, size_t pop_size, size_t ch_length,
   }
 }
 
-/**
- * @brief Releases the seed array inside a seed pool and resets capacity and
- * pointer.
- * @param[in,out] seed_pool Seed pool structure to destroy (safe if `NULL`).
- */
+/* Releases the seed array inside a seed pool and resets capacity and pointer. */
   void ga_seed_pool_destroy(ga_seed_pool_t *seed_pool) {
   if (seed_pool != NULL) {
     ga_free(seed_pool->seeds);
@@ -275,30 +232,7 @@ gene_t *ga_get_chromosome(gene_t *pop, size_t pop_size, size_t ch_length,
 /**********************************************************************************************/
 /**********************************************************************************************/
 
-/**
- * @brief Allocates and initializes a new genetic algorithm engine instance.
- * @details Copies operator callbacks (`methods`), parameters (`params`),
- * chromosome specs (`ch_config`), and seed pool (`seed_pool`) into deep-owned
- * buffers inside `ga_t`. If any allocation fails after partial setup, all
- * allocated memory is cleaned up via `ga_destroy` and `*ga_out` is set to
- * `NULL`.
- *
- * @param[in]  population_size Number of individuals in the main population
- * (must be greater than 0).
- * @param[in]  methods         Pointer to operator callback table
- * (`ga_methods_t`).
- * @param[in]  ch_config       Pointer to chromosome layout and gene
- * specifications.
- * @param[in]  params          Pointer to algorithm parameters (mutation rate,
- * selection rate, etc.).
- * @param[in]  seed_pool       Pointer to PRNG seed pool used across
- * initialization and pipeline stages.
- * @param[out] ga_out          Output pointer receiving the newly created `ga_t`
- * handle on success.
- * @return `GA_OK` on success, `GA_ERR_NULL_POINTER` for invalid/null inputs or
- * zero population size, or `GA_ERR_ALLOCATION_FAILED` if heap allocation fails.
- * @see ga_destroy, ga_init, ga_run
- */
+/* Allocates and initializes a new genetic algorithm engine instance. */
 ga_status_t ga_create(size_t population_size, const ga_methods_t *methods,
                       const ch_config_t *ch_config, const ga_params_t *params,
                       const ga_seed_pool_t *seed_pool, ga_t **ga_out) {
@@ -331,11 +265,7 @@ ERROR_CLEANUP:
   return status;
 }
 
-/**
- * @brief Destroys a `ga_t` instance and frees all associated sub-structures and
- * memory.
- * @param[in,out] ga Engine handle to destroy (safe if `NULL`).
- */
+/* Destroys a ga_t instance and frees all associated sub-structures and memory. */
 void ga_destroy(ga_t *ga) {
   if (ga != NULL) {
     ga_population_destroy(&ga->pop);
@@ -347,11 +277,7 @@ void ga_destroy(ga_t *ga) {
   }
 }
 
-/**
- * @brief Prints formatted engine metadata and latest generation fitness
- * statistics to `stdout`.
- * @param[in] ga Read-only pointer to the GA engine instance.
- */
+/* Prints formatted engine metadata and latest generation fitness statistics to stdout. */
 void ga_info(const ga_t *ga) {
   /* LCOV_EXCL_START */
   
@@ -390,17 +316,7 @@ void ga_info(const ga_t *ga) {
    /* LCOV_EXCL_STOP */
 }
 
-/**
- * @brief Initializes every gene of every individual in the population using the
- * provided PRNG dispatcher.
- * @param[in,out] ga              GA engine instance whose population will be
- * initialized.
- * @param[in,out] seed            Pointer to the PRNG seed state updated during
- * initialization.
- * @param[in]     prng_dispatcher PRNG dispatcher callback used by `gene_init`.
- * @return `GA_OK` on success, or `GA_ERR_NULL_POINTER` if any argument is
- * `NULL`.
- */
+/* Initializes all chromosomes in the population and evaluates initial fitness. */
 ga_status_t ga_init(ga_t *ga, void *user_data) {
   if (ga == NULL || ga->methods.init == NULL) return GA_ERR_NULL_POINTER;
 
@@ -424,15 +340,7 @@ ga_status_t ga_init(ga_t *ga, void *user_data) {
   return GA_OK;
 }
 
-/**
- * @brief Evaluates fitness for all individuals in the current population and
- * tracks the best individual.
- * @param[in,out] ga        GA engine instance.
- * @param[in]     user_data Optional problem-specific context forwarded to
- * `methods.fitness`.
- * @return `GA_OK` on success, or `GA_ERR_NULL_POINTER` if `ga`,
- * `methods.fitness`, or a chromosome is `NULL`.
- */
+/* Evaluates fitness for all individuals in the current population and tracks best_fitness_index. */
 ga_status_t ga_fitness(ga_t *ga, void *user_data) {
   if (ga == NULL || ga->methods.fitness == NULL) {
     return GA_ERR_NULL_POINTER;
@@ -459,21 +367,7 @@ ga_status_t ga_fitness(ga_t *ga, void *user_data) {
   return GA_OK;
 }
 
-/**
- * @brief Selects parent indices from the current population using
- * `methods.parent_selection`.
- * @details Computes the even parent count from `parent_selection_rate` (minimum
- * 2 if population is non-empty), allocates `parent_selection_indices`, builds
- * `ga_parent_selection_ctx_t` (or copies a caller-supplied context from
- * `user_data`), and invokes the configured selection callback.
- *
- * @param[in,out] ga        GA engine instance.
- * @param[in]     user_data Optional `ga_parent_selection_ctx_t` override or
- * custom context.
- * @return `GA_OK` on success, `GA_ERR_NULL_POINTER`,
- * `GA_ERR_ALLOCATION_FAILED`, `GA_ERR_INVALID_PARAM`, or the status returned by
- * `methods.parent_selection`.
- */
+/* Selects parent indices from the current population using methods.parent_selection. */
 ga_status_t ga_parent_selection(ga_t *ga, void *user_data) {
   if (ga == NULL || ga->methods.parent_selection == NULL ||
       ga->params.parent_selection_indices == NULL) {
@@ -493,19 +387,7 @@ ga_status_t ga_parent_selection(ga_t *ga, void *user_data) {
   return GA_OK;
 }
 
-/**
- * @brief Produces offspring pairs from selected parents via `methods.crossover`
- * and evaluates their fitness.
- * @details Allocates `pop.new_gen` and `pop.new_fitness_scores`, pairs
- * consecutive selected parent indices, runs `methods.crossover` on each pair,
- * and stores offspring fitness values in `new_fitness_scores`.
- *
- * @param[in,out] ga        GA engine instance.
- * @param[in]     user_data Optional `ga_crossover_ctx_t` override or problem
- * data forwarded to `methods.fitness`.
- * @return `GA_OK` on success, `GA_ERR_NULL_POINTER`,
- * `GA_ERR_ALLOCATION_FAILED`, or `GA_ERR_INVALID_PARAM`.
- */
+/* Produces offspring pairs from selected parents into pop.new_gen via methods.crossover. */
 ga_status_t ga_crossover(ga_t *ga, void *user_data) {
   if (ga == NULL || ga->params.parent_selection_indices == NULL ||
       ga->params.parent_selection_size == 0 || ga->methods.crossover == NULL ||
@@ -537,15 +419,7 @@ ga_status_t ga_crossover(ga_t *ga, void *user_data) {
   return GA_OK;
 }
 
-/**
- * @brief Applies `methods.mutation` to each offspring in `pop.new_gen` and
- * accumulates total mutations.
- * @param[in,out] ga        GA engine instance.
- * @param[in]     user_data Optional `ga_mutation_ctx_t` override.
- * @return `GA_OK` on success, `GA_ERR_NULL_POINTER` if `ga` or
- * `methods.mutation` is `NULL` or `mutation_rate < 0.0`, or
- * `GA_ERR_INVALID_PARAM` if `new_gen` is missing when offspring exist.
- */
+/* Applies methods.mutation to each offspring in pop.new_gen and accumulates total mutations. */
 ga_status_t ga_mutation(ga_t *ga, void *user_data) {
   if (ga == NULL || ga->methods.mutation == NULL) return GA_ERR_NULL_POINTER;
   if (ga->params.parent_selection_size == 0 || ga->pop.new_gen == NULL ||
@@ -568,15 +442,7 @@ ga_status_t ga_mutation(ga_t *ga, void *user_data) {
   return GA_OK;
 }
 
-/**
- * @brief Builds the next population via `methods.survivor_selection` and swaps
- * `new_gen` into `pop.chromosomes`.
- * @param[in,out] ga        GA engine instance.
- * @param[in]     user_data Optional context forwarded to
- * `methods.survivor_selection`.
- * @return `GA_OK` on success, `GA_ERR_NULL_POINTER`, `GA_ERR_INVALID_PARAM`, or
- * the error code from `methods.survivor_selection`.
- */
+/* Builds the next population via methods.survivor_selection and swaps buffers in O(1). */
 ga_status_t ga_survivor_selection(ga_t *ga, void *user_data) {
   if (ga == NULL || ga->methods.survivor_selection == NULL) {
     return GA_ERR_NULL_POINTER;
@@ -672,15 +538,7 @@ ga_status_t ga_history_grow(ga_t *ga, size_t additional_generations) {
   return GA_OK;
 }
 
-/**
- * @brief Computes mean, population standard deviation, min, max, and best index
- * for the current generation.
- * @param[in,out] ga        GA engine instance with pre-allocated history
- * capacity.
- * @param[in]     user_data Unused.
- * @return `GA_OK` on success, `GA_ERR_NULL_POINTER`, `GA_ERR_INVALID_PARAM`, or
- * `GA_ERR_OUT_OF_BOUNDS`.
- */
+/* Computes mean, std_dev, min, max, and best_fitness_index for the current generation. */
 ga_status_t ga_update_history(ga_t *ga, void *user_data) {
   (void)user_data;
   if (ga == NULL || ga->pop.fitness_scores == NULL) {
@@ -736,32 +594,13 @@ ga_status_t ga_update_history(ga_t *ga, void *user_data) {
   return GA_OK;
 }
 
-/**
- * @brief Default `NULL`-terminated evolution step pipeline executed per
- * generation by `ga_run`.
- */
+/* Default 5-stage evolution step pipeline executed per generation by ga_run. */
 const ga_pipeline_t GA_PIPELINE_DEFAULT[] = {
     {ga_parent_selection, NULL},   {ga_crossover, NULL}, {ga_mutation, NULL},
     {ga_survivor_selection, NULL}, {ga_fitness, NULL},
 };
 
-/**
- * @brief Executes the genetic algorithm pipeline for a given number of
- * generations.
- * @details Grows history storage for `generations`, runs each step in
- * `pipeline` (or `GA_PIPELINE_DEFAULT` when `pipeline` is `NULL`) for every
- * generation, and records statistics via `ga_update_history`.
- *
- * @param[in,out] ga          Initialized GA engine instance.
- * @param[in]     pipeline    `NULL`-terminated array of `ga_step_f` callbacks,
- * or `NULL` for `GA_PIPELINE_DEFAULT`.
- * @param[in]     generations Number of generations to simulate.
- * @param[in]     user_data   Opaque context pointer passed through to pipeline
- * steps and history update.
- * @return `GA_OK` on success, or the first non-zero `ga_status_t` encountered
- * during setup or step execution.
- * @see ga_create, GA_PIPELINE_DEFAULT, ga_update_history
- */
+/* Executes the genetic algorithm pipeline for a given number of generations. */
 ga_status_t ga_run(ga_t *ga, const ga_pipeline_t *pipeline,
                    size_t pipeline_size, size_t generations, void *user_data) {
   if (ga == NULL || ga->methods.fitness == NULL ||
@@ -796,5 +635,3 @@ ga_status_t ga_run(ga_t *ga, const ga_pipeline_t *pipeline,
   }
   return GA_OK;
 }
-
-/** @} */

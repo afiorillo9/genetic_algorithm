@@ -12,7 +12,7 @@
  *   configuration metadata, and rolls back partial allocations cleanly on error.
  * - **Contiguous Double-Buffered Population (`ga_population_t`):** Stores both
  *   current and offspring generations and their aligned fitness arrays inside a
- *   single heap block, enabling $O(1)$ generational transitions via pointer
+ *   single heap block, enabling `O(1)` generational transitions via pointer
  *   swapping in `ga_survivor_selection`.
  * - **Composable Execution Pipeline (`ga_run`, `GA_PIPELINE_DEFAULT`):**
  *   Executes configurable sequences of `ga_step_f` callbacks per generation and
@@ -25,7 +25,7 @@
  * @section ga_engine_memory Memory Layout & Double Buffering
  * 1. **Population Arena (`ga_population_init`):**
  *    Allocates a single contiguous block `pop.block` of size:
- *    $$2 \cdot (\text{pop\_size} \cdot \text{ch\_length}) \cdot \text{sizeof}(\text{gene\_t}) + 2 \cdot \text{pop\_size} \cdot \text{sizeof}(\text{double})$$
+ *    `2 * (pop_size * ch_length) * sizeof(gene_t) + 2 * pop_size * sizeof(double)`
  *    partitioned sequentially into:
  *    - `chromosomes`: active population (`pop_size * ch_length` genes).
  *    - `new_gen`: offspring staging buffer (`pop_size * ch_length` genes).
@@ -37,7 +37,7 @@
  *    After `methods.survivor_selection` populates `new_gen` and updates
  *    fitness state, `ga_survivor_selection` swaps `pop.chromosomes` with
  *    `pop.new_gen` and `pop.fitness_scores` with `pop.new_fitness_scores` in
- *    $O(1)$ without moving chromosome data.
+ *    `O(1)` without moving chromosome data.
  * 3. **History Arena (`ga_history_grow` & `ga_history_bind_views`):**
  *    Stores `GA_HISTORY_METRICS_COUNT` (`4`) contiguous sub-arrays (`max`,
  *    `min`, `mean`, `std_dev`) of length `capacity` in `history.block`. When
@@ -50,7 +50,7 @@
  * generation followed by `ga_update_history`:
  * 1. `ga_parent_selection`: Invokes `methods.parent_selection` to fill
  *    `params.parent_selection_indices` (sized in `ga_params_init` as an even
- *    integer $\ge 2$ derived from `population_size * parent_selection_rate`).
+ *    integer `>= 2` derived from `population_size * parent_selection_rate`).
  * 2. `ga_crossover`: Pairs consecutive selected parents `(i, i + 1)` and
  *    writes offspring pairs into `pop.new_gen` via `methods.crossover`.
  * 3. `ga_mutation`: Mutates each offspring in `pop.new_gen` in place via
@@ -61,13 +61,13 @@
  *    `pop.fitness_scores`, and records `history.best_fitness_index`.
  *
  * @section ga_engine_invariants Invariants & Edge Cases
- * - **Even parent selection count:** `ga_params_init` rounds odd counts up
+ * - <b>Even parent selection count:</b> `ga_params_init` rounds odd counts up
  *   (`count += (count & 1U)`) and clamps `0` to `2U` so `ga_crossover` always
  *   receives complete parent pairs when `parent_selection_size` is unchanged.
- * - **Custom vs. default pipeline (`ga_run`):** Passing `pipeline == NULL`
+ * - <b>Custom vs. default pipeline (`ga_run`):</b> Passing `pipeline == NULL`
  *   executes `GA_PIPELINE_DEFAULT` (5 steps); passing a custom array executes
  *   `pipeline_size` steps using each entry's `(exec, ctx)` pair.
- * - **Diagnostic exclusion:** `ga_info` is wrapped in `LCOV_EXCL_START` /
+ * - <b>Diagnostic exclusion:</b> `ga_info` is wrapped in `LCOV_EXCL_START` /
  *   `LCOV_EXCL_STOP` as a stdout formatting helper.
  *
  * @section ga_engine_testing Verification Focus

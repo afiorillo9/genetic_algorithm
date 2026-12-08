@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['knapsack_5fitems_0',['knapsack_items',['../ga__program_8c.html#aab2934f168eb911cf1bea985a488c9ef',1,'KNAPSACK_ITEMS:&#160;ga_program.c'],['../ga__program_8c.html#aab2934f168eb911cf1bea985a488c9ef',1,'KNAPSACK_ITEMS:&#160;ga_program.c']]]
+  ['x_0',['x',['../ga__error_8h.html#a1f09736ce2d0b353925675b9c17f9b58',1,'X:&#160;ga_error.h'],['../ga__error_8c.html#a88711ec95bb0dff305d6569935bd00c2',1,'X:&#160;ga_error.c'],['../gene_8c.html#ad47f6586f3a1b3536f60f2c6dcfd00c6',1,'X:&#160;gene.c'],['../gene_8c.html#a2bf72b3c18d7517609219bbf7e6af270',1,'X:&#160;gene.c'],['../gene_8c.html#a2bf72b3c18d7517609219bbf7e6af270',1,'X:&#160;gene.c'],['../gene_8c.html#a2bf72b3c18d7517609219bbf7e6af270',1,'X:&#160;gene.c']]]
 ];

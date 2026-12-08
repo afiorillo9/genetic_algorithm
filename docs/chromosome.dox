@@ -24,18 +24,18 @@
  * - **Footprint Helper (`ch_sizeof`):**
  *   - Computes the combined byte footprint of the header structure and its
  *     specification array:
- *     $$\text{sizeof}(\text{ch\_config\_t}) + \text{ch\_config->length} \cdot \text{sizeof}(\text{gene\_specs\_t})$$
+ *     `sizeof(ch_config_t) + ch_config->length * sizeof(gene_specs_t)`
  *   - Returns `0` defensively when `ch_config == NULL`.
  *
  * @section chromosome_invariants Ownership & Invariants
- * - **Deep Copy on Engine Creation:** When passed to `ga_create`,
+ * - <b>Deep Copy on Engine Creation:</b> When passed to `ga_create`,
  *   `ga_config_init` allocates an internal `gene_specs_t` buffer via
  *   `ga_calloc` and copies `ch_config->specs`, decoupling the engine's
  *   lifetime from caller-owned stack or heap specification arrays.
- * - **Cleanup:** Engine-owned configurations are released by
+ * - <b>Cleanup:</b> Engine-owned configurations are released by
  *   `ga_config_destroy` (invoked by `ga_destroy`), which frees `specs` and
  *   resets the pointer to `NULL`.
- * - **Preconditions:** Operators consuming `ch_config_t` require `specs` to
+ * - <b>Preconditions:</b> Operators consuming `ch_config_t` require `specs` to
  *   reference at least `length` valid `gene_specs_t` entries whenever
  *   `length > 0`.
  *

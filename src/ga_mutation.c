@@ -6,6 +6,8 @@
  *          Uniform Random Resetting (URR), utilizing the PRNG subsystem and
  *          gene-level dispatchers to perturb alleles within bounds.
  *
+ * @ingroup ga_mutation
+ *
  * --- COPYRIGHT & LICENSE ---
  * @author Angelo Fiorillo <angelofiorillo@hotmail.com>
  * @copyright 2026 Angelo Fiorillo
@@ -29,9 +31,7 @@
 
 #include "ga_engine.h"
 
-/**
- * @brief Performs Uniform Random Resetting (URR) mutation on a chromosome.
- */
+/* Performs Uniform Random Resetting (URR) mutation on a chromosome. */
 ga_status_t ga_mutation_urr(gene_t *ch, ch_config_t *config,
                             ga_rate_t mutation_rate, size_t *mutation_count,
                             void *user_data) {
@@ -72,6 +72,15 @@ ga_status_t ga_mutation_urr(gene_t *ch, ch_config_t *config,
   return GA_OK;
 }
 
+/**
+ * @brief Draws an unsigned 64-bit integer in `[min, max]` via a `TYPE_UINT`
+ * generator resolved from `dispantcher`.
+ * @param[in]     dispantcher PRNG dispatcher callback.
+ * @param[in,out] seed        Mutable PRNG seed state.
+ * @param[in]     min         Lower bound (inclusive).
+ * @param[in]     max         Upper bound (inclusive).
+ * @return Generated `uint64_t` value in `[min, max]`.
+ */
 static inline uint64_t wrap_prng_u64(prng_dispatcher_f dispantcher, ga_seed_t *seed,
                      uint64_t min, uint64_t max) {
   prng_gene_f prng = dispantcher(TYPE_UINT);

@@ -4,7 +4,7 @@
  *        `ga_parent_selection.h` and `ga_parent_selection.c`.
  *
  * @section ga_parent_selection_overview Overview
- * The `ga_parent_selection` module implements $k$-tournament parent selection
+ * The `ga_parent_selection` module implements `k`-tournament parent selection
  * without replacement for the Genetic Algorithm engine:
  * - Specialized public entry points (`ga_parent_selection_tournament_2`,
  *   `ga_parent_selection_tournament_3`, `ga_parent_selection_tournament_4`)
@@ -27,7 +27,7 @@
  * 3. **Pass-Based Pool Traversal:** An index pool `pool[0..pop_size-1]` is
  *    initialized to the identity permutation and `pool_idx` starts at
  *    `pop_size`. Whenever `pool_idx > pop_size - k`, the remaining slice has
- *    fewer than $k$ candidates, triggering a full Fisher-Yates shuffle of
+ *    fewer than `k` candidates, triggering a full Fisher-Yates shuffle of
  *    `pool` and resetting `pool_idx = 0`.
  * 4. **Winner Evaluation:** Each tournament examines `pool[pool_idx .. pool_idx + k - 1]`
  *    using `ga_find_tournament_winner_k`, which updates the winner only when
@@ -36,14 +36,14 @@
  *
  * @section ga_parent_selection_invariants Invariants & Edge Cases
  * - **Without replacement within a pass:** Within a single shuffled pass of
- *   $\lfloor \text{pop\_size} / k \rfloor$ tournaments, candidate slices are
+ *   `floor(pop_size / k)` tournaments, candidate slices are
  *   disjoint. Duplicates can only occur across distinct passes after a
- *   reshuffle (when `*count_ret` requires more than $\lfloor \text{pop\_size} / k \rfloor$
+ *   reshuffle (when `*count_ret` requires more than `floor(pop_size / k)`
  *   tournaments).
- * - **Non-divisible population sizes:** When $\text{pop\_size} \bmod k \neq 0$,
- *   the leftover $\text{pop\_size} \bmod k$ elements at the end of a pass are
+ * - **Non-divisible population sizes:** When `pop_size % k != 0`,
+ *   the leftover `pop_size % k` elements at the end of a pass are
  *   discarded and `pool` is reshuffled before the next tournament.
- * - **Degenerate elitism ($k = \text{pop\_size}$):** Every tournament inspects
+ * - **Degenerate elitism (`k = pop_size`):** Every tournament inspects
  *   the entire population and reshuffles on every selection, consistently
  *   returning the global best index (or the earliest global best on ties).
  *
@@ -54,5 +54,5 @@
  *   `(prng, seed)` nullability combinations in `ga_parent_selection_ctx_t`.
  * - **Reshuffle & boundary paths:** Verify single-pass execution without
  *   mid-pass reshuffle, early reshuffle on non-divisible `pop_size`, multi-pass
- *   selection (`*count_ret > pop_size`), $k = \text{pop\_size}$, and $k = 1, \text{pop\_size} = 1$.
+ *   selection (`*count_ret > pop_size`), `k = pop_size`, and `k = 1, pop_size = 1`.
  */

@@ -5,10 +5,17 @@ PROJECT_BRIEF          = "Modular C Genetic Algorithm Engine with X-Macro types 
 OUTPUT_DIRECTORY       = docs/doxygen
 CREATE_SUBDIRS         = NO
 
-INPUT                  = include src
-FILE_PATTERNS          = *.h *.c
+INPUT                  = include src docs
+FILE_PATTERNS          = *.h *.c *.dox
 RECURSIVE              = YES
-EXCLUDE_PATTERNS       = */build/* */tests/* */unity/*
+EXCLUDE_PATTERNS       = */build/* */tests/* */unity/* */doxygen/*
+
+ENABLE_PREPROCESSING   = YES
+MACRO_EXPANSION        = YES
+
+ALIASES                = "license=@par License:^^" \
+                         "last_modified=@par Last Modified:^^" \
+                         "last_modifier=@par Last Modifier:^^"
 
 EXTRACT_ALL            = YES
 EXTRACT_STATIC         = YES

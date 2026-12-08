@@ -1,8 +1,11 @@
 
 /**
  * @file ga_survivor_selection.c
- * @brief
- * @details
+ * @brief Implementation of survivor selection operators for the GA engine.
+ * @details Implements uniform random and k-way tournament survivor selection
+ *          with guaranteed elitism, preserving caller-owned offspring slots.
+ *
+ * @ingroup ga_survivor_selection
  *
  * --- COPYRIGHT & LICENSE ---
  * @author Angelo Fiorillo <angelofiorillo@hotmail.com>
@@ -12,13 +15,13 @@
  * --- HISTORY ---
  * @version 0.2.0
  * @date 2026-11-18
- * @last_modified 2026-11-18
+ * @last_modified 2026-12-01
  * @last_modifier Angelo Fiorillo
  *
  * --- MAIN FEATURES ---
-
- *
- * @note
+ * - Random survivor selection with elitism (`ga_survivor_selection_random`).
+ * - Tournament survivor selection with elitism (`ga_survivor_selection_tournament`).
+ * - Heap-backed tournament index pool helper (`ga_fill_tournament_survivor_indices`).
  */
 
 #include "ga_utility.h"
@@ -97,6 +100,7 @@ ga_status_t ga_survivor_selection_random(gene_t *pop, double *fitness_scores,
   return GA_OK;
 }
 
+/** @brief Default tournament arity used by ::ga_survivor_selection_tournament. */
 #define GA_SURVIVOR_TOURNAMENT_K 3
 
 ga_status_t ga_fill_tournament_survivor_indices(

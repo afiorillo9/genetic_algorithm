@@ -21,7 +21,7 @@
 <!-- Node1 -->
 <g id="Node000001" class="node">
 <title>Node1</title>
-<g id="a_Node000001"><a xlink:title="Evaluates fitness across all individuals in the current population.">
+<g id="a_Node000001"><a xlink:title="Evaluates fitness across all individuals in the current population and updates history....">
 <polygon fill="#999999" stroke="#666666" points="66,-19 0,-19 0,0 66,0 66,-19"/>
 <text text-anchor="middle" x="33" y="-7" font-family="Helvetica,sans-Serif" font-size="10.00">ga_fitness</text>
 </a>

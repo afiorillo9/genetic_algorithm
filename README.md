@@ -1,127 +1,151 @@
-# 🧬 Genetic Algorithm Framework in C
+# Genetic Algorithm Framework in C
 
 ![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)
 ![Language: C](https://img.shields.io/badge/Language-C-lightgrey.svg)
 ![Compiler: GCC](https://img.shields.io/badge/Compiler-GCC-green.svg)
 ![Sanitizers: ASan + UBSan](https://img.shields.io/badge/Sanitizers-ASan%20%2B%20UBSan-orange.svg)
 
-A lightweight, general-purpose **Genetic Algorithm engine** written in pure C.  
-It supports **heterogeneous chromosomes** (mixed `bool`, `int`, `uint`, `double` genes), a composable pipeline architecture, and three ready-to-run examples: **0/1 Knapsack**, **Travelling Salesman Problem (TSP)**, and **Hyperparameter Optimization (HPO)** via polynomial regression.
+A modular genetic algorithm engine written in C, built around **heterogeneous chromosomes**: a single chromosome can mix `bool`, `int64_t`, `uint64_t` and `double` genes, each with its own bounds. Evolutionary operators are plugged in through function pointers and executed as a configurable per-generation pipeline.
 
----
+## Motivation
+
+The project has two aims:
+
+1. **Engineering exercise.** Design and implement an evolutionary engine in C with attention to memory safety, testability and a small, explicit API.
+2. **One engine, increasing structural complexity.** Show that the same core can move from a classic binary genetic algorithm to **Linear Genetic Programming (LGP)** without changes to the engine itself. The bridge is the heterogeneous chromosome: because each gene carries its own type, a chromosome can hold real-valued constants and integer-coded instructions side by side, which is what an LGP program requires.
+
+The four included examples are ordered to follow this progression.
+
+| # | Example | Gene types | What it exercises |
+|---|---|---|---|
+| 1 | [0/1 Knapsack](#example-1--01-knapsack) | `bool` | Binary encoding; comparison with exhaustive search |
+| 2 | [Travelling Salesman Problem](#example-2--travelling-salesman-problem-tsp) | `uint64_t` | Permutation encoding, OX1 crossover; comparison with branch-and-bound |
+| 3 | [Hyperparameter optimization](#example-3--heterogeneous-hyperparameter-optimization-hpo) | `bool`, `int64_t`, `uint64_t`, `double` | All four gene types in one chromosome |
+| 4 | [Linear Genetic Programming](#example-4--linear-genetic-programming-lgp-symbolic-regression) | `uint64_t`, `double` | Instruction genes and constants in one chromosome; strong gene interdependence (epistasis) |
 
 ## Table of Contents
 
-- [🧬 Genetic Algorithm Framework in C](#-genetic-algorithm-framework-in-c)
-  - [Table of Contents](#table-of-contents)
-  - [Architecture](#architecture)
-    - [Internal Data Model](#internal-data-model)
-  - [Project Structure](#project-structure)
-  - [Prerequisites \& Quick Start](#prerequisites--quick-start)
-  - [API Walkthrough](#api-walkthrough)
-  - [Gene Types](#gene-types)
-  - [Available Operators](#available-operators)
-    - [Initialisation](#initialisation)
-    - [Crossover](#crossover)
-    - [Mutation](#mutation)
-    - [Parent Selection](#parent-selection)
-    - [Survivor Selection](#survivor-selection)
-    - [PRNG (SplitMix64)](#prng-splitmix64)
-  - [Examples](#examples)
-    - [Example 1 — 0/1 Knapsack](#example-1--01-knapsack)
-    - [Example 2 — Travelling Salesman Problem](#example-2--travelling-salesman-problem)
-    - [Example 3 — Heterogeneous Hyperparameter Optimization](#example-3--heterogeneous-hyperparameter-optimization)
-      - [4-Phase Storytelling](#4-phase-storytelling)
-  - [Build Targets](#build-targets)
-  - [Testing](#testing)
-  - [Code Coverage](#code-coverage)
-  - [License](#license)
+- [Features](#features)
+- [Architecture](#architecture)
+- [Project Structure](#project-structure)
+- [Prerequisites and Quick Start](#prerequisites-and-quick-start)
+- [API Walkthrough](#api-walkthrough)
+- [Gene Types](#gene-types)
+- [Available Operators](#available-operators)
+- [Examples](#examples)
+- [Build Targets](#build-targets)
+- [Testing and Code Coverage](#testing-and-code-coverage)
+- [Scope and Limitations](#scope-and-limitations)
+- [License](#license)
+- [References](#references)
 
 ---
 
+## Features
+
+- **Heterogeneous chromosomes:** `bool`, `int64_t`, `uint64_t` and `double` genes in the same chromosome, described by per-gene specifications.
+- **Composable pipeline:** parent selection, crossover, mutation, survivor selection and fitness evaluation are assembled as an array of stages and passed to `ga_run`.
+- **Pluggable operators:** initialization, selection, crossover and mutation are interchangeable callbacks.
+- **Permutation support:** dedicated initialization, mutation and Order Crossover (OX1) for ordering problems.
+- **Run history:** per-generation maximum, minimum, mean and standard deviation of fitness, plus mutation counts.
+- **Independent PRNG streams:** six separate SplitMix64 seeds (initialization, parent selection, crossover, mutation, survivor selection, run).
+- **Single contiguous population arena** with double buffering, and an injectable allocator.
+- **Development tooling:** Unity unit tests, AddressSanitizer and UndefinedBehaviorSanitizer builds, `lcov` coverage, `clang-tidy` and `clang-format` targets, Doxygen configuration.
+
 ## Architecture
 
-The engine is built around a **pluggable pipeline** concept: each generation executes a user-defined sequence of operators (parent selection → crossover → mutation → survivor selection → fitness evaluation), all bound through function pointers.
+Each generation executes the sequence of stages supplied to `ga_run`. The default workflow is parent selection, crossover, mutation, survivor selection and fitness evaluation. The pipeline separates execution flow from the operators: the functions and context data bound to each stage determine its behavior.
 
 ```mermaid
 flowchart TD
     A([ga_create]) --> B([ga_init])
-    B --> C{ga_run loop\nper generation}
-    C --> D[Parent Selection\ntournament 2/3/4]
-    D --> E[Crossover\nsingle-point · double-point · OX1 · …]
-    E --> F[Mutation\nurr · inversion · permutation]
-    F --> G[Survivor Selection\ntournament · random]
-    G --> H[Fitness Evaluation\nuser callback]
-    H --> I{converged or\nmax gens?}
+    B --> C{ga_run loop<br/>per generation}
+    C --> D[Parent selection<br/>tournament 2 / 3 / 4]
+    D --> E[Crossover<br/>single / double / triple point, OX1]
+    E --> F[Mutation<br/>uniform reset / swap / inversion]
+    F --> G[Survivor selection<br/>tournament / random]
+    G --> H[Fitness evaluation<br/>user callback]
+    H --> I{Max generations<br/>reached?}
     I -- no --> C
-    I -- yes --> J([ga_destroy])
+    I -- yes --> J([Read results, ga_destroy])
 ```
 
 ### Internal Data Model
 
-```
+```text
 ga_t
-├── ga_methods_t        — callbacks: init, fitness, crossover, mutation, parent_sel, survivor_sel
+├── ga_methods_t        — callbacks: init, fitness, crossover, mutation, parent_selection, survivor_selection
 ├── ch_config_t         — chromosome length + gene_specs_t[] (type, min, max, step)
-├── ga_population_t     — chromosomes[], new_gen[], fitness_scores[], new_fitness_scores[]
+├── ga_population_t     — contiguous arena: chromosomes[], new_gen[], fitness_scores[], new_fitness_scores[]
 ├── ga_history_t        — per-gen: max[], min[], mean[], std_dev[], mutation_count, best_fitness_index
-├── ga_params_t         — mutation_rate, parent_selection_rate, parent_selection_indices[]
-└── ga_seed_pool_t      — 6 independent SplitMix64 PRNG seeds (INIT, PARENT_SEL, CROSSOVER, …)
+├── ga_params_t         — mutation_rate, parent_selection_rate, parent_selection_size, parent_selection_indices[]
+└── ga_seed_pool_t      — 6 independent SplitMix64 PRNG seeds (INIT, PARENT_SELECTION, CROSSOVER, MUTATION, SURVIVOR_SELECTION, RUN)
 ```
-
----
 
 ## Project Structure
 
-```
+<details>
+<summary>Expand tree project view</summary>
+
+```text
 genetic_algorithm/
-├── include/                    # Public headers
+├── include/                    # Public headers and internal white-box headers
 │   ├── ga_engine.h             # Core engine API (ga_create, ga_init, ga_run, ga_destroy)
-│   ├── chromosome.h            # Chromosome and population types
-│   ├── gene.h                  # Gene types (GENE_BOOL / INT / UINT / DOUBLE)
+│   ├── chromosome.h            # Chromosome configuration (ch_config_t)
+│   ├── gene.h                  # Polymorphic genes (GENE_BOOL / INT / UINT / DOUBLE)
 │   ├── ga_crossover.h          # Crossover operators
 │   ├── ga_mutation.h           # Mutation operators
 │   ├── ga_parent_selection.h   # Parent selection strategies
 │   ├── ga_survivor_selection.h # Survivor selection strategies
-│   ├── ga_init.h               # Population initialisation helpers
-│   ├── ga_error.h              # Error codes
-│   └── prng.h                  # SplitMix64 PRNG
+│   ├── ga_init.h               # Population initialization helpers
+│   ├── ga_utility.h            # Injectable thread-local allocator and helpers
+│   ├── ga_error.h              # X-Macro error codes (ga_status_t)
+│   ├── prng.h                  # SplitMix64 PRNG
+│   └── internals/              # Internal headers exposed for unit testing
 ├── src/                        # Engine implementation
 ├── examples/
-│   ├── knapsack/knapsack.c     # 0/1 Knapsack (24 items)
-│   ├── tsp/tsp.c               # TSP (12 cities)
-│   └── heterogeneous/
-│       ├── heterogeneous.c     # HPO with 9 mixed-type genes
-│       └── plot.py             # 4-phase storytelling visualisation
+│   ├── knapsack/               # 0/1 Knapsack (24 items) + output/
+│   ├── tsp/                    # TSP (12 cities) + output/ (DOT and PNG tour plots)
+│   ├── heterogeneous/          # HPO (9 mixed-type genes) + output/ (CSVs, plot.py, PNG)
+│   └── genetic_programming/    # LGP symbolic regression + output/ (DAT, plot.sh, PNG, spotlight.md)
 ├── tests/                      # Unity-based unit tests
-├── docs/images/                # README assets (safe from make clean)
+├── docs/                       # Doxygen pages and generated HTML documentation
+├── Doxyfile                    # Doxygen configuration
 └── Makefile
 ```
+</details>
 
----
 
-## Prerequisites & Quick Start
+## Prerequisites and Quick Start
+
+The core build and test workflow requires GCC, Make and `lcov`. The remaining tools are only used by the example visualization scripts.
 
 ```bash
-# Dependencies
-sudo apt install gcc make lcov python3-matplotlib python3-numpy
+# Core build and test dependencies (Debian/Ubuntu)
+sudo apt install gcc make lcov
 
-# Clone & build everything
+# Optional visualization dependencies
+sudo apt install graphviz gnuplot python3-matplotlib python3-numpy
+
+# Clone the repository (replace <repo-url> with the repository URL)
 git clone <repo-url>
 cd genetic_algorithm
-make           # builds all examples and runs tests
 
-# Run individual examples
+# Build the engine and run the unit tests
+make test
+
+# Run the examples
 make run-knapsack
 make run-tsp
 make run-heterogeneous
+make run-gp
 ```
 
----
+Each example writes its results under `examples/<name>/output/`.
 
 ## API Walkthrough
 
-A minimal end-to-end usage of the engine:
+The following fragment shows the main steps to configure and run the engine. It is a structural example, not a standalone program: problem-specific callbacks and context structures (`my_fitness_fn`, `my_problem`, `parent_ctx`, and so on) are defined by the application. See the headers and the example applications for exact signatures.
 
 ```c
 #include "ga_engine.h"
@@ -131,339 +155,375 @@ A minimal end-to-end usage of the engine:
 #include "ga_survivor_selection.h"
 #include "ga_init.h"
 
-// 1. Describe the chromosome: 4 boolean genes
-gene_spec_t specs[] = { GENE_BOOL, GENE_BOOL, GENE_BOOL, GENE_BOOL };
-ch_config_t ch_cfg  = { .length = 4, .gene_specs = specs };
+/* 1. Describe the chromosome: four boolean genes. */
+gene_specs_t specs[] = { GENE_BOOL, GENE_BOOL, GENE_BOOL, GENE_BOOL };
+ch_config_t ch_cfg = { .length = 4, .specs = specs };
 
-// 2. Wire up callbacks
+/* 2. Configure operator callbacks. */
 ga_methods_t methods = {
-    .init             = init_random,
-    .fitness          = my_fitness_fn,
-    .crossover        = ga_crossover_single_point,
-    .mutation         = ga_mutation_urr,
-    .parent_selection = ga_parent_selection_tournament_3,
+    .init               = init_random,
+    .fitness            = my_fitness_fn,
+    .crossover          = ga_crossover_single_point,
+    .mutation           = ga_mutation_urr,
+    .parent_selection   = ga_parent_selection_tournament_3,
     .survivor_selection = ga_survivor_selection_tournament,
 };
 
-// 3. Create engine
-ga_t *ga = ga_create(&ch_cfg, &methods, /*pop=*/100, /*history=*/50, seeds);
-
-// 4. Set parameters
+/* 3. Configure parameters and PRNG seeds. */
 ga_params_t params = { .mutation_rate = 0.05, .parent_selection_rate = 0.5 };
-ga_init(ga, &params, &my_problem);
+ga_seed_t seeds[GA_SEED_COUNT] = { 1, 2, 3, 4, 5, 6 };
+ga_seed_pool_t seed_pool = { .capacity = GA_SEED_COUNT, .seeds = seeds };
 
-// 5. Build & run the pipeline
-ga_pipeline_t pipeline[] = {
-    { ga_parent_selection,   &parent_ctx   },
-    { ga_crossover,          &crossover_ctx },
-    { ga_mutation,           &mutation_ctx  },
-    { ga_survivor_selection, &survivor_ctx  },
-    { ga_fitness,            &my_problem    },
+/* 4. Create and initialize the engine (check the returned status in application code). */
+ga_t *ga = NULL;
+ga_create(/* population_size */ 100, &methods, &ch_cfg, &params, &seed_pool, &ga);
+
+ga_init_ctx_t init_ctx = {
+    .seed_ptr  = &ga->seed_pool.seeds[GA_SEED_INIT],
+    .user_data = &my_problem
 };
-ga_run(ga, pipeline, 5, /*generations=*/100, NULL);
+ga_init(ga, &init_ctx);
 
-// 6. Read best result
-int best = ga->history->best_fitness_index[ga->history->current_gen - 1];
-double score = ga->population->fitness_scores[best];
+/* 5. Build and run the pipeline for 100 generations. */
+ga_pipeline_t pipeline[] = {
+    { ga_parent_selection,   &parent_ctx },
+    { ga_crossover,          &crossover_ctx },
+    { ga_mutation,           &mutation_ctx },
+    { ga_survivor_selection, &survivor_ctx },
+    { ga_fitness,            &my_problem },
+};
+ga_run(ga, pipeline, 5, /* generations */ 100, NULL);
 
-// 7. Cleanup
+/* 6. Read the best result and release resources. */
+size_t best  = ga->history.best_fitness_index;
+double score = ga->pop.fitness_scores[best];
+
 ga_destroy(ga);
 ```
 
----
-
 ## Gene Types
 
-Genes are declared with an X-macro (`TYPE_DEFINITION_PARAM`) and accessed through a tagged union:
+Genes are declared through an X-Macro (`PRNG_TYPE_DEFINITION_PARAM`) and accessed through the `gene_t` tagged union and `gene_specs_t` descriptors.
 
-| Macro | C type | Union field | printf |
+| Macro | C type | Union field | `printf` format |
 |---|---|---|---|
-| `GENE_BOOL` | `bool` | `.val_b` | `%d` |
-| `GENE_INT(min, max)` | `int64_t` | `.val_i` | `%ld` |
-| `GENE_UINT(min, max)` | `uint64_t` | `.val_u` | `%lu` |
+| `GENE_BOOL` | `bool` | `.val_b` | `%d` (after conversion to `int`) |
+| `GENE_INT(min, max)` | `int64_t` | `.val_i64` | `PRId64` |
+| `GENE_UINT(min, max)` | `uint64_t` | `.val_u64` | `PRIu64` |
 | `GENE_DOUBLE(min, max)` | `double` | `.val_d` | `%f` |
 
-Defining a heterogeneous chromosome with 9 genes:
+For portable printing of 64-bit integers, include `<inttypes.h>` and use the `PRId64` and `PRIu64` macros.
+
+A heterogeneous chromosome with nine genes of mixed type (the one used in the HPO example):
 
 ```c
-gene_spec_t specs[] = {
-    GENE_BOOL,                          // use_standardization
-    GENE_BOOL,                          // use_momentum
-    GENE_INT(-4, 0),                    // lr_exponent
-    GENE_UINT(1, 6),                    // poly_degree
-    GENE_UINT(2, 64),                   // batch_size
-    GENE_UINT(10, 100),                 // epochs
-    GENE_DOUBLE(0.1, 1.0),              // lr_mantissa
-    GENE_DOUBLE(0.0, 0.1),              // l2_lambda
-    GENE_DOUBLE(0.0, 0.999),            // momentum_beta
+gene_specs_t specs[] = {
+    GENE_BOOL,                // use_standardization
+    GENE_BOOL,                // use_momentum
+    GENE_INT(-6, 0),          // lr_exponent
+    GENE_UINT(1, 6),          // poly_degree
+    GENE_UINT(4, 32),         // batch_size
+    GENE_UINT(5, 180),        // epochs
+    GENE_DOUBLE(0.1, 0.99),   // lr_mantissa
+    GENE_DOUBLE(0.0, 2.0),    // l2_lambda
+    GENE_DOUBLE(0.1, 0.95),   // momentum_beta
 };
 ```
 
----
-
 ## Available Operators
 
-### Initialisation
-| Function | Description |
-|---|---|
-| `init_random` | Uniform random init for all gene types |
-| `init_permutation` | Permutation init for TSP-style problems |
+<details>
+<summary>Expand the built-in operators and PRNG primitives</summary>
 
-### Crossover
-| Function | Description |
-|---|---|
-| `ga_crossover_single_point` | Classic single-point crossover |
-| `ga_crossover_single_point_uniform_random` | Single-point with random cut per gene |
-| `ga_crossover_double_point` | Two-point crossover |
-| `ga_crossover_triple_point` | Three-point crossover |
-| `ga_crossover_permutation` | Order Crossover OX1 (for TSP) |
+### Initialization (`ga_init.h`)
 
-### Mutation
 | Function | Description |
 |---|---|
-| `ga_mutation_urr` | Uniform random reset — replaces gene with new random value |
-| `ga_mutation_permutation` | Swap two random loci |
-| `ga_mutation_inversion` | Invert a random sub-sequence |
+| `init_random` | Uniform random initialization across all gene types |
+| `init_permutation` | Fisher–Yates permutation initialization for ordering and TSP problems |
 
-### Parent Selection
-| Function | Description |
-|---|---|
-| `ga_parent_selection_tournament_2` | Binary tournament |
-| `ga_parent_selection_tournament_3` | Tournament of 3 |
-| `ga_parent_selection_tournament_4` | Tournament of 4 |
+### Crossover (`ga_crossover.h`)
 
-### Survivor Selection
 | Function | Description |
 |---|---|
-| `ga_survivor_selection_random` | Random replacement |
-| `ga_survivor_selection_tournament` | Tournament replacement with elitism |
+| `ga_crossover_single_point` | Deterministic midpoint single-point crossover |
+| `ga_crossover_single_point_uniform_random` | Single-point crossover with a uniformly sampled cut index |
+| `ga_crossover_double_point` | Deterministic two-point crossover (`length/3`, `2·length/3`) |
+| `ga_crossover_triple_point` | Deterministic three-point crossover (`length/4`, `2·length/4`, `3·length/4`) |
+| `ga_crossover_permutation` | Order Crossover (OX1), preserving permutation invariants |
 
-### PRNG (SplitMix64)
+### Mutation (`ga_mutation.h`)
+
 | Function | Description |
 |---|---|
-| `prng_range_uint64(s, lo, hi)` | Uniform integer in `[lo, hi)` |
-| `prng_range_double(s, lo, hi)` | Uniform double in `[lo, hi)` |
-| `prng_range_int64(s, lo, hi)` | Uniform signed integer |
-| `prng_next_gaussian_std(s)` | Standard normal N(0,1) |
-| `prng_gaussian_range(s, mu, sigma)` | Gaussian with given mean & std |
+| `ga_mutation_urr` | Uniform random resetting: re-samples selected alleles within their bounds |
+| `ga_mutation_permutation` | Swap mutation between random loci |
+| `ga_mutation_inversion` | Reverses a subsequence between two random indices |
+
+### Parent Selection (`ga_parent_selection.h`)
+
+| Function | Description |
+|---|---|
+| `ga_parent_selection_tournament_2` | Two-way tournament without replacement |
+| `ga_parent_selection_tournament_3` | Three-way tournament without replacement |
+| `ga_parent_selection_tournament_4` | Four-way tournament without replacement |
+
+### Survivor Selection (`ga_survivor_selection.h`)
+
+| Function | Description |
+|---|---|
+| `ga_survivor_selection_random` | Uniform random survivor fill with elitism |
+| `ga_survivor_selection_tournament` | Three-way tournament survivor fill with elitism |
+
+### PRNG (`prng.h`, SplitMix64)
+
+| Function | Description |
+|---|---|
+| `prng_range_u64(s, min, max)` | Uniform `uint64_t` in `[min, max]` |
+| `prng_range_i64(s, min, max)` | Uniform `int64_t` in `[min, max]` |
+| `prng_range_d(s, min, max)` | Uniform `double` in `[min, max]` |
+| `prng_next_gaussian_std(s)` | Standard normal `N(0, 1)` via Box–Muller |
+| `prng_gaussian_range(s, min, max)` | Two-sigma clipped Gaussian in `[min, max]` |
+
+</details>
 
 ---
 
 ## Examples
 
+The results below describe the included example runs. They are not general claims about the performance of genetic algorithms. Timings are wall-clock measurements of a single run and should be read as indicative only.
+
 ### Example 1 — 0/1 Knapsack
 
-**Problem:** Select items from a catalogue of **24 objects** (varying weights and values) to maximise total value without exceeding a capacity of **15 kg**.
+**Problem:** select items from a catalogue of 24 objects with different weights and values, maximizing total value without exceeding a capacity of 15.0 kg.
+**Encoding:** binary vector of length 24 (`GENE_BOOL`).
 
-**Chromosome encoding:** Binary vector of length 24 (`GENE_BOOL`). Each bit represents whether item `i` is packed.
-
-**Configuration:**
-```c
-.crossover          = ga_crossover_single_point
-.mutation           = ga_mutation_urr
-.parent_selection   = ga_parent_selection_tournament_3
-.survivor_selection = ga_survivor_selection_tournament
-.population_size    = 500
-.generations        = 10
-.mutation_rate      = 0.01
-.parent_selection_rate = 0.50
-```
-
-**Benchmark results (Intel i7, single thread):**
-
-| Method | Best Value | Time |
+| Method | Best value | Weight |
 |---|---|---|
-| Brute Force (2²⁴ combos) | **50.00** (weight 15/15) | ~1 250 ms |
-| Genetic Algorithm | **48–49** | **~7 ms** |
+| Exhaustive search (2²⁴ = 16,777,216 states) | 50.00 | 15.00 / 15.00 |
+| Genetic algorithm (population 500, 10 generations) | 50.00 | 15.00 / 15.00 |
 
-> [!TIP]
-> The GA finds a near-optimal solution in **~180× less time** than exhaustive search, in just 10 generations.
+The genetic algorithm reaches the same objective value as the exhaustive-search reference. The two methods return different item selections with equal value, so the optimum is not unique for this instance.
 
 ```bash
 make run-knapsack
 ```
 
 <details>
-<summary>Sample output</summary>
+<summary>Sample output (<code>examples/knapsack/output/knapsack.out</code>)</summary>
 
-```
+```text
 ========================================
          GENETIC ALGORITHM INFO
 ========================================
-Current Generation      : 10
-History Capacity        : 10
-Population Size         : 500
-Chromosome Length       : 24
-Mutation Rate           : 0.0100
-Parent Selection Size   : 250
-Total Mutations         : 656
+Current Generation    : 10
+Population Size      : 500
+Chromosome Length    : 24
+Mutation Rate        : 0.0100
+Parent Selection Size: 250
+Total Mutations      : 595
 ----------------------------------------
 FITNESS STATISTICS (Generation 10):
-  Mean Fitness          : 44.2080
-  Std. Deviation        : 7.9592
-  Min Fitness           : -9.0000
-  Max Fitness           : 49.0000
-  Best Fitness Val   : 49.0000 (at individual index 27)
+  Mean Fitness       : 42.8680
+  Std. Deviation     : 9.2279
+  Min Fitness        : -29.0000
+  Max Fitness        : 50.0000
+  Best Fitness Val   : 50.0000 (at individual index 4)
 ========================================
 
-=== Knapsack results (object: 24, capacity: 15.0) ===
-GA total time   : 9.65 ms (create + init + run + destroy)
-GA run time     : 6.69 ms
-Brute Force     : 1234.11 ms
-Brute force val : 50.0000 (peso: 15.00 / 15.00)
+  GA value         : 50.0000  (Selected items: 0 1 9 12 16 17 20)
+  BF value         : 50.0000  (Selected items: 1 2 4 9 12 17)
+  GA / BF          : 100.00 %
 ```
+
 </details>
 
 ---
 
-### Example 2 — Travelling Salesman Problem
+### Example 2 — Travelling Salesman Problem (TSP)
 
-**Problem:** Find the shortest round-trip tour through **12 cities** using a precomputed symmetric distance matrix.
+**Problem:** find the shortest round-trip tour through 12 cities using a precomputed symmetric distance matrix.
+**Encoding:** permutation of 11 `GENE_UINT` city indices, with city `0` fixed as the start. Operators: `init_permutation`, Order Crossover (`ga_crossover_permutation`) and `ga_mutation_inversion`.
 
-**Chromosome encoding:** Permutation of `uint64` indices of length 11 (city 0 is fixed as start). Uses `init_permutation` and the OX1 crossover (`ga_crossover_permutation`).
+| Method | Best tour distance |
+|---|---|
+| Brute Force  | 123.00 |
+| Genetic algorithm (population 200, 100 generations) | 123.00 (gap +0.00%) |
 
-**Configuration:**
-```c
-.init               = init_permutation
-.crossover          = ga_crossover_permutation   // OX1
-.mutation           = ga_mutation_inversion
-.population_size    = 200
-.generations        = 50
-.mutation_rate      = 0.15
-.parent_selection_rate = 0.50
-```
+Branch-and-bound is an exact method, so 123.00 is the optimal distance for this instance, and the genetic algorithm reaches it. The two tours differ in city order but have the same length.
 
-**Benchmark results:**
+![TSP: GA and reference tour comparison](examples/tsp/output/tsp_solution.png)
 
-| Method | Best Tour Distance | Time |
-|---|---|---|
-| Brute Force (11! = 5 365 tours evaluated) | **123.00** | ~341 ms |
-| Genetic Algorithm | **123.00** | **~8 ms** |
-
-> [!TIP]
-> The GA finds the **provably optimal tour** in under 8 ms — **~43× faster** than brute force.
+| GA tour (123.00) | BF tour (123.00) |
 
 ```bash
 make run-tsp
+./examples/tsp/output/plot.sh   # render Graphviz .dot tours to PNG
 ```
 
 <details>
-<summary>Sample output</summary>
+<summary>Sample output (<code>examples/tsp/output/tsp.out</code>)</summary>
 
-```
-========================================
-         GENETIC ALGORITHM INFO
-========================================
-Current Generation      : 50
-History Capacity        : 50
-Population Size         : 200
-Chromosome Length       : 11
-Mutation Rate           : 0.1500
-Parent Selection Size   : 100
-Total Mutations         : 659
-----------------------------------------
-FITNESS STATISTICS (Generation 50):
-  Mean Fitness          : -124.3400
-  Std. Deviation        : 4.8667
-  Min Fitness           : -156.0000
-  Max Fitness           : -123.0000
-  Best Fitness Val   : -123.0000 (at individual index 0)
-========================================
+```text
+  GA BEST INDIVIDUAL
+  Tour     : 0 -> 1 -> 2 -> 3 -> 4 -> 5 -> 11 -> 8 -> 7 -> 10 -> 9 -> 6 -> 0
+  Total distance   : 123.0000
 
-=== TSP results (city: 12, chromosome length: 11) ===
-GA total time : 8.78 ms (create + init + run + destroy)
-GA run time     : 7.73 ms
-Brute Force     : 341.23 ms (tour valutati: 5365)
-Opt             : 123.0000
+  BRUTE FORCE BEST
+  Tour     : 0 -> 1 -> 2 -> 3 -> 4 -> 5 -> 7 -> 8 -> 11 -> 10 -> 9 -> 6 -> 0
+  Total distance   : 123.0000  (5365 tours evaluated)
+
+  GA gap vs BF     : +0.00 %
 ```
+
 </details>
 
 ---
 
-### Example 3 — Heterogeneous Hyperparameter Optimization
+### Example 3 — Heterogeneous Hyperparameter Optimization (HPO)
 
-**Problem:** Automatically tune the hyperparameters of a **polynomial regression** model trained on noisy data sampled from a 5th-degree polynomial. Nine genes of four different types are co-evolved simultaneously.
-
-**Chromosome (9 genes, 4 types):**
+**Problem:** optimize nine hyperparameters, covering all four gene types, to train a polynomial regression model on noisy data sampled from a fifth-degree polynomial.
 
 | # | Gene | Type | Range | Description |
 |---|---|---|---|---|
-| 0 | `use_standardization` | `GENE_BOOL` | {false, true} | Standardize features |
-| 1 | `use_momentum` | `GENE_BOOL` | {false, true} | Enable SGD momentum |
-| 2 | `lr_exponent` | `GENE_INT` | [-4, 0] | Learning rate exponent |
-| 3 | `poly_degree` | `GENE_UINT` | [1, 6] | Polynomial degree |
-| 4 | `batch_size` | `GENE_UINT` | [2, 64] | Mini-batch size |
-| 5 | `epochs` | `GENE_UINT` | [10, 100] | Training epochs |
-| 6 | `lr_mantissa` | `GENE_DOUBLE` | [0.1, 1.0] | lr = mantissa × 10^exponent |
-| 7 | `l2_lambda` | `GENE_DOUBLE` | [0.0, 0.1] | L2 regularisation strength |
-| 8 | `momentum_beta` | `GENE_DOUBLE` | [0.0, 0.999] | Momentum coefficient |
+| 0 | `use_standardization` | `GENE_BOOL` | `{false, true}` | Standardize features |
+| 1 | `use_momentum` | `GENE_BOOL` | `{false, true}` | Enable SGD momentum |
+| 2 | `lr_exponent` | `GENE_INT` | `[-6, 0]` | Learning-rate exponent |
+| 3 | `poly_degree` | `GENE_UINT` | `[1, 6]` | Polynomial degree |
+| 4 | `batch_size` | `GENE_UINT` | `[4, 32]` | Mini-batch size |
+| 5 | `epochs` | `GENE_UINT` | `[5, 180]` | Training epochs |
+| 6 | `lr_mantissa` | `GENE_DOUBLE` | `[0.1, 0.99]` | Mantissa of the learning rate |
+| 7 | `l2_lambda` | `GENE_DOUBLE` | `[0.0, 2.0]` | L2 regularization strength |
+| 8 | `momentum_beta` | `GENE_DOUBLE` | `[0.1, 0.95]` | Momentum coefficient |
 
-**Configuration:**
-```c
-.crossover             = ga_crossover_single_point_uniform_random
-.mutation              = ga_mutation_urr
-.population_size       = 500
-.generations           = 100
-.mutation_rate         = 0.22
-.parent_selection_rate = 0.65
-```
+The effective learning rate is
 
-#### 4-Phase Storytelling
+$$\text{lr} = \text{mantissa} \times 10^{\text{exponent}}$$
 
-The example exports a snapshot of the best chromosome at **4 checkpoints** (generations 1, 4, 15, 100), showing how the discovered hyperparameters progressively improve the fitted polynomial:
+#### Evolution across four checkpoints
 
-| Phase | Generation | Poly Degree | Val MSE | Key change |
-|---|---|---|---|---|
-| Baseline | — | 1 (linear) | ~20.4 | No optimisation |
-| Phase 1 | 1 | 3 | ~15.4 | Degree discovered early |
-| Phase 2 | 4 | 2 | ~13.1 | Momentum enabled |
-| Phase 3 | 15 | 3 | ~12.2 | LR tuned |
-| Phase 4 | 100 | 6 | ~6.0 | Full convergence |
+The table reports the best chromosome at generations 1, 20, 60 and 180, together with the baseline configuration.
 
-![HPO Storytelling — 4-phase evolution of polynomial regression fit](docs/images/hpo_storytelling.png)
+| Checkpoint | Generation | Polynomial degree | Train MSE | Validation MSE | Observation |
+|---|---|---|---|---|---|
+| Baseline | — | 1 | 27.534 | 16.987 | Initial configuration |
+| Phase 1 | 1 | 1 | 27.263 | 17.188 | Standardization enabled |
+| Phase 2 | 20 | 6 | 7.763 | 4.890 | Higher-degree polynomial and momentum |
+| Phase 3 | 60 | 6 | 4.584 | 2.338 | Regularization and learning rate adjusted |
+| Phase 4 | 180 | 5 | 2.944 | 0.817 | Degree matching the data-generating polynomial |
 
-> [!NOTE]
-> Each panel shows the dataset (noisy samples), the best-fit polynomial at that generation, and the validation MSE in the legend.
+![HPO: polynomial regression fit across four checkpoints](examples/heterogeneous/output/hpo_storytelling.png)
 
 ```bash
-make run-heterogeneous       # run the GA and export CSV phase snapshots
-python3 examples/heterogeneous/plot.py   # generate docs/images/hpo_storytelling.png
+make run-heterogeneous                          # run the GA and export CSV checkpoints
+python3 examples/heterogeneous/output/plot.py   # generate hpo_storytelling.png
 ```
 
 <details>
-<summary>Sample output — best configuration found</summary>
+<summary>Selected output (<code>examples/heterogeneous/output/heterogeneous.out</code>)</summary>
 
-```
-=== HPO Heterogeneous (genes: 9 [BOOL/INT/UINT/DOUBLE]) ===
-GA tempo totale : 13529 ms (create + init + run + destroy)
-GA solo run     : 13526 ms (fitness score: 82601)
-
+```text
 --- Baseline no opt ---
-  [BOOL]   use_standardization : false
-  [BOOL]   use_momentum        : false
-  [INT]    lr_exponent         : -2
-  [UINT]   poly_degree         : 1
-  [UINT]   batch_size          : 16
-  [UINT]   epochs              : 40
-  [DOUBLE] lr_mantissa         : 0.5000  (eff. lr = 0.005)
-  [DOUBLE] l2_lambda           : 0.0000
-  [DOUBLE] momentum_beta       : 0.0000
-  -> Train MSE                 : 13.284106
-  -> Validation MSE            : 10.740802
+  [BOOL]   use_standardization : false  |  [BOOL] use_momentum : false
+  [UINT]   poly_degree         : 1      |  [DOUBLE] eff. lr     : 0.005
+  -> Train MSE : 27.534431  |  Validation MSE : 16.986947
 
---- Best configuration GA ---
-  [BOOL]   use_standardization : false
+--- Phase 4 (Generations 180) ---
+  [BOOL]   use_standardization : true
   [BOOL]   use_momentum        : true
-  [INT]    lr_exponent         : -2
-  [UINT]   poly_degree         : 2
-  [UINT]   batch_size          : 6
-  [UINT]   epochs              : 20
-  [DOUBLE] lr_mantissa         : 0.1886  (eff. lr = 0.00188579)
-  [DOUBLE] l2_lambda           : 0.0059
-  [DOUBLE] momentum_beta       : 0.9489
-  -> Train MSE                 : 4.315289
-  -> Validation MSE            : 3.562074
+  [INT]    lr_exponent         : -1
+  [UINT]   poly_degree         : 5
+  [UINT]   batch_size          : 16
+  [UINT]   epochs              : 119
+  [DOUBLE] lr_mantissa         : 0.9375 (eff. lr = 0.0937517)
+  [DOUBLE] l2_lambda           : 0.0058
+  [DOUBLE] momentum_beta       : 0.8898
+  -> Train MSE                 : 2.944262
+  -> Validation MSE            : 0.817306
 ```
+
+</details>
+
+---
+
+### Example 4 — Linear Genetic Programming (LGP) Symbolic Regression
+
+**Problem:** evolve a linear register-machine program that approximates the damped oscillation
+
+$$f_{\text{target}}(x) = 10 \cdot \sin(x) \cdot e^{-0.5x}, \qquad x \in [0, 4\pi]$$
+
+This example is the most demanding test of the heterogeneous chromosome: the meaning of each instruction gene depends on the others, so the genes are strongly interdependent. It uses only the engine's generic operators, with no LGP-specific crossover or mutation: `init_random`, three-way tournament parent selection, `ga_crossover_single_point`, `ga_mutation_urr` (mutation rate 0.015), three-way tournament survivor selection, parent selection rate 0.5.
+
+**Chromosome encoding (86 genes):**
+
+- 6 `GENE_DOUBLE` constants, each in `[-20, 20]`, loaded into `r[1]` to `r[6]`.
+- 20 instructions of 4 `GENE_UINT` genes each, `[opcode, dest, src1, src2]`, executed in order on 11 registers:
+  - `r[0]`: input `x`;
+  - `r[1..6]`: constants (read-only);
+  - `r[7..10]`: temporary registers, reset to 0 before each evaluation. The program output is `r[7]`.
+- Instruction set: `{ADD, SUB, MUL, DIV, SIN, COS, EXP, LOG, POW, SQRT}`. Unary operations (`SIN`, `COS`, `EXP`, `LOG`, `SQRT`) ignore `src2`.
+
+The gene bounds make every individual a valid program: `opcode` is in `[0, 9]`, `dest` in `[7, 10]` (only temporaries can be written) and `src1`, `src2` in `[0, 10]` (any register can be read). Operations are protected so that every program is numerically defined: `DIV` returns 0 for a zero divisor, `LOG` and `POW` return 0 for a non-positive first argument, `SQRT` returns 0 for a negative one, `EXP` clamps its argument at 50, and any non-finite result is replaced by 0.
+
+Fitness is `1 / (1 + RMSE)`, computed over 150 equally spaced samples of `x` in `[0, 4π]`.
+
+![LGP symbolic regression: evolved curve and target function](examples/genetic_programming/output/gp_results_20261208_114104.png)
+
+![LGP symbolic regression: evolved curve and target function](examples/genetic_programming/output/gp_results_20261207_191338.png)
+
+In the included run (population 5,000, 1,000 generations) the best individual reaches fitness `1.0000`, with RMSE and MAE both displayed as `0.000000` over the 150 sample points. These values reflect the precision of the printed output.
+
+#### Evolved expression
+
+The repository includes an algebraic analysis of the evolved program in [`spotlight.md`](examples/genetic_programming/output/spotlight.md). The reduced expression reported there is
+
+$$f_{\text{LGP}}(x) = 10.0004 \cdot \frac{\sin(x)}{\sqrt{\cos(e^{-7.8638}) \cdot e^x} + K \cdot \sqrt{\cos(e^{-7.8638}) \cdot e^x}}$$
+
+with
+
+$$K = \left(e^{-10.2311}\right)^{\left(\cos(e^{-7.8638})\right)^{7.8129}} \approx 3.603 \times 10^{-5}$$
+
+The simplification follows three observations:
+
+1. $\cos(e^{-7.8638}) \approx \cos(0.00038) \approx 1$.
+2. The register bank contains no $-0.5$ constant. The program obtains the factor $e^{-0.5x}$ as $1/\sqrt{e^x}$, placing the square root in the denominator.
+3. The small term $K$ rescales the amplitude: $10.0004 / (1 + K) \approx 10.00004$. The constants are printed with four decimals, so the last digits of this figure are approximate.
+
+Hence
+
+$$f_{\text{LGP}}(x) \approx 10.00004 \cdot \sin(x) \cdot e^{-0.5x}$$
+
+```bash
+make run-gp                                      # run LGP and export the .dat file
+./examples/genetic_programming/output/plot.sh    # render the gnuplot comparison PNG
+```
+
+<details>
+<summary>Selected output (<code>examples/genetic_programming/output/gp.out</code>)</summary>
+
+```text
+========================================
+         GENETIC ALGORITHM INFO
+========================================
+Current Generation    : 1000
+Population Size      : 5000
+Chromosome Length    : 86
+Mutation Rate        : 0.0150
+Parent Selection Size: 2500
+Total Mutations      : 3227264
+----------------------------------------
+FITNESS STATISTICS (Generation 1000):
+  Mean Fitness       : 0.8456
+  Std. Deviation     : 0.3007
+  Max Fitness        : 1.0000
+  Best Fitness Val   : 1.0000 (at individual index 0)
+========================================
+
+Comparison exported to 'examples/genetic_programming/output/gp_results_20261207_191338.dat' (150 samples)
+  -> Final RMSE: 0.000000
+  -> Final MAE : 0.000000
+```
+
 </details>
 
 ---
@@ -472,44 +532,50 @@ GA solo run     : 13526 ms (fitness score: 82601)
 
 | Target | Description |
 |---|---|
-| `make` | Build all examples + run tests |
-| `make knapsack` | Compile the Knapsack example |
-| `make run-knapsack` | Compile & run the Knapsack example |
-| `make tsp` | Compile the TSP example |
-| `make run-tsp` | Compile & run the TSP example |
-| `make heterogeneous` | Compile the HPO example |
-| `make run-heterogeneous` | Compile & run the HPO example |
-| `make test` | Build & run Unity unit tests |
-| `make coverage` | Run tests with lcov and generate HTML report |
-| `make format` | Auto-format all C sources with `clang-format` |
-| `make clean` | Remove build artefacts (binaries, objects, CSVs, PNGs) |
+| `make` | Build the core library / main target |
+| `make knapsack` / `make run-knapsack` | Compile / run the 0/1 Knapsack example |
+| `make tsp` / `make run-tsp` | Compile / run the TSP example |
+| `make heterogeneous` / `make run-heterogeneous` | Compile / run the HPO example |
+| `make gp` / `make run-gp` | Compile / run the Linear Genetic Programming example |
+| `make test` | Build and run the Unity unit tests |
+| `make coverage` | Run the tests with `lcov` and generate the HTML coverage report |
+| `make tidy` | Run `clang-tidy` static analysis |
+| `make format` | Format C sources with `clang-format` (Google style) |
+| `make clean` | Remove build artifacts |
 
----
+## Testing and Code Coverage
 
-## Testing
-
-The test suite uses the [Unity](https://github.com/ThrowTheSwitch/Unity) framework (included as a submodule):
+The test suite uses the [Unity](https://github.com/ThrowTheSwitch/Unity) framework, included under `tests/unity/`. It covers the PRNG, gene operations, crossover, mutation, parent selection, survivor selection, utilities and allocator, error handling, and the engine lifecycle.
 
 ```bash
 make test
+make coverage   # generates coverage_report/html/index.html
 ```
 
-Tests cover the PRNG, gene operations, crossover operators, mutation operators, parent selection, and engine lifecycle.
+Compilation targets use AddressSanitizer and UndefinedBehaviorSanitizer (`-fsanitize=address -fsanitize=undefined`) to help detect memory errors and undefined behavior at runtime.
 
----
+## Scope and Limitations
 
-## Code Coverage
-
-```bash
-make coverage
-# Opens coverage report at coverage/index.html
-```
-
-The build is instrumented with `-fsanitize=address -fsanitize=undefined` on every compilation, catching memory errors and undefined behaviour at runtime.
-
----
+- Results come from single runs of the included configurations. No multi-seed statistical analysis is reported.
+- Timings are indicative, from a single run on one machine.
+- The Knapsack and TSP instances are small enough to be solved exactly, which is what makes the reference comparison possible. The engine has not been benchmarked against other libraries or on large instances.
+- In the LGP example, fitness and the reported RMSE and MAE use the same 150 sample points; no held-out set is used.
+- The LGP example covers one target function. It demonstrates that the heterogeneous chromosome can represent and evolve programs, not general symbolic-regression performance.
 
 ## License
 
-This project is licensed under the **GNU General Public License v3.0**.  
-See [LICENSE](LICENSE) for details.
+This project is licensed under the **GNU General Public License v3.0**. See [`LICENSE`](LICENSE) for details.
+
+## References
+
+Resources consulted during development, listed to identify the material used rather than to imply a broader literature review.
+
+- **[1] GeeksforGeeks**, "Genetic Algorithms," Feb. 10, 2026. [Online]. Available: https://geeksforgeeks.org. Core GA workflow, selection, crossover and mutation operators.
+- **[2] Wikipedia contributors**, "Genetic algorithm," *Wikipedia, The Free Encyclopedia*. [Online]. Available: https://en.wikipedia.org/wiki/Genetic_algorithm. Genetic algorithm concepts and chromosome encoding.
+- **[3] Wikipedia contributors**, "Tournament selection," *Wikipedia, The Free Encyclopedia*. [Online]. Available: https://en.wikipedia.org/wiki/Tournament_selection. k-tournament selection.
+- **[4] Wikipedia contributors**, "Crossover (evolutionary algorithm)," *Wikipedia, The Free Encyclopedia*. [Online]. Available: https://en.wikipedia.org/wiki/Crossover_(evolutionary_algorithm). Single-point, uniform and Order Crossover (OX1).
+- **[5] Wikipedia contributors**, "Mutation (evolutionary algorithm)," *Wikipedia, The Free Encyclopedia*. [Online]. Available: https://en.wikipedia.org/wiki/Mutation_(evolutionary_algorithm). Uniform random reset and permutation mutation.
+- **[6] Wikipedia contributors**, "Fisher–Yates shuffle," *Wikipedia, The Free Encyclopedia*. [Online]. Available: https://en.wikipedia.org/wiki/Fisher%E2%80%93Yates_shuffle. Unbiased in-place shuffling.
+- **[7] Wikipedia contributors**, "Box–Muller transform," *Wikipedia, The Free Encyclopedia*. [Online]. Available: https://en.wikipedia.org/wiki/Box%E2%80%93Muller_transform. Standard normal sampling in `prng_next_gaussian_std`.
+- **[8] Sebastiano Vigna**, "SplitMix64 C Reference Implementation," Rosetta Code. [Online]. Available: https://rosettacode.org/wiki/Pseudo-random_numbers/Splitmix64. Reference for `prng_split_mix_64`.
+- **[9] Software Engineering Institute (SEI)**, "SEI CERT C Coding Standard," Carnegie Mellon University. [Online]. Available: https://cmu-sei.github.io/secure-coding-standards/sei-cert-c-coding-standard/. Secure C coding rules relevant to the `clang-tidy` workflow.

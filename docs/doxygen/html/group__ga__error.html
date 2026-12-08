@@ -71,10 +71,10 @@ $(function() {
 
 <div class="header">
   <div class="summary">
+<a href="#files">Files</a> &#124;
 <a href="#define-members">Macros</a> &#124;
 <a href="#enum-members">Enumerations</a> &#124;
-<a href="#func-members">Functions</a> &#124;
-<a href="#var-members">Variables</a>  </div>
+<a href="#func-members">Functions</a>  </div>
   <div class="headertitle"><div class="title">Error Handling</div></div>
 </div><!--header-->
 <div class="contents">
@@ -82,6 +82,12 @@ $(function() {
 <p>Centralized GA status codes and human-readable error message lookup.  
 <a href="#details">More...</a></p>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="files" name="files"></a>
+Files</h2></td></tr>
+<tr class="memitem:ga__error_8c" id="r_ga__error_8c"><td class="memItemLeft" align="right" valign="top">file &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="ga__error_8c.html">ga_error.c</a></td></tr>
+<tr class="memdesc:ga__error_8c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Implementation of centralized error handling and string conversion for the GA engine. <br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="define-members" name="define-members"></a>
 Macros</h2></td></tr>
 <tr class="memitem:gab564d835a6d19d4539ad1a47ef1d8d11" id="r_gab564d835a6d19d4539ad1a47ef1d8d11"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__error.html#gab564d835a6d19d4539ad1a47ef1d8d11">GA_ERROR_LIST</a></td></tr>
@@ -90,7 +96,19 @@ Macros</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="enum-members" name="enum-members"></a>
 Enumerations</h2></td></tr>
-<tr class="memitem:gab84bc631a5ab2dbaf927deefeef2e648" id="r_gab84bc631a5ab2dbaf927deefeef2e648"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a> { <a class="el" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a3c575b96a7f38411fe734ea3f4bd30fc">GA_ERROR_COUNT</a>
+<tr class="memitem:gab84bc631a5ab2dbaf927deefeef2e648" id="r_gab84bc631a5ab2dbaf927deefeef2e648"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a> { <br />
+&#160;&#160;<a class="el" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a767d7859657abbc2cb553bfa4a847ba5">GA_OK</a>
+, <a class="el" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a9fe96770c26738dfc4ffec4f0038a065">GA_ERR_NULL_POINTER</a>
+, <a class="el" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648adef9c65e03152fc5ebd65bc0c2ca54b2">GA_ERR_ALLOCATION_FAILED</a>
+, <a class="el" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a1de1c29601f5c091f3ed3f4d4f7b54c4">GA_ERR_INVALID_PARAM</a>
+, <br />
+&#160;&#160;<a class="el" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a500cd20ddd687c54483b90149eaaa3b0">GA_ERR_OUT_OF_BOUNDS</a>
+, <a class="el" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a7e7732cc42873174946b2bb8a5c747fa">GA_ERR_PIPELINE_FAILED</a>
+, <a class="el" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648aadc375cf8e29f6b377a3b97de547cb62">GA_ERR_OVERFLOW</a>
+, <a class="el" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a5d88acbcae914f049fdfbb513eabf751">GA_ERR_UNKNOW</a>
+, <br />
+&#160;&#160;<a class="el" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a3c575b96a7f38411fe734ea3f4bd30fc">GA_ERROR_COUNT</a>
+<br />
  }</td></tr>
 <tr class="memdesc:gab84bc631a5ab2dbaf927deefeef2e648"><td class="mdescLeft">&#160;</td><td class="mdescRight">Status and error codes returned by GA engine and operator functions.  <a href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">More...</a><br /></td></tr>
 <tr class="separator:gab84bc631a5ab2dbaf927deefeef2e648"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -100,35 +118,22 @@ Functions</h2></td></tr>
 <tr class="memitem:gab3c0b4b98a074ade4f11ec09999aed56" id="r_gab3c0b4b98a074ade4f11ec09999aed56"><td class="memItemLeft" align="right" valign="top">const char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__error.html#gab3c0b4b98a074ade4f11ec09999aed56">ga_strerror</a> (<a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a> status)</td></tr>
 <tr class="memdesc:gab3c0b4b98a074ade4f11ec09999aed56"><td class="mdescLeft">&#160;</td><td class="mdescRight">Converts a <code>ga_status_t</code> status code into a human-readable message string.  <br /></td></tr>
 <tr class="separator:gab3c0b4b98a074ade4f11ec09999aed56"><td class="memSeparator" colspan="2">&#160;</td></tr>
-</table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="var-members" name="var-members"></a>
-Variables</h2></td></tr>
-<tr class="memitem:gaf1b725080258a5afbd0b0323ab438cce" id="r_gaf1b725080258a5afbd0b0323ab438cce"><td class="memItemLeft" align="right" valign="top">static const char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__error.html#gaf1b725080258a5afbd0b0323ab438cce">GA_ERROR_MESSAGES</a> []</td></tr>
-<tr class="memdesc:gaf1b725080258a5afbd0b0323ab438cce"><td class="mdescLeft">&#160;</td><td class="mdescRight">Lookup table of human-readable error messages generated from <code>GA_ERROR_LIST</code>.  <br /></td></tr>
-<tr class="separator:gaf1b725080258a5afbd0b0323ab438cce"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <p>Centralized GA status codes and human-readable error message lookup. </p>
 <p>&mdash; COPYRIGHT &amp; LICENSE &mdash; </p><dl class="section author"><dt>Author</dt><dd>Angelo Fiorillo <a href="#" onclick="location.href='mai'+'lto:'+'ang'+'el'+'ofi'+'or'+'ill'+'o@'+'hot'+'ma'+'il.'+'co'+'m'; return false;">angel<span class="obfuscator">.nosp@m.</span>ofio<span class="obfuscator">.nosp@m.</span>rillo<span class="obfuscator">.nosp@m.</span>@hot<span class="obfuscator">.nosp@m.</span>mail.<span class="obfuscator">.nosp@m.</span>com</a> </dd></dl>
-<dl class="section copyright"><dt>Copyright</dt><dd>2026 Angelo Fiorillo @license GPLv3</dd></dl>
+<dl class="section copyright"><dt>Copyright</dt><dd>2026 Angelo Fiorillo </dd></dl>
+<dl class="section user"><dt>License:</dt><dd>GPLv3</dd></dl>
 <p>&mdash; HISTORY &mdash; </p><dl class="section version"><dt>Version</dt><dd>0.1.0 </dd></dl>
-<dl class="section date"><dt>Date</dt><dd>2026-11-08 @last_modified 2026-11-09 @last_modifier Angelo Fiorillo</dd></dl>
+<dl class="section date"><dt>Date</dt><dd>2026-11-08 </dd></dl>
+<dl class="section user"><dt>Last Modified:</dt><dd>2026-11-09 </dd></dl>
+<dl class="section user"><dt>Last Modifier:</dt><dd>Angelo Fiorillo</dd></dl>
 <p>&mdash; MAIN FEATURES &mdash;</p><ul>
 <li>Centralized error registry using X-Macros (<code>GA_ERROR_LIST</code>).</li>
 <li>Automatic generation of the <code>ga_status_t</code> enum and boundary counting (<code>GA_ERROR_COUNT</code>).</li>
 <li>Standardized string translation interface via <code>ga_strerror</code>.</li>
 </ul>
-<dl class="section note"><dt>Note</dt><dd>Maintain strict synchronization between <code>GA_ERROR_LIST</code> entries and any external implementation maps.</dd></dl>
-<p>&mdash; COPYRIGHT &amp; LICENSE &mdash; </p><dl class="section author"><dt>Author</dt><dd>Angelo Fiorillo <a href="#" onclick="location.href='mai'+'lto:'+'ang'+'el'+'ofi'+'or'+'ill'+'o@'+'hot'+'ma'+'il.'+'co'+'m'; return false;">angel<span class="obfuscator">.nosp@m.</span>ofio<span class="obfuscator">.nosp@m.</span>rillo<span class="obfuscator">.nosp@m.</span>@hot<span class="obfuscator">.nosp@m.</span>mail.<span class="obfuscator">.nosp@m.</span>com</a> </dd></dl>
-<dl class="section copyright"><dt>Copyright</dt><dd>2026 Angelo Fiorillo @license GPLv3</dd></dl>
-<p>&mdash; HISTORY &mdash; </p><dl class="section version"><dt>Version</dt><dd>0.1.0 </dd></dl>
-<dl class="section date"><dt>Date</dt><dd>2026-11-08 @last_modified 2026-11-19 @last_modifier Angelo Fiorillo</dd></dl>
-<p>&mdash; MAIN FEATURES &mdash;</p><ul>
-<li>Automated string generation for error codes via X-Macros.</li>
-<li>Safe bounds checking with a robust fallback for unknown or invalid status codes.</li>
-<li>Decoupled error messaging infrastructure supporting clean diagnostics.</li>
-</ul>
-<dl class="section note"><dt>Note</dt><dd>Requires <code><a class="el" href="ga__error_8h.html" title="Centralized error handling and status code definitions for the GA engine.">ga_error.h</a></code> to be included and properly structured with <code>GA_ERROR_LIST</code>. </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>Maintain strict synchronization between <code>GA_ERROR_LIST</code> entries and any external implementation maps. </dd></dl>
 <h2 class="groupheader">Macro Definition Documentation</h2>
 <a id="gab564d835a6d19d4539ad1a47ef1d8d11" name="gab564d835a6d19d4539ad1a47ef1d8d11"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#gab564d835a6d19d4539ad1a47ef1d8d11">&#9670;&#160;</a></span>GA_ERROR_LIST</h2>
@@ -141,14 +146,23 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<b>Value:</b><div class="fragment"><div class="line">    <a class="code hl_define" href="ga__error_8h.html#a1f09736ce2d0b353925675b9c17f9b58">X</a>(GA_OK,                      <span class="stringliteral">&quot;Success (No error)&quot;</span>) \</div>
-<div class="line">    X(GA_ERR_NULL_POINTER,        <span class="stringliteral">&quot;Null pointer argument encountered&quot;</span>) \</div>
-<div class="line">    X(GA_ERR_ALLOCATION_FAILED,   <span class="stringliteral">&quot;Memory allocation failed&quot;</span>) \</div>
-<div class="line">    X(GA_ERR_INVALID_PARAM,       <span class="stringliteral">&quot;Invalid parameter or configuration&quot;</span>) \</div>
-<div class="line">    X(GA_ERR_OUT_OF_BOUNDS,       <span class="stringliteral">&quot;Index or history capacity out of bounds&quot;</span>) \</div>
-<div class="line">    X(GA_ERR_PIPELINE_FAILED,     <span class="stringliteral">&quot;Pipeline execution failed&quot;</span>) \</div>
-<div class="line">    X(GA_ERR_UNKNOW,              <span class="stringliteral">&quot;Unknown error code&quot;</span>)</div>
-<div class="ttc" id="aga__error_8h_html_a1f09736ce2d0b353925675b9c17f9b58"><div class="ttname"><a href="ga__error_8h.html#a1f09736ce2d0b353925675b9c17f9b58">X</a></div><div class="ttdeci">#define X(code, msg)</div><div class="ttdef"><b>Definition</b> ga_error.h:52</div></div>
+<b>Value:</b><div class="fragment"><div class="line">  <a class="code hl_define" href="ga__error_8h.html#a1f09736ce2d0b353925675b9c17f9b58">X</a>(<a class="code hl_enumvalue" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a767d7859657abbc2cb553bfa4a847ba5">GA_OK</a>, <span class="stringliteral">&quot;Success (No error)&quot;</span>)                                     \</div>
+<div class="line">  X(<a class="code hl_enumvalue" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a9fe96770c26738dfc4ffec4f0038a065">GA_ERR_NULL_POINTER</a>, <span class="stringliteral">&quot;Null pointer argument encountered&quot;</span>)        \</div>
+<div class="line">  X(<a class="code hl_enumvalue" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648adef9c65e03152fc5ebd65bc0c2ca54b2">GA_ERR_ALLOCATION_FAILED</a>, <span class="stringliteral">&quot;Memory allocation failed&quot;</span>)            \</div>
+<div class="line">  X(<a class="code hl_enumvalue" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a1de1c29601f5c091f3ed3f4d4f7b54c4">GA_ERR_INVALID_PARAM</a>, <span class="stringliteral">&quot;Invalid parameter or configuration&quot;</span>)      \</div>
+<div class="line">  X(<a class="code hl_enumvalue" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a500cd20ddd687c54483b90149eaaa3b0">GA_ERR_OUT_OF_BOUNDS</a>, <span class="stringliteral">&quot;Index or history capacity out of bounds&quot;</span>) \</div>
+<div class="line">  X(<a class="code hl_enumvalue" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a7e7732cc42873174946b2bb8a5c747fa">GA_ERR_PIPELINE_FAILED</a>, <span class="stringliteral">&quot;Pipeline execution failed&quot;</span>)             \</div>
+<div class="line">  X(<a class="code hl_enumvalue" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648aadc375cf8e29f6b377a3b97de547cb62">GA_ERR_OVERFLOW</a>, <span class="stringliteral">&quot;Arithmetic or buffer overflow occurred&quot;</span>)       \</div>
+<div class="line">  X(<a class="code hl_enumvalue" href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a5d88acbcae914f049fdfbb513eabf751">GA_ERR_UNKNOW</a>, <span class="stringliteral">&quot;Unknown error code&quot;</span>)</div>
+<div class="ttc" id="aga__error_8h_html_a1f09736ce2d0b353925675b9c17f9b58"><div class="ttname"><a href="ga__error_8h.html#a1f09736ce2d0b353925675b9c17f9b58">X</a></div><div class="ttdeci">#define X(code, msg)</div><div class="ttdef"><b>Definition</b> ga_error.h:58</div></div>
+<div class="ttc" id="agroup__ga__error_html_ggab84bc631a5ab2dbaf927deefeef2e648a1de1c29601f5c091f3ed3f4d4f7b54c4"><div class="ttname"><a href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a1de1c29601f5c091f3ed3f4d4f7b54c4">GA_ERR_INVALID_PARAM</a></div><div class="ttdeci">@ GA_ERR_INVALID_PARAM</div><div class="ttdef"><b>Definition</b> ga_error.h:59</div></div>
+<div class="ttc" id="agroup__ga__error_html_ggab84bc631a5ab2dbaf927deefeef2e648a500cd20ddd687c54483b90149eaaa3b0"><div class="ttname"><a href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a500cd20ddd687c54483b90149eaaa3b0">GA_ERR_OUT_OF_BOUNDS</a></div><div class="ttdeci">@ GA_ERR_OUT_OF_BOUNDS</div><div class="ttdef"><b>Definition</b> ga_error.h:59</div></div>
+<div class="ttc" id="agroup__ga__error_html_ggab84bc631a5ab2dbaf927deefeef2e648a5d88acbcae914f049fdfbb513eabf751"><div class="ttname"><a href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a5d88acbcae914f049fdfbb513eabf751">GA_ERR_UNKNOW</a></div><div class="ttdeci">@ GA_ERR_UNKNOW</div><div class="ttdef"><b>Definition</b> ga_error.h:59</div></div>
+<div class="ttc" id="agroup__ga__error_html_ggab84bc631a5ab2dbaf927deefeef2e648a767d7859657abbc2cb553bfa4a847ba5"><div class="ttname"><a href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a767d7859657abbc2cb553bfa4a847ba5">GA_OK</a></div><div class="ttdeci">@ GA_OK</div><div class="ttdef"><b>Definition</b> ga_error.h:59</div></div>
+<div class="ttc" id="agroup__ga__error_html_ggab84bc631a5ab2dbaf927deefeef2e648a7e7732cc42873174946b2bb8a5c747fa"><div class="ttname"><a href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a7e7732cc42873174946b2bb8a5c747fa">GA_ERR_PIPELINE_FAILED</a></div><div class="ttdeci">@ GA_ERR_PIPELINE_FAILED</div><div class="ttdef"><b>Definition</b> ga_error.h:59</div></div>
+<div class="ttc" id="agroup__ga__error_html_ggab84bc631a5ab2dbaf927deefeef2e648a9fe96770c26738dfc4ffec4f0038a065"><div class="ttname"><a href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648a9fe96770c26738dfc4ffec4f0038a065">GA_ERR_NULL_POINTER</a></div><div class="ttdeci">@ GA_ERR_NULL_POINTER</div><div class="ttdef"><b>Definition</b> ga_error.h:59</div></div>
+<div class="ttc" id="agroup__ga__error_html_ggab84bc631a5ab2dbaf927deefeef2e648aadc375cf8e29f6b377a3b97de547cb62"><div class="ttname"><a href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648aadc375cf8e29f6b377a3b97de547cb62">GA_ERR_OVERFLOW</a></div><div class="ttdeci">@ GA_ERR_OVERFLOW</div><div class="ttdef"><b>Definition</b> ga_error.h:59</div></div>
+<div class="ttc" id="agroup__ga__error_html_ggab84bc631a5ab2dbaf927deefeef2e648adef9c65e03152fc5ebd65bc0c2ca54b2"><div class="ttname"><a href="group__ga__error.html#ggab84bc631a5ab2dbaf927deefeef2e648adef9c65e03152fc5ebd65bc0c2ca54b2">GA_ERR_ALLOCATION_FAILED</a></div><div class="ttdeci">@ GA_ERR_ALLOCATION_FAILED</div><div class="ttdef"><b>Definition</b> ga_error.h:59</div></div>
 </div><!-- fragment -->
 <p>Master X-Macro registry of GA status and error codes paired with human-readable descriptions. </p>
 <p>Format: <code><a class="el" href="ga__error_8h.html#a1f09736ce2d0b353925675b9c17f9b58">X(error_code, message_string)</a></code> </p>
@@ -170,7 +184,15 @@ Variables</h2></td></tr>
 
 <p>Status and error codes returned by GA engine and operator functions. </p>
 <table class="fieldtable">
-<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggab84bc631a5ab2dbaf927deefeef2e648a3c575b96a7f38411fe734ea3f4bd30fc" name="ggab84bc631a5ab2dbaf927deefeef2e648a3c575b96a7f38411fe734ea3f4bd30fc"></a>GA_ERROR_COUNT&#160;</td><td class="fielddoc"><p>Total number of entries in <code>GA_ERROR_LIST</code> (sentinel, not a valid status). </p>
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggab84bc631a5ab2dbaf927deefeef2e648a767d7859657abbc2cb553bfa4a847ba5" name="ggab84bc631a5ab2dbaf927deefeef2e648a767d7859657abbc2cb553bfa4a847ba5"></a>GA_OK&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="ggab84bc631a5ab2dbaf927deefeef2e648a9fe96770c26738dfc4ffec4f0038a065" name="ggab84bc631a5ab2dbaf927deefeef2e648a9fe96770c26738dfc4ffec4f0038a065"></a>GA_ERR_NULL_POINTER&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="ggab84bc631a5ab2dbaf927deefeef2e648adef9c65e03152fc5ebd65bc0c2ca54b2" name="ggab84bc631a5ab2dbaf927deefeef2e648adef9c65e03152fc5ebd65bc0c2ca54b2"></a>GA_ERR_ALLOCATION_FAILED&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="ggab84bc631a5ab2dbaf927deefeef2e648a1de1c29601f5c091f3ed3f4d4f7b54c4" name="ggab84bc631a5ab2dbaf927deefeef2e648a1de1c29601f5c091f3ed3f4d4f7b54c4"></a>GA_ERR_INVALID_PARAM&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="ggab84bc631a5ab2dbaf927deefeef2e648a500cd20ddd687c54483b90149eaaa3b0" name="ggab84bc631a5ab2dbaf927deefeef2e648a500cd20ddd687c54483b90149eaaa3b0"></a>GA_ERR_OUT_OF_BOUNDS&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="ggab84bc631a5ab2dbaf927deefeef2e648a7e7732cc42873174946b2bb8a5c747fa" name="ggab84bc631a5ab2dbaf927deefeef2e648a7e7732cc42873174946b2bb8a5c747fa"></a>GA_ERR_PIPELINE_FAILED&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="ggab84bc631a5ab2dbaf927deefeef2e648aadc375cf8e29f6b377a3b97de547cb62" name="ggab84bc631a5ab2dbaf927deefeef2e648aadc375cf8e29f6b377a3b97de547cb62"></a>GA_ERR_OVERFLOW&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="ggab84bc631a5ab2dbaf927deefeef2e648a5d88acbcae914f049fdfbb513eabf751" name="ggab84bc631a5ab2dbaf927deefeef2e648a5d88acbcae914f049fdfbb513eabf751"></a>GA_ERR_UNKNOW&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="ggab84bc631a5ab2dbaf927deefeef2e648a3c575b96a7f38411fe734ea3f4bd30fc" name="ggab84bc631a5ab2dbaf927deefeef2e648a3c575b96a7f38411fe734ea3f4bd30fc"></a>GA_ERROR_COUNT&#160;</td><td class="fielddoc"><p>Total number of entries in <code>GA_ERROR_LIST</code> (sentinel, not a valid status). </p>
 </td></tr>
 </table>
 
@@ -200,51 +222,12 @@ Variables</h2></td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>Constant null-terminated description string corresponding to <code>status</code>, or the unknown-error message if <code>status</code> is out of range.</dd></dl>
-<p>Validates that <code>status</code> falls within <code>[0, GA_ERROR_COUNT)</code> before indexing <code>GA_ERROR_MESSAGES</code>; falls back to <code>GA_ERROR_MESSAGES[GA_ERR_UNKNOW]</code> otherwise.</p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramdir">[in]</td><td class="paramname">status</td><td>Error or status code to translate. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>Constant null-terminated string describing <code>status</code>. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>Constant null-terminated description string corresponding to <code>status</code>, or the unknown-error message if <code>status</code> is out of range. </dd></dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="group__ga__error_gab3c0b4b98a074ade4f11ec09999aed56_icgraph.svg" width="419" height="266"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="group__ga__error_gab3c0b4b98a074ade4f11ec09999aed56_icgraph.svg" width="316" height="115"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
-
-</div>
-</div>
-<h2 class="groupheader">Variable Documentation</h2>
-<a id="gaf1b725080258a5afbd0b0323ab438cce" name="gaf1b725080258a5afbd0b0323ab438cce"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#gaf1b725080258a5afbd0b0323ab438cce">&#9670;&#160;</a></span>GA_ERROR_MESSAGES</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">const char* GA_ERROR_MESSAGES[]</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">static</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-<b>Initial value:</b><div class="fragment"><div class="line">= {</div>
-<div class="line"><span class="preprocessor">    #define X(error_code, msg)     </span></div>
-<div class="line">    <a class="code hl_define" href="group__ga__error.html#gab564d835a6d19d4539ad1a47ef1d8d11">GA_ERROR_LIST</a></div>
-<div class="line"> </div>
-<div class="line">}</div>
-<div class="ttc" id="agroup__ga__error_html_gab564d835a6d19d4539ad1a47ef1d8d11"><div class="ttname"><a href="group__ga__error.html#gab564d835a6d19d4539ad1a47ef1d8d11">GA_ERROR_LIST</a></div><div class="ttdeci">#define GA_ERROR_LIST</div><div class="ttdoc">Master X-Macro registry of GA status and error codes paired with human-readable descriptions.</div><div class="ttdef"><b>Definition</b> ga_error.h:39</div></div>
-</div><!-- fragment -->
-<p>Lookup table of human-readable error messages generated from <code>GA_ERROR_LIST</code>. </p>
 
 </div>
 </div>

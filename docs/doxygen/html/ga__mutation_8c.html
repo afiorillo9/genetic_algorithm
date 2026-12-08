@@ -76,71 +76,83 @@ $(function() {
 <div class="header">
   <div class="summary">
 <a href="#func-members">Functions</a>  </div>
-  <div class="headertitle"><div class="title">ga_mutation.c File Reference</div></div>
+  <div class="headertitle"><div class="title">ga_mutation.c File Reference<div class="ingroups"><a class="el" href="group__ga__mutation.html">Mutation Operators</a></div></div></div>
 </div><!--header-->
 <div class="contents">
 
 <p>Implementation of mutation operators for the Genetic Algorithm (GA) engine.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="ga__mutation_8h_source.html">ga_mutation.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="ga__engine_8h_source.html">ga_engine.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="ga__error_8h_source.html">ga_error.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="gene_8h_source.html">gene.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="prng_8h_source.html">prng.h</a>&quot;</code><br />
 <code>#include &lt;stdio.h&gt;</code><br />
+<code>#include &quot;<a class="el" href="ga__engine_8h_source.html">ga_engine.h</a>&quot;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for ga_mutation.c:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="ga__mutation_8c__incl.svg" width="664" height="476"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="ga__mutation_8c__incl.svg" width="450" height="476"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a7c37dea195c6bd66a81e1bc9499dc2f3" id="r_a7c37dea195c6bd66a81e1bc9499dc2f3"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="ga__mutation_8c.html#a7c37dea195c6bd66a81e1bc9499dc2f3">ga_mutation_urr</a> (<a class="el" href="uniongene__t.html">gene_t</a> *ch, <a class="el" href="structch__config__t.html">ch_config_t</a> *<a class="el" href="ga__program_8c.html#a1fd852fa08ce96eeaffee3ca5044d0f0">config</a>, <a class="el" href="group__ga__engine.html#gab3c7fcbaba8683ae417652c5e1a05ed0">ga_rate_t</a> mutation_rate, void *user_data)</td></tr>
-<tr class="memdesc:a7c37dea195c6bd66a81e1bc9499dc2f3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Performs Uniform Random Resetting (URR) mutation on a chromosome.  <br /></td></tr>
-<tr class="separator:a7c37dea195c6bd66a81e1bc9499dc2f3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gac62d239f6f514320304f67e7abb1488f" id="r_gac62d239f6f514320304f67e7abb1488f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__mutation.html#gac62d239f6f514320304f67e7abb1488f">ga_mutation_urr</a> (<a class="el" href="uniongene__t.html">gene_t</a> *ch, <a class="el" href="structch__config__t.html">ch_config_t</a> *config, <a class="el" href="group__ga__engine.html#gab3c7fcbaba8683ae417652c5e1a05ed0">ga_rate_t</a> mutation_rate, size_t *mutation_count, void *user_data)</td></tr>
+<tr class="memdesc:gac62d239f6f514320304f67e7abb1488f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Performs Uniform Random Resetting (URR) mutation on a chromosome.  <br /></td></tr>
+<tr class="separator:gac62d239f6f514320304f67e7abb1488f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a48f6c503f0fc2741a2ca978159eceaae" id="r_a48f6c503f0fc2741a2ca978159eceaae"><td class="memItemLeft" align="right" valign="top">static uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="ga__mutation_8c.html#a48f6c503f0fc2741a2ca978159eceaae">wrap_prng_u64</a> (<a class="el" href="group__gene.html#ga132cdfb898affc079ba1bd6473dbb14b">prng_dispatcher_f</a> dispantcher, <a class="el" href="group__ga__engine.html#gae568cc0342a2ddf3201b5f4dbc8513aa">ga_seed_t</a> *seed, uint64_t min, uint64_t max)</td></tr>
+<tr class="memdesc:a48f6c503f0fc2741a2ca978159eceaae"><td class="mdescLeft">&#160;</td><td class="mdescRight">Draws an unsigned 64-bit integer in <code>[min, max]</code> via a <code>TYPE_UINT</code> generator resolved from <code>dispantcher</code>.  <br /></td></tr>
+<tr class="separator:a48f6c503f0fc2741a2ca978159eceaae"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga9bdfbd491f5191cddce9ecbbdc638424" id="r_ga9bdfbd491f5191cddce9ecbbdc638424"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__mutation.html#ga9bdfbd491f5191cddce9ecbbdc638424">ga_mutation_permutation</a> (<a class="el" href="uniongene__t.html">gene_t</a> *ch, <a class="el" href="structch__config__t.html">ch_config_t</a> *config, <a class="el" href="group__ga__engine.html#gab3c7fcbaba8683ae417652c5e1a05ed0">ga_rate_t</a> mutation_rate, size_t *mutation_count, void *user_data)</td></tr>
+<tr class="memdesc:ga9bdfbd491f5191cddce9ecbbdc638424"><td class="mdescLeft">&#160;</td><td class="mdescRight">Performs swap-based permutation mutation on a chromosome.  <br /></td></tr>
+<tr class="separator:ga9bdfbd491f5191cddce9ecbbdc638424"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga1dcabd5b5e813ea73b6f00fbb34d002e" id="r_ga1dcabd5b5e813ea73b6f00fbb34d002e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__mutation.html#ga1dcabd5b5e813ea73b6f00fbb34d002e">ga_mutation_inversion</a> (<a class="el" href="uniongene__t.html">gene_t</a> *ch, <a class="el" href="structch__config__t.html">ch_config_t</a> *config, <a class="el" href="group__ga__engine.html#gab3c7fcbaba8683ae417652c5e1a05ed0">ga_rate_t</a> mutation_rate, size_t *mutation_count, void *user_data)</td></tr>
+<tr class="memdesc:ga1dcabd5b5e813ea73b6f00fbb34d002e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Performs chromosome-level inversion mutation on a permutation.  <br /></td></tr>
+<tr class="separator:ga1dcabd5b5e813ea73b6f00fbb34d002e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Implementation of mutation operators for the Genetic Algorithm (GA) engine. </p>
 <p>Provides concrete implementations for mutation strategies such as Uniform Random Resetting (URR), utilizing the PRNG subsystem and gene-level dispatchers to perturb alleles within bounds.</p>
 <p>&mdash; COPYRIGHT &amp; LICENSE &mdash; </p><dl class="section author"><dt>Author</dt><dd>Angelo Fiorillo <a href="#" onclick="location.href='mai'+'lto:'+'ang'+'el'+'ofi'+'or'+'ill'+'o@'+'hot'+'ma'+'il.'+'co'+'m'; return false;">angel<span class="obfuscator">.nosp@m.</span>ofio<span class="obfuscator">.nosp@m.</span>rillo<span class="obfuscator">.nosp@m.</span>@hot<span class="obfuscator">.nosp@m.</span>mail.<span class="obfuscator">.nosp@m.</span>com</a> </dd></dl>
-<dl class="section copyright"><dt>Copyright</dt><dd>2026 Angelo Fiorillo @license GPLv3</dd></dl>
+<dl class="section copyright"><dt>Copyright</dt><dd>2026 Angelo Fiorillo </dd></dl>
+<dl class="section user"><dt>License:</dt><dd>GPLv3</dd></dl>
 <p>&mdash; HISTORY &mdash; </p><dl class="section version"><dt>Version</dt><dd>0.2.0 </dd></dl>
-<dl class="section date"><dt>Date</dt><dd>2026-11-08 @last_modified 2026-11-11 @last_modifier Angelo Fiorillo</dd></dl>
+<dl class="section date"><dt>Date</dt><dd>2026-11-08 </dd></dl>
+<dl class="section user"><dt>Last Modified:</dt><dd>2026-11-11 </dd></dl>
+<dl class="section user"><dt>Last Modifier:</dt><dd>Angelo Fiorillo</dd></dl>
 <p>&mdash; MAIN FEATURES &mdash;</p><ul>
 <li>Uniform Random Resetting (URR) mutation supporting polymorphic gene types.</li>
 <li>Bounds-checked stochastic allele re-initialization using engine PRNG environments. </li>
 </ul>
 </div><h2 class="groupheader">Function Documentation</h2>
-<a id="a7c37dea195c6bd66a81e1bc9499dc2f3" name="a7c37dea195c6bd66a81e1bc9499dc2f3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7c37dea195c6bd66a81e1bc9499dc2f3">&#9670;&#160;</a></span>ga_mutation_urr()</h2>
+<a id="a48f6c503f0fc2741a2ca978159eceaae" name="a48f6c503f0fc2741a2ca978159eceaae"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a48f6c503f0fc2741a2ca978159eceaae">&#9670;&#160;</a></span>wrap_prng_u64()</h2>
 
 <div class="memitem">
 <div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">size_t ga_mutation_urr </td>
+          <td class="memname">static uint64_t wrap_prng_u64 </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="uniongene__t.html">gene_t</a> *&#160;</td>
-          <td class="paramname"><em>ch</em>, </td>
+          <td class="paramtype"><a class="el" href="group__gene.html#ga132cdfb898affc079ba1bd6473dbb14b">prng_dispatcher_f</a>&#160;</td>
+          <td class="paramname"><em>dispantcher</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="structch__config__t.html">ch_config_t</a> *&#160;</td>
-          <td class="paramname"><em>config</em>, </td>
+          <td class="paramtype"><a class="el" href="group__ga__engine.html#gae568cc0342a2ddf3201b5f4dbc8513aa">ga_seed_t</a> *&#160;</td>
+          <td class="paramname"><em>seed</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="group__ga__engine.html#gab3c7fcbaba8683ae417652c5e1a05ed0">ga_rate_t</a>&#160;</td>
-          <td class="paramname"><em>mutation_rate</em>, </td>
+          <td class="paramtype">uint64_t&#160;</td>
+          <td class="paramname"><em>min</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">void *&#160;</td>
-          <td class="paramname"><em>user_data</em>&#160;</td>
+          <td class="paramtype">uint64_t&#160;</td>
+          <td class="paramname"><em>max</em>&#160;</td>
         </tr>
         <tr>
           <td></td>
@@ -148,23 +160,28 @@ Functions</h2></td></tr>
           <td></td><td></td>
         </tr>
       </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
-<p>Performs Uniform Random Resetting (URR) mutation on a chromosome. </p>
-<p>Iterates through each gene in the chromosome, evaluating the mutation rate against a pseudo-random probability draw. If triggered, the gene is re-initialized within its configured boundaries using the PRNG environment from the user context. </p><dl class="params"><dt>Parameters</dt><dd>
+<p>Draws an unsigned 64-bit integer in <code>[min, max]</code> via a <code>TYPE_UINT</code> generator resolved from <code>dispantcher</code>. </p>
+<dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">ch</td><td>Pointer to the chromosome gene buffer to mutate. </td></tr>
-    <tr><td class="paramname">config</td><td>Pointer to the chromosome configuration metadata and boundaries. </td></tr>
-    <tr><td class="paramname">mutation_rate</td><td>Probability rate of mutation per locus (range [0.0, 1.0]). </td></tr>
-    <tr><td class="paramname">user_data</td><td>Pointer to user-defined context (typically contains the mutation PRNG environment). </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">dispantcher</td><td>PRNG dispatcher callback. </td></tr>
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">seed</td><td>Mutable PRNG seed state. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">min</td><td>Lower bound (inclusive). </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">max</td><td>Upper bound (inclusive). </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>The total number of gene mutations performed. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>Generated <code>uint64_t</code> value in <code>[min, max]</code>. </dd></dl>
 <div class="dynheader">
-Here is the call graph for this function:</div>
+Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="ga__mutation_8c_a7c37dea195c6bd66a81e1bc9499dc2f3_cgraph.svg" width="282" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="ga__mutation_8c_a48f6c503f0fc2741a2ca978159eceaae_icgraph.svg" width="371" height="86"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>

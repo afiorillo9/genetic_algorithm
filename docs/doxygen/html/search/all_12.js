@@ -1,4 +1,8 @@
 var searchData=
 [
-  ['x_0',['x',['../ga__error_8h.html#a1f09736ce2d0b353925675b9c17f9b58',1,'X:&#160;ga_error.h'],['../gene_8h.html#a2bf72b3c18d7517609219bbf7e6af270',1,'X:&#160;gene.h'],['../group__prng.html#ga2bf72b3c18d7517609219bbf7e6af270',1,'X:&#160;prng.h'],['../group__prng.html#ga2bf72b3c18d7517609219bbf7e6af270',1,'X:&#160;prng.h'],['../group__prng.html#ga2bf72b3c18d7517609219bbf7e6af270',1,'X:&#160;prng.h'],['../ga__error_8c.html#a88711ec95bb0dff305d6569935bd00c2',1,'X:&#160;ga_error.c'],['../gene_8c.html#a2bf72b3c18d7517609219bbf7e6af270',1,'X:&#160;gene.c'],['../gene_8c.html#a2bf72b3c18d7517609219bbf7e6af270',1,'X:&#160;gene.c'],['../gene_8c.html#a2bf72b3c18d7517609219bbf7e6af270',1,'X:&#160;gene.c']]]
+  ['layout_0',['2.1 Memory layout',['../ga_survivor_selection_page.html#ga_survivor_layout',1,'']]],
+  ['layout_20double_20buffering_1',['Memory Layout &amp; Double Buffering',['../ga_engine_module.html#ga_engine_memory',1,'']]],
+  ['layout_20memory_20footprint_2',['Data Layout &amp; Memory Footprint',['../chromosome_module.html#chromosome_structure',1,'']]],
+  ['length_3',['length',['../structch__config__t.html#ada1fb3ecd47f1522a3697c74a00f65b6',1,'ch_config_t']]],
+  ['lookup_20and_20fallback_4',['2.2 Lookup and fallback',['../ga_error_page.html#ga_error_branches',1,'']]]
 ];

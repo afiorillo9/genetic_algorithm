@@ -1,6 +1,7 @@
 /**
  * @file ga_utility.c
- * @brief Implementation of the injectable allocator.
+ * @brief Implementation of the injectable allocator and shared GA utilities.
+ * @ingroup ga_utility
  *
  * --- COPYRIGHT & LICENSE ---
  * @author Angelo Fiorillo <angelofiorillo@hotmail.com>
@@ -59,9 +60,7 @@ void ga_free(void *ptr) {
   ga_allocator.free(ptr);
 }
 
-/**
- * @brief Fisher-Yates shuffle algorithm for population indices.
- */
+/* Fisher-Yates shuffle algorithm for population indices. */
 void ga_shuffle_indices(size_t *indices, size_t size, prng_range_u64_f prng,
                         size_t *seed) {
   if(indices == NULL || size < 1 || prng == NULL || seed == NULL) return;
@@ -73,10 +72,7 @@ void ga_shuffle_indices(size_t *indices, size_t size, prng_range_u64_f prng,
   }
 }
 
-/**
- * @brief Finds the index of the individual with the highest fitness in a
- * tournament group.
- */
+/* Finds the index of the individual with the highest fitness in a tournament group. */
 size_t ga_find_tournament_winner_k(const double *fitness, const size_t *pool,
                                    size_t start_idx, size_t k) {
   size_t best_idx = pool[start_idx];

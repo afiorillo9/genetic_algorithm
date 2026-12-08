@@ -73,42 +73,63 @@ $(function() {
   <div class="summary">
 <a href="#pub-attribs">Public Attributes</a> &#124;
 <a href="structga__crossover__ctx__t-members.html">List of all members</a>  </div>
-  <div class="headertitle"><div class="title">ga_crossover_ctx_t Struct Reference<div class="ingroups"><a class="el" href="group__ga__engine.html">Core GA Engine</a></div></div></div>
+  <div class="headertitle"><div class="title">ga_crossover_ctx_t Struct Reference<div class="ingroups"><a class="el" href="group__ga__crossover.html">Crossover Operators</a></div></div></div>
 </div><!--header-->
 <div class="contents">
 
 <p>Execution context passed to crossover callbacks.  
  <a href="structga__crossover__ctx__t.html#details">More...</a></p>
 
-<p><code>#include &lt;<a class="el" href="ga__engine_8h_source.html">ga_engine.h</a>&gt;</code></p>
-<div class="dynheader">
-Collaboration diagram for ga_crossover_ctx_t:</div>
-<div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="structga__crossover__ctx__t__coll__graph.svg" width="158" height="124"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-<center><span class="legend">[<a href="graph_legend.html">legend</a>]</span></center></div>
+<p><code>#include &lt;<a class="el" href="ga__crossover_8h_source.html">ga_crossover.h</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
-<tr class="memitem:adf9093b5a49aff652a697f2f78e95c8d" id="r_adf9093b5a49aff652a697f2f78e95c8d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structprng__env__t.html">prng_env_t</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structga__crossover__ctx__t.html#adf9093b5a49aff652a697f2f78e95c8d">prng_env</a></td></tr>
-<tr class="separator:adf9093b5a49aff652a697f2f78e95c8d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:acb6d2724ec6d851d36296f427028825a" id="r_acb6d2724ec6d851d36296f427028825a"><td class="memItemLeft" align="right" valign="top">void *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structga__crossover__ctx__t.html#acb6d2724ec6d851d36296f427028825a">user_data</a></td></tr>
+<tr class="memdesc:acb6d2724ec6d851d36296f427028825a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Optional caller-supplied context pointer (opaque to operators).  <br /></td></tr>
 <tr class="separator:acb6d2724ec6d851d36296f427028825a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a09708afb42c79f0841d1f2720e06780c" id="r_a09708afb42c79f0841d1f2720e06780c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__prng.html#gadeb9fcc23a61ace5c9ec2770c34499f0">prng_range_u64_f</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structga__crossover__ctx__t.html#a09708afb42c79f0841d1f2720e06780c">prng</a></td></tr>
+<tr class="memdesc:a09708afb42c79f0841d1f2720e06780c"><td class="mdescLeft">&#160;</td><td class="mdescRight">PRNG range function used to sample cut positions.  <br /></td></tr>
+<tr class="separator:a09708afb42c79f0841d1f2720e06780c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0a373e474b4369c7d5d7c050a418582d" id="r_a0a373e474b4369c7d5d7c050a418582d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__ga__engine.html#gae568cc0342a2ddf3201b5f4dbc8513aa">ga_seed_t</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structga__crossover__ctx__t.html#a0a373e474b4369c7d5d7c050a418582d">seed</a></td></tr>
+<tr class="memdesc:a0a373e474b4369c7d5d7c050a418582d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pointer to the PRNG state/seed.  <br /></td></tr>
+<tr class="separator:a0a373e474b4369c7d5d7c050a418582d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Execution context passed to crossover callbacks. </p>
+<p>Encapsulates the PRNG function pointer and seed pointer used by stochastic crossover strategies (e.g. <a class="el" href="group__ga__crossover.html#gadbe111b8aa9dc7b9f5e87feb3cdef1a1" title="Performs a single-point crossover at a uniformly random split index.">ga_crossover_single_point_uniform_random</a> and <a class="el" href="group__ga__crossover.html#ga4808cdc979764250be2a0d347fe8cc18" title="Performs permutation-preserving Order Crossover (OX1).">ga_crossover_permutation</a>). Deterministic operators ignore this context.</p>
+<p>If a field is <code>NULL</code>, the operator falls back to its built-in defaults (<a class="el" href="group__prng.html#ga00e2644b14c5c092440a45164a634ad7" title="Generate an unsigned 64‑bit integer bounded to [min, max] (inclusive).">prng_range_u64</a> and a <a class="el" href="group__prng.html#ga8304605929115cf769fa2df95a249345" title="Create a reasonably unpredictable seed based on time, PID and stack address.">prng_random_seed()</a>-derived local seed). </p>
 </div><h2 class="groupheader">Member Data Documentation</h2>
-<a id="adf9093b5a49aff652a697f2f78e95c8d" name="adf9093b5a49aff652a697f2f78e95c8d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#adf9093b5a49aff652a697f2f78e95c8d">&#9670;&#160;</a></span>prng_env</h2>
+<a id="a09708afb42c79f0841d1f2720e06780c" name="a09708afb42c79f0841d1f2720e06780c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a09708afb42c79f0841d1f2720e06780c">&#9670;&#160;</a></span>prng</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="structprng__env__t.html">prng_env_t</a>* ga_crossover_ctx_t::prng_env</td>
+          <td class="memname"><a class="el" href="group__prng.html#gadeb9fcc23a61ace5c9ec2770c34499f0">prng_range_u64_f</a> ga_crossover_ctx_t::prng</td>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>PRNG seed and dispatcher environment for crossover. </p>
+
+<p>PRNG range function used to sample cut positions. </p>
+<p>If <code>NULL</code>, <a class="el" href="group__prng.html#ga00e2644b14c5c092440a45164a634ad7" title="Generate an unsigned 64‑bit integer bounded to [min, max] (inclusive).">prng_range_u64</a> is used. </p>
+
+</div>
+</div>
+<a id="a0a373e474b4369c7d5d7c050a418582d" name="a0a373e474b4369c7d5d7c050a418582d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0a373e474b4369c7d5d7c050a418582d">&#9670;&#160;</a></span>seed</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group__ga__engine.html#gae568cc0342a2ddf3201b5f4dbc8513aa">ga_seed_t</a>* ga_crossover_ctx_t::seed</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Pointer to the PRNG state/seed. </p>
+<p>If <code>NULL</code>, a temporary seed derived from <a class="el" href="group__prng.html#ga8304605929115cf769fa2df95a249345" title="Create a reasonably unpredictable seed based on time, PID and stack address.">prng_random_seed()</a> is used. </p>
 
 </div>
 </div>
@@ -123,12 +144,13 @@ Public Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Optional caller-supplied context pointer. </p>
+
+<p>Optional caller-supplied context pointer (opaque to operators). </p>
 
 </div>
 </div>
 <hr/>The documentation for this struct was generated from the following file:<ul>
-<li>include/<a class="el" href="ga__engine_8h_source.html">ga_engine.h</a></li>
+<li>include/<a class="el" href="ga__crossover_8h_source.html">ga_crossover.h</a></li>
 </ul>
 </div><!-- contents -->
 <!-- start footer part -->

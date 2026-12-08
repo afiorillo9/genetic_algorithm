@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['length_0',['length',['../structch__config__t.html#ada1fb3ecd47f1522a3697c74a00f65b6',1,'ch_config_t']]]
+  ['history_0',['history',['../structga__t.html#ad9a9107de740a12b5f317f871e14b635',1,'ga_t']]]
 ];

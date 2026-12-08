@@ -75,6 +75,8 @@ $(function() {
 </div><!-- top -->
 <div class="header">
   <div class="summary">
+<a href="#nested-classes">Classes</a> &#124;
+<a href="#typedef-members">Typedefs</a> &#124;
 <a href="#func-members">Functions</a>  </div>
   <div class="headertitle"><div class="title">ga_survivor_selection.h File Reference</div></div>
 </div><!--header-->
@@ -82,164 +84,47 @@ $(function() {
 
 <p>Public interface declarations for Genetic Algorithm (GA) survivor selection operators.  
 <a href="#details">More...</a></p>
-<div class="textblock"><code>#include &quot;<a class="el" href="gene_8h_source.html">gene.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="ga__engine_8h_source.html">ga_engine.h</a>&quot;</code><br />
+<div class="textblock"><code>#include &quot;<a class="el" href="chromosome_8h_source.html">chromosome.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="ga__error_8h_source.html">ga_error.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="gene_8h_source.html">gene.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="prng_8h_source.html">prng.h</a>&quot;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for ga_survivor_selection.h:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="ga__survivor__selection_8h__incl.svg" width="490" height="418"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="ga__survivor__selection_8h__incl.svg" width="446" height="344"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div><div class="textblock"><div class="dynheader">
 This graph shows which files directly or indirectly include this file:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="ga__survivor__selection_8h__dep__incl.svg" width="368" height="124"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="ga__survivor__selection_8h__dep__incl.svg" width="210" height="124"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div>
 <p><a href="ga__survivor__selection_8h_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+Classes</h2></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structga__survivor__selection__ctx__t.html">ga_survivor_selection_ctx_t</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Execution context passed to survivor selection callbacks.  <a href="structga__survivor__selection__ctx__t.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="typedef-members" name="typedef-members"></a>
+Typedefs</h2></td></tr>
+<tr class="memitem:ga833e43d049678e4fd381fef105c02fae" id="r_ga833e43d049678e4fd381fef105c02fae"><td class="memItemLeft" align="right" valign="top">typedef struct <a class="el" href="structga__survivor__selection__ctx__t.html">ga_survivor_selection_ctx_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__survivor__selection.html#ga833e43d049678e4fd381fef105c02fae">ga_survivor_selection_ctx_t</a></td></tr>
+<tr class="separator:ga833e43d049678e4fd381fef105c02fae"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a184d453626d072f0321bf818d437767b" id="r_a184d453626d072f0321bf818d437767b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="ga__survivor__selection_8h.html#a184d453626d072f0321bf818d437767b">ga_survivor_selection_random</a> (<a class="el" href="uniongene__t.html">gene_t</a> *pop, double *fitness_scores, size_t pop_size, <a class="el" href="uniongene__t.html">gene_t</a> *new_gen, size_t new_gen_count, size_t ch_length, void *user_data)</td></tr>
-<tr class="separator:a184d453626d072f0321bf818d437767b"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aa5349384e171f9c0b5caaecd2774af5a" id="r_aa5349384e171f9c0b5caaecd2774af5a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="ga__survivor__selection_8h.html#aa5349384e171f9c0b5caaecd2774af5a">ga_survivor_selection_tournament</a> (<a class="el" href="uniongene__t.html">gene_t</a> *pop, double *fitness_scores, size_t pop_size, <a class="el" href="uniongene__t.html">gene_t</a> *new_gen, size_t new_gen_count, size_t ch_length, void *user_data)</td></tr>
-<tr class="separator:aa5349384e171f9c0b5caaecd2774af5a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga184d453626d072f0321bf818d437767b" id="r_ga184d453626d072f0321bf818d437767b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__survivor__selection.html#ga184d453626d072f0321bf818d437767b">ga_survivor_selection_random</a> (<a class="el" href="uniongene__t.html">gene_t</a> *pop, double *fitness_scores, size_t pop_size, <a class="el" href="uniongene__t.html">gene_t</a> *new_gen, size_t new_gen_count, size_t ch_length, void *user_data)</td></tr>
+<tr class="memdesc:ga184d453626d072f0321bf818d437767b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Populates remaining survivor slots uniformly at random with elitism.  <br /></td></tr>
+<tr class="separator:ga184d453626d072f0321bf818d437767b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gaa5349384e171f9c0b5caaecd2774af5a" id="r_gaa5349384e171f9c0b5caaecd2774af5a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__survivor__selection.html#gaa5349384e171f9c0b5caaecd2774af5a">ga_survivor_selection_tournament</a> (<a class="el" href="uniongene__t.html">gene_t</a> *pop, double *fitness_scores, size_t pop_size, <a class="el" href="uniongene__t.html">gene_t</a> *new_gen, size_t new_gen_count, size_t ch_length, void *user_data)</td></tr>
+<tr class="memdesc:gaa5349384e171f9c0b5caaecd2774af5a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Populates remaining survivor slots via k-tournament selection with elitism.  <br /></td></tr>
+<tr class="separator:gaa5349384e171f9c0b5caaecd2774af5a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Public interface declarations for Genetic Algorithm (GA) survivor selection operators. </p>
-<p>&mdash; COPYRIGHT &amp; LICENSE &mdash; </p><dl class="section author"><dt>Author</dt><dd>Angelo Fiorillo <a href="#" onclick="location.href='mai'+'lto:'+'ang'+'el'+'ofi'+'or'+'ill'+'o@'+'hot'+'ma'+'il.'+'co'+'m'; return false;">angel<span class="obfuscator">.nosp@m.</span>ofio<span class="obfuscator">.nosp@m.</span>rillo<span class="obfuscator">.nosp@m.</span>@hot<span class="obfuscator">.nosp@m.</span>mail.<span class="obfuscator">.nosp@m.</span>com</a> </dd></dl>
-<dl class="section copyright"><dt>Copyright</dt><dd>2026 Angelo Fiorillo @license GPLv3</dd></dl>
-<p>&mdash; HISTORY &mdash; </p><dl class="section version"><dt>Version</dt><dd>0.2.0 </dd></dl>
-<dl class="section date"><dt>Date</dt><dd>2026-11-18 @last_modified 2026-11-18 @last_modifier Angelo Fiorillo</dd></dl>
-<p>&mdash; MAIN FEATURES &mdash;</p>
-<dl class="section note"><dt>Note</dt><dd></dd></dl>
-</div><h2 class="groupheader">Function Documentation</h2>
-<a id="a184d453626d072f0321bf818d437767b" name="a184d453626d072f0321bf818d437767b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a184d453626d072f0321bf818d437767b">&#9670;&#160;</a></span>ga_survivor_selection_random()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a> ga_survivor_selection_random </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="uniongene__t.html">gene_t</a> *&#160;</td>
-          <td class="paramname"><em>pop</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">double *&#160;</td>
-          <td class="paramname"><em>fitness_scores</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">size_t&#160;</td>
-          <td class="paramname"><em>pop_size</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype"><a class="el" href="uniongene__t.html">gene_t</a> *&#160;</td>
-          <td class="paramname"><em>new_gen</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">size_t&#160;</td>
-          <td class="paramname"><em>new_gen_count</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">size_t&#160;</td>
-          <td class="paramname"><em>ch_length</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">void *&#160;</td>
-          <td class="paramname"><em>user_data</em>&#160;</td>
-        </tr>
-        <tr>
-          <td></td>
-          <td>)</td>
-          <td></td><td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-<div class="dynheader">
-Here is the call graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="ga__survivor__selection_8h_a184d453626d072f0321bf818d437767b_cgraph.svg" width="580" height="184"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
-
-</div>
-</div>
-<a id="aa5349384e171f9c0b5caaecd2774af5a" name="aa5349384e171f9c0b5caaecd2774af5a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa5349384e171f9c0b5caaecd2774af5a">&#9670;&#160;</a></span>ga_survivor_selection_tournament()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a> ga_survivor_selection_tournament </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="uniongene__t.html">gene_t</a> *&#160;</td>
-          <td class="paramname"><em>pop</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">double *&#160;</td>
-          <td class="paramname"><em>fitness_scores</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">size_t&#160;</td>
-          <td class="paramname"><em>pop_size</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype"><a class="el" href="uniongene__t.html">gene_t</a> *&#160;</td>
-          <td class="paramname"><em>new_gen</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">size_t&#160;</td>
-          <td class="paramname"><em>new_gen_count</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">size_t&#160;</td>
-          <td class="paramname"><em>ch_length</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">void *&#160;</td>
-          <td class="paramname"><em>user_data</em>&#160;</td>
-        </tr>
-        <tr>
-          <td></td>
-          <td>)</td>
-          <td></td><td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-<div class="dynheader">
-Here is the call graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="ga__survivor__selection_8h_aa5349384e171f9c0b5caaecd2774af5a_cgraph.svg" width="591" height="250"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
-
-</div>
-</div>
-</div><!-- contents -->
+<p>Declares random and tournament-based survivor selection callbacks with guaranteed elitism, preserving caller-generated offspring in <code>[0, new_gen_count)</code> while filling the remaining slots of <code>new_gen</code> from the previous generation. </p>
+</div></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
 Generated by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8

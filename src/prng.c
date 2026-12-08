@@ -1,10 +1,7 @@
 /**
  * @file prng.c
- * @brief Implementation of the SplitMix64 based pseudo‑random number generator.
- *
- * @defgroup prng PRNG Subsystem
- * @brief SplitMix64 based PRNG and helper functions for bounded ranges.
- * @{
+ * @brief Implementation of the SplitMix64 based pseudo-random number generator.
+ * @ingroup prng
  */
 
 #include "prng.h"
@@ -14,15 +11,7 @@
 #include <time.h>
 #include <unistd.h>
 
-/**
- * @brief Advance the PRNG state using the SplitMix64 algorithm.
- *
- * The function mutates the seed in‑place and returns a 64‑bit scrambled value.
- *
- * @param[in,out] seed Pointer to the mutable PRNG state. If `NULL` the function
- *                     returns `UINT64_MAX`.
- * @return Pseudo‑random 64‑bit unsigned integer, or `UINT64_MAX` on a null seed.
- */
+/* Advance the PRNG state using the SplitMix64 algorithm. */
 uint64_t prng_split_mix_64(prng_seed_t* seed) {
   if (seed == NULL) return UINT64_MAX;
   // SplitMix64 state advancement using the golden‑ratio constant.
@@ -32,60 +21,27 @@ uint64_t prng_split_mix_64(prng_seed_t* seed) {
   return z ^ (z >> 31);
 }
 
-/**
- * @brief Generate a pseudo‑random boolean.
- *
- * @param[in,out] seed Pointer to the mutable PRNG state.
- * @return `true` or `false` based on the least‑significant bit of the
- *         underlying 64‑bit value.
- */
+/* Generate a pseudo-random boolean. */
 bool prng_next_b(prng_seed_t* seed) {
   return (bool)(prng_split_mix_64(seed) & 1ULL);
 }
 
-/**
- * @brief Generate a pseudo‑random signed 64‑bit integer covering the full
- *        `int64_t` range.
- *
- * @param[in,out] seed Pointer to the mutable PRNG state.
- * @return Random `int64_t` value.
- */
+/* Generate a pseudo-random signed 64-bit integer covering the full int64_t range. */
 int64_t prng_next_i64(prng_seed_t* seed) {
   return (int64_t)prng_split_mix_64(seed);
 }
 
-/**
- * @brief Generate a pseudo‑random unsigned 64‑bit integer covering the full
- *        `uint64_t` range.
- *
- * @param[in,out] seed Pointer to the mutable PRNG state.
- * @return Random `uint64_t` value.
- */
+/* Generate a pseudo-random unsigned 64-bit integer covering the full uint64_t range. */
 uint64_t prng_next_u64(prng_seed_t* seed) {
   return prng_split_mix_64(seed);
 }
 
-/**
- * @brief Generate a pseudo‑random double in the closed interval `[0.0, 1.0]`.
- *
- * @param[in,out] seed Pointer to the mutable PRNG state.
- * @return Normalised `double` value.
- */
+/* Generate a pseudo-random double in the closed interval [0.0, 1.0]. */
 double prng_next_d(prng_seed_t* seed) {
   return (double)prng_split_mix_64(seed) / (double)UINT64_MAX;
 }
 
-/**
- * @brief Generate a bounded pseudo‑random signed integer in `[min, max]`.
- *
- * The function automatically swaps `min` and `max` if they are provided in the
- * wrong order. If the computed span overflows, the raw 64‑bit value is returned.
- *
- * @param[in,out] seed Pointer to the mutable PRNG state.
- * @param[in] min   Lower bound of the target range.
- * @param[in] max   Upper bound of the target range.
- * @return Random `int64_t` value within the inclusive range.
- */
+/* Generate a bounded pseudo-random signed integer in [min, max]. */
 int64_t prng_range_i64(prng_seed_t* seed, int64_t min, int64_t max) {
   int64_t val = (int64_t)prng_split_mix_64(seed);
   if (min > max) {
@@ -101,14 +57,7 @@ int64_t prng_range_i64(prng_seed_t* seed, int64_t min, int64_t max) {
   return (int64_t)(res + (uint64_t)min);
 }
 
-/**
- * @brief Generate a bounded pseudo‑random unsigned integer in `[min, max]`.
- *
- * @param[in,out] seed Pointer to the mutable PRNG state.
- * @param[in] min   Lower bound of the target range.
- * @param[in] max   Upper bound of the target range.
- * @return Random `uint64_t` value within the inclusive range.
- */
+/* Generate a bounded pseudo-random unsigned integer in [min, max]. */
 uint64_t prng_range_u64(prng_seed_t* seed, uint64_t min, uint64_t max) {
   uint64_t val = prng_split_mix_64(seed);
   if (min > max) {
@@ -118,14 +67,7 @@ uint64_t prng_range_u64(prng_seed_t* seed, uint64_t min, uint64_t max) {
   return (range == 0) ? val : (val % range) + min;
 }
 
-/**
- * @brief Generate a bounded pseudo‑random double in `[min, max]`.
- *
- * @param[in,out] seed Pointer to the mutable PRNG state.
- * @param[in] min   Lower bound of the target range.
- * @param[in] max   Upper bound of the target range.
- * @return Random `double` value within the inclusive range.
- */
+/* Generate a bounded pseudo-random double in [min, max]. */
 double prng_range_d(prng_seed_t* seed, double min, double max) {
   if (min > max) {
     double tmp = min; min = max; max = tmp;
@@ -139,13 +81,7 @@ double prng_range_d(prng_seed_t* seed, double min, double max) {
 #define GA_PI 3.14159265358979323846
 #endif
 
-/**
- * @brief Generate a standard normal (`N(0,1)`) random variable using the
- *        Box‑Muller transform.
- *
- * @param[in,out] seed Pointer to the mutable PRNG state.
- * @return Normally distributed `double` with mean 0 and variance 1.
- */
+/* Generate a standard normal N(0,1) random variable using the Box-Muller transform. */
 double prng_next_gaussian_std(prng_seed_t* seed) {
   double u1 = prng_range_d(seed, 0.0, 1.0);
   double u2 = prng_range_d(seed, 0.0, 1.0);
@@ -155,19 +91,7 @@ double prng_next_gaussian_std(prng_seed_t* seed) {
   return z0;
 }
 
-/**
- * @brief Generate a Gaussian random number clipped to a two‑sigma interval.
- *
- * This internal helper is used by @ref prng_gaussian_range. When `strict_bell`
- * is true the function loops until the value falls inside `[mean‑2σ, mean+2σ]`.
- * Otherwise the result is clamped.
- *
- * @param[in,out] seed   PRNG state.
- * @param[in] mean       Desired mean of the distribution.
- * @param[in] sigma      Standard deviation (must be non‑negative).
- * @param[in] strict_bell If true the function rejects out‑of‑range samples.
- * @return A Gaussian‑distributed value respecting the chosen policy.
- */
+/* Generate a Gaussian random number clipped to a two-sigma interval. */
 double prng_gaussian_2sigma(prng_seed_t* seed, double mean, double sigma,
                              bool strict_bell) {
   if (sigma <= 0.0) {
@@ -194,19 +118,7 @@ double prng_gaussian_2sigma(prng_seed_t* seed, double mean, double sigma,
   }
 }
 
-/**
- * @brief Generate a Gaussian random number constrained to the interval `[min,
- * max]`.
- *
- * The function computes a mean at the centre of the interval and a standard
- * deviation equal to a quarter of its width, then delegates to the internal
- * @ref prng_gaussian_2sigma implementation with `strict_bell` set to true.
- *
- * @param[in,out] seed PRNG state.
- * @param[in] min      Lower bound of the target range.
- * @param[in] max      Upper bound of the target range.
- * @return Random `double` inside the requested interval.
- */
+/* Generate a Gaussian random number constrained to [min, max]. */
 double prng_gaussian_range(prng_seed_t* seed, double min, double max) {
   if (seed == NULL) {
     return min;
@@ -221,12 +133,7 @@ double prng_gaussian_range(prng_seed_t* seed, double min, double max) {
   return prng_gaussian_2sigma(seed, mean, sigma, true);
 }
 
-/**
- * @brief Produce a reasonably unpredictable seed based on the current time,
- * process ID and the address of a stack variable.
- *
- * @return A `prng_seed_t` suitable for initialising the PRNG.
- */
+/* Produce a reasonably unpredictable seed based on time, PID, and stack address. */
 prng_seed_t prng_random_seed(void) {
   struct timespec ts;
   clock_gettime(CLOCK_MONOTONIC, &ts);
@@ -236,5 +143,3 @@ prng_seed_t prng_random_seed(void) {
   seed ^= (size_t)(uintptr_t)&ts;
   return seed;
 }
-
-/** @} */

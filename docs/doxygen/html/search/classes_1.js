@@ -1,15 +1,20 @@
 var searchData=
 [
-  ['ga_5fcrossover_5fctx_5ft_0',['ga_crossover_ctx_t',['../structga__crossover__ctx__t.html',1,'']]],
-  ['ga_5fhistory_5ft_1',['ga_history_t',['../structga__history__t.html',1,'']]],
-  ['ga_5fmethods_5ft_2',['ga_methods_t',['../structga__methods__t.html',1,'']]],
-  ['ga_5fmutation_5fctx_5ft_3',['ga_mutation_ctx_t',['../structga__mutation__ctx__t.html',1,'']]],
-  ['ga_5fparams_5ft_4',['ga_params_t',['../structga__params__t.html',1,'']]],
-  ['ga_5fparent_5fselection_5fctx_5ft_5',['ga_parent_selection_ctx_t',['../structga__parent__selection__ctx__t.html',1,'']]],
-  ['ga_5fpopulation_5ft_6',['ga_population_t',['../structga__population__t.html',1,'']]],
-  ['ga_5frun_5fctx_5ft_7',['ga_run_ctx_t',['../structga__run__ctx__t.html',1,'']]],
-  ['ga_5fseed_5fpool_5ft_8',['ga_seed_pool_t',['../structga__seed__pool__t.html',1,'']]],
-  ['ga_5ft_9',['ga_t',['../structga__t.html',1,'']]],
-  ['gene_5fspecs_5ft_10',['gene_specs_t',['../structgene__specs__t.html',1,'']]],
-  ['gene_5ft_11',['gene_t',['../uniongene__t.html',1,'']]]
+  ['ga_5fallocator_5ft_0',['ga_allocator_t',['../structga__allocator__t.html',1,'']]],
+  ['ga_5fcrossover_5fctx_5ft_1',['ga_crossover_ctx_t',['../structga__crossover__ctx__t.html',1,'']]],
+  ['ga_5fhistory_5ft_2',['ga_history_t',['../structga__history__t.html',1,'']]],
+  ['ga_5finit_5fctx_5ft_3',['ga_init_ctx_t',['../structga__init__ctx__t.html',1,'']]],
+  ['ga_5fmethods_5ft_4',['ga_methods_t',['../structga__methods__t.html',1,'']]],
+  ['ga_5fmutation_5fctx_5ft_5',['ga_mutation_ctx_t',['../structga__mutation__ctx__t.html',1,'']]],
+  ['ga_5foperator_5fctx_5ft_6',['ga_operator_ctx_t',['../structga__operator__ctx__t.html',1,'']]],
+  ['ga_5fparams_5ft_7',['ga_params_t',['../structga__params__t.html',1,'']]],
+  ['ga_5fparent_5fselection_5fctx_5ft_8',['ga_parent_selection_ctx_t',['../structga__parent__selection__ctx__t.html',1,'']]],
+  ['ga_5fpipeline_5ft_9',['ga_pipeline_t',['../structga__pipeline__t.html',1,'']]],
+  ['ga_5fpopulation_5ft_10',['ga_population_t',['../structga__population__t.html',1,'']]],
+  ['ga_5frun_5fctx_5ft_11',['ga_run_ctx_t',['../structga__run__ctx__t.html',1,'']]],
+  ['ga_5fseed_5fpool_5ft_12',['ga_seed_pool_t',['../structga__seed__pool__t.html',1,'']]],
+  ['ga_5fsurvivor_5fselection_5fctx_5ft_13',['ga_survivor_selection_ctx_t',['../structga__survivor__selection__ctx__t.html',1,'']]],
+  ['ga_5ft_14',['ga_t',['../structga__t.html',1,'']]],
+  ['gene_5fspecs_5ft_15',['gene_specs_t',['../structgene__specs__t.html',1,'']]],
+  ['gene_5ft_16',['gene_t',['../uniongene__t.html',1,'']]]
 ];

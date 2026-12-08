@@ -6,6 +6,10 @@
  *          specifications (`gene_specs_t`), enabling heterogeneous and
  * polymorphic genomic structures within the engine.
  *
+ * @defgroup chromosome Chromosome Configuration
+ * @brief Chromosome layout metadata and memory footprint helpers.
+ * @{
+ *
  * --- COPYRIGHT & LICENSE ---
  * @author Angelo Fiorillo <angelofiorillo@hotmail.com>
  * @copyright 2026 Angelo Fiorillo
@@ -47,9 +51,12 @@ typedef struct ch_config_t {
 /**
  * @brief Computes the total memory footprint required for a chromosome
  * configuration structure.
- * @param ch_config Pointer to the chromosome configuration.
- * @return Total size in bytes including dynamic gene specifications.
+ * @param[in] ch_config Pointer to the chromosome configuration.
+ * @return Total size in bytes including dynamic gene specifications, or `0` if
+ * `ch_config` is `NULL`.
  */
 size_t ch_sizeof(const ch_config_t *ch_config);
+
+/** @} */
 
 #endif  // CHROMOSOME_H

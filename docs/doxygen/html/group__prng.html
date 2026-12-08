@@ -71,6 +71,7 @@ $(function() {
 
 <div class="header">
   <div class="summary">
+<a href="#files">Files</a> &#124;
 <a href="#define-members">Macros</a> &#124;
 <a href="#typedef-members">Typedefs</a> &#124;
 <a href="#enum-members">Enumerations</a> &#124;
@@ -79,103 +80,135 @@ $(function() {
 </div><!--header-->
 <div class="contents">
 
-<p>SplitMix64-based pseudo-random number generation primitives and bounded range helpers.  
+<p>SplitMix64 based PRNG and utility helpers.  
 <a href="#details">More...</a></p>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="files" name="files"></a>
+Files</h2></td></tr>
+<tr class="memitem:prng__internal_8h" id="r_prng__internal_8h"><td class="memItemLeft" align="right" valign="top">file &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="prng__internal_8h.html">prng_internal.h</a></td></tr>
+<tr class="memdesc:prng__internal_8h"><td class="mdescLeft">&#160;</td><td class="mdescRight">Internal helper declarations for the PRNG subsystem. <br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:prng_8c" id="r_prng_8c"><td class="memItemLeft" align="right" valign="top">file &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="prng_8c.html">prng.c</a></td></tr>
+<tr class="memdesc:prng_8c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Implementation of the SplitMix64 based pseudo-random number generator. <br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="define-members" name="define-members"></a>
 Macros</h2></td></tr>
-<tr class="memitem:ga35d8952c6d21d1cbba8cc2cdee17a5f4" id="r_ga35d8952c6d21d1cbba8cc2cdee17a5f4"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__prng.html#ga35d8952c6d21d1cbba8cc2cdee17a5f4">TYPE_DEFINITION_PARAM</a></td></tr>
-<tr class="memdesc:ga35d8952c6d21d1cbba8cc2cdee17a5f4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Universal X-Macro defining all primitive types supported by PRNG dispatchers, type variants, and formatters.  <br /></td></tr>
-<tr class="separator:ga35d8952c6d21d1cbba8cc2cdee17a5f4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gab452c0ac5a7aff3a746d4cda0648ea19" id="r_gab452c0ac5a7aff3a746d4cda0648ea19"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__prng.html#gab452c0ac5a7aff3a746d4cda0648ea19">PRNG_TYPE_DEFINITION_PARAM</a></td></tr>
+<tr class="memdesc:gab452c0ac5a7aff3a746d4cda0648ea19"><td class="mdescLeft">&#160;</td><td class="mdescRight">X‑macro enumerating all primitive types supported by the PRNG.  <br /></td></tr>
+<tr class="separator:gab452c0ac5a7aff3a746d4cda0648ea19"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga2bf72b3c18d7517609219bbf7e6af270" id="r_ga2bf72b3c18d7517609219bbf7e6af270"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__prng.html#ga2bf72b3c18d7517609219bbf7e6af270">X</a>(id,  type,  prefix,  format)&#160;&#160;&#160;id,</td></tr>
 <tr class="separator:ga2bf72b3c18d7517609219bbf7e6af270"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ga2bf72b3c18d7517609219bbf7e6af270" id="r_ga2bf72b3c18d7517609219bbf7e6af270"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__prng.html#ga2bf72b3c18d7517609219bbf7e6af270">X</a>(id,  type,  prefix,  format)&#160;&#160;&#160;typedef type (*prng_##prefix##_f)(size_t *seed);</td></tr>
+<tr class="memitem:ga2bf72b3c18d7517609219bbf7e6af270" id="r_ga2bf72b3c18d7517609219bbf7e6af270"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__prng.html#ga2bf72b3c18d7517609219bbf7e6af270">X</a>(id,  type,  prefix,  format)&#160;&#160;&#160;typedef type (*prng_##prefix##_f)(<a class="el" href="group__prng.html#gabdc1716457db6d3f79b0a9cbd0431395">prng_seed_t</a>* seed);</td></tr>
 <tr class="separator:ga2bf72b3c18d7517609219bbf7e6af270"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ga2bf72b3c18d7517609219bbf7e6af270" id="r_ga2bf72b3c18d7517609219bbf7e6af270"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__prng.html#ga2bf72b3c18d7517609219bbf7e6af270">X</a>(id,  type,  prefix,  format)&#160;&#160;&#160;typedef type (*prng_range_##prefix##_f)(size_t *seed, type min, type max);</td></tr>
+<tr class="memitem:ga2bf72b3c18d7517609219bbf7e6af270" id="r_ga2bf72b3c18d7517609219bbf7e6af270"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__prng.html#ga2bf72b3c18d7517609219bbf7e6af270">X</a>(id,  type,  prefix,  format)&#160;&#160;&#160;typedef type (*prng_range_##prefix##_f)(<a class="el" href="group__prng.html#gabdc1716457db6d3f79b0a9cbd0431395">prng_seed_t</a>* seed, type min, type max);</td></tr>
 <tr class="separator:ga2bf72b3c18d7517609219bbf7e6af270"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="typedef-members" name="typedef-members"></a>
 Typedefs</h2></td></tr>
-<tr class="memitem:ga0b88358fe6001c0006cc8856ce3e1d00" id="r_ga0b88358fe6001c0006cc8856ce3e1d00"><td class="memItemLeft" align="right" valign="top">typedef enum <a class="el" href="group__prng.html#gadee610a3c7375031538811d29f6a4124">type_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__prng.html#ga0b88358fe6001c0006cc8856ce3e1d00">type_t</a></td></tr>
-<tr class="memdesc:ga0b88358fe6001c0006cc8856ce3e1d00"><td class="mdescLeft">&#160;</td><td class="mdescRight">Supported primitive value types across genes and PRNG helpers.  <br /></td></tr>
-<tr class="separator:ga0b88358fe6001c0006cc8856ce3e1d00"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga1c1de70504c70b3c2b54945649707b92" id="r_ga1c1de70504c70b3c2b54945649707b92"><td class="memItemLeft" align="right" valign="top">typedef enum <a class="el" href="group__prng.html#ga18bd5c32a9f783fe03b985efaf862d55">prng_type_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__prng.html#ga1c1de70504c70b3c2b54945649707b92">prng_type_t</a></td></tr>
+<tr class="memdesc:ga1c1de70504c70b3c2b54945649707b92"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enumeration of supported primitive value types.  <br /></td></tr>
+<tr class="separator:ga1c1de70504c70b3c2b54945649707b92"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gabdc1716457db6d3f79b0a9cbd0431395" id="r_gabdc1716457db6d3f79b0a9cbd0431395"><td class="memItemLeft" align="right" valign="top">typedef size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__prng.html#gabdc1716457db6d3f79b0a9cbd0431395">prng_seed_t</a></td></tr>
+<tr class="memdesc:gabdc1716457db6d3f79b0a9cbd0431395"><td class="mdescLeft">&#160;</td><td class="mdescRight">Opaque seed type for the PRNG.  <br /></td></tr>
+<tr class="separator:gabdc1716457db6d3f79b0a9cbd0431395"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga2ee5372dff0f6c627a26ec4727469b22" id="r_ga2ee5372dff0f6c627a26ec4727469b22"><td class="memItemLeft" align="right" valign="top">typedef bool(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__prng.html#ga2ee5372dff0f6c627a26ec4727469b22">prng_b_f</a>) (<a class="el" href="group__prng.html#gabdc1716457db6d3f79b0a9cbd0431395">prng_seed_t</a> *seed)</td></tr>
+<tr class="separator:ga2ee5372dff0f6c627a26ec4727469b22"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga569533ec03a3df3bead8654377bb670e" id="r_ga569533ec03a3df3bead8654377bb670e"><td class="memItemLeft" align="right" valign="top">typedef int64_t(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__prng.html#ga569533ec03a3df3bead8654377bb670e">prng_i64_f</a>) (<a class="el" href="group__prng.html#gabdc1716457db6d3f79b0a9cbd0431395">prng_seed_t</a> *seed)</td></tr>
+<tr class="separator:ga569533ec03a3df3bead8654377bb670e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga2464263eddc7645b4f3f390bc3200a50" id="r_ga2464263eddc7645b4f3f390bc3200a50"><td class="memItemLeft" align="right" valign="top">typedef uint64_t(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__prng.html#ga2464263eddc7645b4f3f390bc3200a50">prng_u64_f</a>) (<a class="el" href="group__prng.html#gabdc1716457db6d3f79b0a9cbd0431395">prng_seed_t</a> *seed)</td></tr>
+<tr class="separator:ga2464263eddc7645b4f3f390bc3200a50"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga16ed4c60024590904949c0cc852f0d22" id="r_ga16ed4c60024590904949c0cc852f0d22"><td class="memItemLeft" align="right" valign="top">typedef double(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__prng.html#ga16ed4c60024590904949c0cc852f0d22">prng_d_f</a>) (<a class="el" href="group__prng.html#gabdc1716457db6d3f79b0a9cbd0431395">prng_seed_t</a> *seed)</td></tr>
+<tr class="separator:ga16ed4c60024590904949c0cc852f0d22"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gac51bf545f870c7044934073ab919226e" id="r_gac51bf545f870c7044934073ab919226e"><td class="memItemLeft" align="right" valign="top">typedef bool(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__prng.html#gac51bf545f870c7044934073ab919226e">prng_range_b_f</a>) (<a class="el" href="group__prng.html#gabdc1716457db6d3f79b0a9cbd0431395">prng_seed_t</a> *seed, bool min, bool max)</td></tr>
+<tr class="separator:gac51bf545f870c7044934073ab919226e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga7bd8124c245fe6de71c47cf5e50fbfed" id="r_ga7bd8124c245fe6de71c47cf5e50fbfed"><td class="memItemLeft" align="right" valign="top">typedef int64_t(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__prng.html#ga7bd8124c245fe6de71c47cf5e50fbfed">prng_range_i64_f</a>) (<a class="el" href="group__prng.html#gabdc1716457db6d3f79b0a9cbd0431395">prng_seed_t</a> *seed, int64_t min, int64_t max)</td></tr>
+<tr class="separator:ga7bd8124c245fe6de71c47cf5e50fbfed"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gadeb9fcc23a61ace5c9ec2770c34499f0" id="r_gadeb9fcc23a61ace5c9ec2770c34499f0"><td class="memItemLeft" align="right" valign="top">typedef uint64_t(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__prng.html#gadeb9fcc23a61ace5c9ec2770c34499f0">prng_range_u64_f</a>) (<a class="el" href="group__prng.html#gabdc1716457db6d3f79b0a9cbd0431395">prng_seed_t</a> *seed, uint64_t min, uint64_t max)</td></tr>
+<tr class="separator:gadeb9fcc23a61ace5c9ec2770c34499f0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga99a97c7d6e9c2f3286ed7fcc1b44c2ba" id="r_ga99a97c7d6e9c2f3286ed7fcc1b44c2ba"><td class="memItemLeft" align="right" valign="top">typedef double(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__prng.html#ga99a97c7d6e9c2f3286ed7fcc1b44c2ba">prng_range_d_f</a>) (<a class="el" href="group__prng.html#gabdc1716457db6d3f79b0a9cbd0431395">prng_seed_t</a> *seed, double min, double max)</td></tr>
+<tr class="separator:ga99a97c7d6e9c2f3286ed7fcc1b44c2ba"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="enum-members" name="enum-members"></a>
 Enumerations</h2></td></tr>
-<tr class="memitem:gadee610a3c7375031538811d29f6a4124" id="r_gadee610a3c7375031538811d29f6a4124"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__prng.html#gadee610a3c7375031538811d29f6a4124">type_t</a> { <a class="el" href="group__prng.html#ggadee610a3c7375031538811d29f6a4124af03f11bf987d933c52a4438b206f6b99">TYPE_COUNT</a>
+<tr class="memitem:ga18bd5c32a9f783fe03b985efaf862d55" id="r_ga18bd5c32a9f783fe03b985efaf862d55"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__prng.html#ga18bd5c32a9f783fe03b985efaf862d55">prng_type_t</a> { <br />
+&#160;&#160;<a class="el" href="group__prng.html#gga18bd5c32a9f783fe03b985efaf862d55a3e0f738756c5205d71c69d955603f46c">TYPE_BOOL</a>
+, <a class="el" href="group__prng.html#gga18bd5c32a9f783fe03b985efaf862d55a4fcd4421533bb21c827865bdbac4fef9">TYPE_INT</a>
+, <a class="el" href="group__prng.html#gga18bd5c32a9f783fe03b985efaf862d55aba807ad7d41a3ac08fd4a71e9e013192">TYPE_UINT</a>
+, <a class="el" href="group__prng.html#gga18bd5c32a9f783fe03b985efaf862d55a019d94f7c571e36215cc1a41e825de0c">TYPE_DOUBLE</a>
+, <br />
+&#160;&#160;<a class="el" href="group__prng.html#gga18bd5c32a9f783fe03b985efaf862d55af03f11bf987d933c52a4438b206f6b99">TYPE_COUNT</a>
+<br />
  }</td></tr>
-<tr class="memdesc:gadee610a3c7375031538811d29f6a4124"><td class="mdescLeft">&#160;</td><td class="mdescRight">Supported primitive value types across genes and PRNG helpers.  <a href="group__prng.html#gadee610a3c7375031538811d29f6a4124">More...</a><br /></td></tr>
-<tr class="separator:gadee610a3c7375031538811d29f6a4124"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memdesc:ga18bd5c32a9f783fe03b985efaf862d55"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enumeration of supported primitive value types.  <a href="group__prng.html#ga18bd5c32a9f783fe03b985efaf862d55">More...</a><br /></td></tr>
+<tr class="separator:ga18bd5c32a9f783fe03b985efaf862d55"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:ga22b059679f78766e30cc6a0df79132ce" id="r_ga22b059679f78766e30cc6a0df79132ce"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__prng.html#ga35d8952c6d21d1cbba8cc2cdee17a5f4">TYPE_DEFINITION_PARAM</a> uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__prng.html#ga22b059679f78766e30cc6a0df79132ce">prng_split_mix_64</a> (size_t *seed)</td></tr>
-<tr class="memdesc:ga22b059679f78766e30cc6a0df79132ce"><td class="mdescLeft">&#160;</td><td class="mdescRight">Advances the seed state and extracts a raw 64-bit value using SplitMix64.  <br /></td></tr>
-<tr class="separator:ga22b059679f78766e30cc6a0df79132ce"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:gaab3f96a65983082cb988c0d64e71834b" id="r_gaab3f96a65983082cb988c0d64e71834b"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__prng.html#gaab3f96a65983082cb988c0d64e71834b">prng_next_bool</a> (size_t *seed)</td></tr>
-<tr class="memdesc:gaab3f96a65983082cb988c0d64e71834b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Generates a pseudo-random boolean value (<code>false</code> or <code>true</code>).  <br /></td></tr>
-<tr class="separator:gaab3f96a65983082cb988c0d64e71834b"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ga1fbb7824e5076a97c66214b88e7d292b" id="r_ga1fbb7824e5076a97c66214b88e7d292b"><td class="memItemLeft" align="right" valign="top">int64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__prng.html#ga1fbb7824e5076a97c66214b88e7d292b">prng_next_int64</a> (size_t *seed)</td></tr>
-<tr class="memdesc:ga1fbb7824e5076a97c66214b88e7d292b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Generates a pseudo-random signed 64-bit integer.  <br /></td></tr>
-<tr class="separator:ga1fbb7824e5076a97c66214b88e7d292b"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:gaa919fdbcf8f5ace17aa3362b140fe672" id="r_gaa919fdbcf8f5ace17aa3362b140fe672"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__prng.html#gaa919fdbcf8f5ace17aa3362b140fe672">prng_next_uint64</a> (size_t *seed)</td></tr>
-<tr class="memdesc:gaa919fdbcf8f5ace17aa3362b140fe672"><td class="mdescLeft">&#160;</td><td class="mdescRight">Generates a pseudo-random unsigned 64-bit integer.  <br /></td></tr>
-<tr class="separator:gaa919fdbcf8f5ace17aa3362b140fe672"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:gaae0769f5a5618a212c217a1065ceb000" id="r_gaae0769f5a5618a212c217a1065ceb000"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__prng.html#gaae0769f5a5618a212c217a1065ceb000">prng_next_double</a> (size_t *seed)</td></tr>
-<tr class="memdesc:gaae0769f5a5618a212c217a1065ceb000"><td class="mdescLeft">&#160;</td><td class="mdescRight">Generates a normalized pseudo-random <code>double</code> in <code>[0.0, 1.0]</code>.  <br /></td></tr>
-<tr class="separator:gaae0769f5a5618a212c217a1065ceb000"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:gaae6cffccec04f482898c57842187d350" id="r_gaae6cffccec04f482898c57842187d350"><td class="memItemLeft" align="right" valign="top">int64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__prng.html#gaae6cffccec04f482898c57842187d350">prng_range_int64</a> (size_t *seed, int64_t min, int64_t max)</td></tr>
-<tr class="memdesc:gaae6cffccec04f482898c57842187d350"><td class="mdescLeft">&#160;</td><td class="mdescRight">Generates a signed 64-bit integer bounded between <code>min</code> and <code>max</code> (inclusive).  <br /></td></tr>
-<tr class="separator:gaae6cffccec04f482898c57842187d350"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ga10454f7fee70664ea4274ea4ab1400c3" id="r_ga10454f7fee70664ea4274ea4ab1400c3"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__prng.html#ga10454f7fee70664ea4274ea4ab1400c3">prng_range_uint64</a> (size_t *seed, uint64_t min, uint64_t max)</td></tr>
-<tr class="memdesc:ga10454f7fee70664ea4274ea4ab1400c3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Generates an unsigned 64-bit integer bounded between <code>min</code> and <code>max</code> (inclusive).  <br /></td></tr>
-<tr class="separator:ga10454f7fee70664ea4274ea4ab1400c3"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ga3b25c62be7b7e1138a7051011b4228c8" id="r_ga3b25c62be7b7e1138a7051011b4228c8"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__prng.html#ga3b25c62be7b7e1138a7051011b4228c8">prng_range_double</a> (size_t *seed, double min, double max)</td></tr>
-<tr class="memdesc:ga3b25c62be7b7e1138a7051011b4228c8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Generates a <code>double</code> bounded between <code>min</code> and <code>max</code>.  <br /></td></tr>
-<tr class="separator:ga3b25c62be7b7e1138a7051011b4228c8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga99a219cf3909598d822151226e0e2d3c" id="r_ga99a219cf3909598d822151226e0e2d3c"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__prng.html#ga99a219cf3909598d822151226e0e2d3c">prng_split_mix_64</a> (<a class="el" href="group__prng.html#gabdc1716457db6d3f79b0a9cbd0431395">prng_seed_t</a> *seed)</td></tr>
+<tr class="memdesc:ga99a219cf3909598d822151226e0e2d3c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Advances the PRNG state using SplitMix64 and returns a raw 64‑bit value.  <br /></td></tr>
+<tr class="separator:ga99a219cf3909598d822151226e0e2d3c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gab3087539cf0e6eb9cebaac3abfa57268" id="r_gab3087539cf0e6eb9cebaac3abfa57268"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__prng.html#gab3087539cf0e6eb9cebaac3abfa57268">prng_next_gaussian_std</a> (<a class="el" href="group__prng.html#gabdc1716457db6d3f79b0a9cbd0431395">prng_seed_t</a> *seed)</td></tr>
+<tr class="memdesc:gab3087539cf0e6eb9cebaac3abfa57268"><td class="mdescLeft">&#160;</td><td class="mdescRight">Generate a standard normal (<code>N(0,1)</code>) random variable using the Box‑Muller transform.  <br /></td></tr>
+<tr class="separator:gab3087539cf0e6eb9cebaac3abfa57268"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gafd7a40601b33c8386f29e92fbedd03a0" id="r_gafd7a40601b33c8386f29e92fbedd03a0"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__prng.html#gafd7a40601b33c8386f29e92fbedd03a0">prng_gaussian_range</a> (<a class="el" href="group__prng.html#gabdc1716457db6d3f79b0a9cbd0431395">prng_seed_t</a> *seed, double min, double max)</td></tr>
+<tr class="memdesc:gafd7a40601b33c8386f29e92fbedd03a0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Generate a Gaussian random number constrained to <code>[min, max]</code>.  <br /></td></tr>
+<tr class="separator:gafd7a40601b33c8386f29e92fbedd03a0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga8304605929115cf769fa2df95a249345" id="r_ga8304605929115cf769fa2df95a249345"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__prng.html#gabdc1716457db6d3f79b0a9cbd0431395">prng_seed_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__prng.html#ga8304605929115cf769fa2df95a249345">prng_random_seed</a> (void)</td></tr>
+<tr class="memdesc:ga8304605929115cf769fa2df95a249345"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create a reasonably unpredictable seed based on time, PID and stack address.  <br /></td></tr>
+<tr class="separator:ga8304605929115cf769fa2df95a249345"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader">Primitive generators</h2></td></tr>
+<tr class="memitem:gad44cf281949db3c8aebfa5b8c1e00505" id="r_gad44cf281949db3c8aebfa5b8c1e00505"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__prng.html#gad44cf281949db3c8aebfa5b8c1e00505">prng_next_b</a> (<a class="el" href="group__prng.html#gabdc1716457db6d3f79b0a9cbd0431395">prng_seed_t</a> *seed)</td></tr>
+<tr class="memdesc:gad44cf281949db3c8aebfa5b8c1e00505"><td class="mdescLeft">&#160;</td><td class="mdescRight">Generate a pseudo‑random boolean value.  <br /></td></tr>
+<tr class="separator:gad44cf281949db3c8aebfa5b8c1e00505"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga195000842b83190db36fdd767d6eebad" id="r_ga195000842b83190db36fdd767d6eebad"><td class="memItemLeft" align="right" valign="top">int64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__prng.html#ga195000842b83190db36fdd767d6eebad">prng_next_i64</a> (<a class="el" href="group__prng.html#gabdc1716457db6d3f79b0a9cbd0431395">prng_seed_t</a> *seed)</td></tr>
+<tr class="memdesc:ga195000842b83190db36fdd767d6eebad"><td class="mdescLeft">&#160;</td><td class="mdescRight">Generate a pseudo‑random signed 64‑bit integer.  <br /></td></tr>
+<tr class="separator:ga195000842b83190db36fdd767d6eebad"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga1ea5f9fae4e511c3ac1de7d0569afdea" id="r_ga1ea5f9fae4e511c3ac1de7d0569afdea"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__prng.html#ga1ea5f9fae4e511c3ac1de7d0569afdea">prng_next_u64</a> (<a class="el" href="group__prng.html#gabdc1716457db6d3f79b0a9cbd0431395">prng_seed_t</a> *seed)</td></tr>
+<tr class="memdesc:ga1ea5f9fae4e511c3ac1de7d0569afdea"><td class="mdescLeft">&#160;</td><td class="mdescRight">Generate a pseudo‑random unsigned 64‑bit integer.  <br /></td></tr>
+<tr class="separator:ga1ea5f9fae4e511c3ac1de7d0569afdea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga525c7fd3398f32a3b87c1f6c0e0e437f" id="r_ga525c7fd3398f32a3b87c1f6c0e0e437f"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__prng.html#ga525c7fd3398f32a3b87c1f6c0e0e437f">prng_next_d</a> (<a class="el" href="group__prng.html#gabdc1716457db6d3f79b0a9cbd0431395">prng_seed_t</a> *seed)</td></tr>
+<tr class="memdesc:ga525c7fd3398f32a3b87c1f6c0e0e437f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Generate a pseudo‑random double in the closed interval <code>[0.0, 1.0]</code>.  <br /></td></tr>
+<tr class="separator:ga525c7fd3398f32a3b87c1f6c0e0e437f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader">Bounded range generators</h2></td></tr>
+<tr class="memitem:gabb9f062ae7c274ec94659f182ac286e6" id="r_gabb9f062ae7c274ec94659f182ac286e6"><td class="memItemLeft" align="right" valign="top">int64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__prng.html#gabb9f062ae7c274ec94659f182ac286e6">prng_range_i64</a> (<a class="el" href="group__prng.html#gabdc1716457db6d3f79b0a9cbd0431395">prng_seed_t</a> *seed, int64_t min, int64_t max)</td></tr>
+<tr class="memdesc:gabb9f062ae7c274ec94659f182ac286e6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Generate a signed 64‑bit integer bounded to <code>[min, max]</code> (inclusive).  <br /></td></tr>
+<tr class="separator:gabb9f062ae7c274ec94659f182ac286e6"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga00e2644b14c5c092440a45164a634ad7" id="r_ga00e2644b14c5c092440a45164a634ad7"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__prng.html#ga00e2644b14c5c092440a45164a634ad7">prng_range_u64</a> (<a class="el" href="group__prng.html#gabdc1716457db6d3f79b0a9cbd0431395">prng_seed_t</a> *seed, uint64_t min, uint64_t max)</td></tr>
+<tr class="memdesc:ga00e2644b14c5c092440a45164a634ad7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Generate an unsigned 64‑bit integer bounded to <code>[min, max]</code> (inclusive).  <br /></td></tr>
+<tr class="separator:ga00e2644b14c5c092440a45164a634ad7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gaa9f7df602ad9b787561bbf6c4ffcb156" id="r_gaa9f7df602ad9b787561bbf6c4ffcb156"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__prng.html#gaa9f7df602ad9b787561bbf6c4ffcb156">prng_range_d</a> (<a class="el" href="group__prng.html#gabdc1716457db6d3f79b0a9cbd0431395">prng_seed_t</a> *seed, double min, double max)</td></tr>
+<tr class="memdesc:gaa9f7df602ad9b787561bbf6c4ffcb156"><td class="mdescLeft">&#160;</td><td class="mdescRight">Generate a double bounded to <code>[min, max]</code>.  <br /></td></tr>
+<tr class="separator:gaa9f7df602ad9b787561bbf6c4ffcb156"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<p>SplitMix64-based pseudo-random number generation primitives and bounded range helpers. </p>
-<p>&mdash; COPYRIGHT &amp; LICENSE &mdash; </p><dl class="section author"><dt>Author</dt><dd>Angelo Fiorillo <a href="#" onclick="location.href='mai'+'lto:'+'ang'+'el'+'ofi'+'or'+'ill'+'o@'+'hot'+'ma'+'il.'+'co'+'m'; return false;">angel<span class="obfuscator">.nosp@m.</span>ofio<span class="obfuscator">.nosp@m.</span>rillo<span class="obfuscator">.nosp@m.</span>@hot<span class="obfuscator">.nosp@m.</span>mail.<span class="obfuscator">.nosp@m.</span>com</a> </dd></dl>
-<dl class="section copyright"><dt>Copyright</dt><dd>2026 Angelo Fiorillo @license GPLv3</dd></dl>
-<p>&mdash; HISTORY &mdash; </p><dl class="section version"><dt>Version</dt><dd>0.1.0 </dd></dl>
-<dl class="section date"><dt>Date</dt><dd>2026-11-08 @last_modified 2026-11-19 @last_modifier Angelo Fiorillo</dd></dl>
-<p>&mdash; MAIN FEATURES &mdash;</p><ul>
-<li>SplitMix64 state advancement for pseudo-random number generation.</li>
-<li>Primitive generators: <code>prng_next_bool</code>, <code>prng_next_int64</code>, <code>prng_next_uint64</code>, <code>prng_next_double</code>.</li>
-<li>Bounded range generators: <code>prng_range_int64</code>, <code>prng_range_uint64</code>, <code>prng_range_double</code>.</li>
-<li>X-macro driven <code>type_t</code> enumeration and generator function pointer typedefs.</li>
-</ul>
-<dl class="section note"><dt>Note</dt><dd>All extraction functions advance the seed state via pointer passing, ensuring no undesired deterministic cycles occur during mutations or initializations.</dd></dl>
-<p>&mdash; COPYRIGHT &amp; LICENSE &mdash; </p><dl class="section author"><dt>Author</dt><dd>Angelo Fiorillo <a href="#" onclick="location.href='mai'+'lto:'+'ang'+'el'+'ofi'+'or'+'ill'+'o@'+'hot'+'ma'+'il.'+'co'+'m'; return false;">angel<span class="obfuscator">.nosp@m.</span>ofio<span class="obfuscator">.nosp@m.</span>rillo<span class="obfuscator">.nosp@m.</span>@hot<span class="obfuscator">.nosp@m.</span>mail.<span class="obfuscator">.nosp@m.</span>com</a> </dd></dl>
-<dl class="section copyright"><dt>Copyright</dt><dd>2026 Angelo Fiorillo @license GPLv3</dd></dl>
-<p>&mdash; HISTORY &mdash; </p><dl class="section version"><dt>Version</dt><dd>0.1.0 </dd></dl>
-<dl class="section date"><dt>Date</dt><dd>2026-11-08 @last_modified 2026-11-19 @last_modifier Angelo Fiorillo</dd></dl>
-<p>&mdash; MAIN FEATURES &mdash;</p><ul>
-<li>SplitMix64 fast PRNG core with automatic state advancement.</li>
-<li>Safe primitive and bounded range extraction wrappers.</li>
-</ul>
-<dl class="section note"><dt>Note</dt><dd>The seed state is modified in place via pointer passing on every call, ensuring unique sequences across parallel or successive operations. </dd></dl>
+<p>SplitMix64 based PRNG and utility helpers. </p>
 <h2 class="groupheader">Macro Definition Documentation</h2>
-<a id="ga35d8952c6d21d1cbba8cc2cdee17a5f4" name="ga35d8952c6d21d1cbba8cc2cdee17a5f4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga35d8952c6d21d1cbba8cc2cdee17a5f4">&#9670;&#160;</a></span>TYPE_DEFINITION_PARAM</h2>
+<a id="gab452c0ac5a7aff3a746d4cda0648ea19" name="gab452c0ac5a7aff3a746d4cda0648ea19"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gab452c0ac5a7aff3a746d4cda0648ea19">&#9670;&#160;</a></span>PRNG_TYPE_DEFINITION_PARAM</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">#define TYPE_DEFINITION_PARAM</td>
+          <td class="memname">#define PRNG_TYPE_DEFINITION_PARAM</td>
         </tr>
       </table>
 </div><div class="memdoc">
-<b>Value:</b><div class="fragment"><div class="line">    <a class="code hl_define" href="group__prng.html#ga2bf72b3c18d7517609219bbf7e6af270">X</a>(TYPE_BOOL,   <span class="keywordtype">bool</span>,     b, <span class="stringliteral">&quot;%d&quot;</span>)  \</div>
-<div class="line">    X(TYPE_INT,    int64_t,  i, <span class="stringliteral">&quot;%ld&quot;</span>) \</div>
-<div class="line">    X(TYPE_UINT,   uint64_t, u, <span class="stringliteral">&quot;%llu&quot;</span>) \</div>
-<div class="line">    X(TYPE_DOUBLE, <span class="keywordtype">double</span>,   d, <span class="stringliteral">&quot;%f&quot;</span>)</div>
-<div class="ttc" id="agroup__prng_html_ga2bf72b3c18d7517609219bbf7e6af270"><div class="ttname"><a href="group__prng.html#ga2bf72b3c18d7517609219bbf7e6af270">X</a></div><div class="ttdeci">#define X(id, type, prefix, format)</div><div class="ttdef"><b>Definition</b> prng.h:57</div></div>
+<b>Value:</b><div class="fragment"><div class="line">  <a class="code hl_define" href="group__prng.html#ga2bf72b3c18d7517609219bbf7e6af270">X</a>(<a class="code hl_enumvalue" href="group__prng.html#gga18bd5c32a9f783fe03b985efaf862d55a3e0f738756c5205d71c69d955603f46c">TYPE_BOOL</a>,   <span class="keywordtype">bool</span>,    b,   <span class="stringliteral">&quot;%d&quot;</span>) \</div>
+<div class="line">  X(<a class="code hl_enumvalue" href="group__prng.html#gga18bd5c32a9f783fe03b985efaf862d55a4fcd4421533bb21c827865bdbac4fef9">TYPE_INT</a>,    int64_t, i64, <span class="stringliteral">&quot;%ld&quot;</span>) \</div>
+<div class="line">  X(<a class="code hl_enumvalue" href="group__prng.html#gga18bd5c32a9f783fe03b985efaf862d55aba807ad7d41a3ac08fd4a71e9e013192">TYPE_UINT</a>,   uint64_t,u64, <span class="stringliteral">&quot;%lu&quot;</span>) \</div>
+<div class="line">  X(<a class="code hl_enumvalue" href="group__prng.html#gga18bd5c32a9f783fe03b985efaf862d55a019d94f7c571e36215cc1a41e825de0c">TYPE_DOUBLE</a>, <span class="keywordtype">double</span>,  d,   <span class="stringliteral">&quot;%f&quot;</span>)</div>
+<div class="ttc" id="agroup__prng_html_ga2bf72b3c18d7517609219bbf7e6af270"><div class="ttname"><a href="group__prng.html#ga2bf72b3c18d7517609219bbf7e6af270">X</a></div><div class="ttdeci">#define X(id, type, prefix, format)</div><div class="ttdef"><b>Definition</b> prng.h:47</div></div>
+<div class="ttc" id="agroup__prng_html_gga18bd5c32a9f783fe03b985efaf862d55a019d94f7c571e36215cc1a41e825de0c"><div class="ttname"><a href="group__prng.html#gga18bd5c32a9f783fe03b985efaf862d55a019d94f7c571e36215cc1a41e825de0c">TYPE_DOUBLE</a></div><div class="ttdeci">@ TYPE_DOUBLE</div><div class="ttdef"><b>Definition</b> prng.h:48</div></div>
+<div class="ttc" id="agroup__prng_html_gga18bd5c32a9f783fe03b985efaf862d55a3e0f738756c5205d71c69d955603f46c"><div class="ttname"><a href="group__prng.html#gga18bd5c32a9f783fe03b985efaf862d55a3e0f738756c5205d71c69d955603f46c">TYPE_BOOL</a></div><div class="ttdeci">@ TYPE_BOOL</div><div class="ttdef"><b>Definition</b> prng.h:48</div></div>
+<div class="ttc" id="agroup__prng_html_gga18bd5c32a9f783fe03b985efaf862d55a4fcd4421533bb21c827865bdbac4fef9"><div class="ttname"><a href="group__prng.html#gga18bd5c32a9f783fe03b985efaf862d55a4fcd4421533bb21c827865bdbac4fef9">TYPE_INT</a></div><div class="ttdeci">@ TYPE_INT</div><div class="ttdef"><b>Definition</b> prng.h:48</div></div>
+<div class="ttc" id="agroup__prng_html_gga18bd5c32a9f783fe03b985efaf862d55aba807ad7d41a3ac08fd4a71e9e013192"><div class="ttname"><a href="group__prng.html#gga18bd5c32a9f783fe03b985efaf862d55aba807ad7d41a3ac08fd4a71e9e013192">TYPE_UINT</a></div><div class="ttdeci">@ TYPE_UINT</div><div class="ttdef"><b>Definition</b> prng.h:48</div></div>
 </div><!-- fragment -->
-<p>Universal X-Macro defining all primitive types supported by PRNG dispatchers, type variants, and formatters. </p>
-<p>Format: <code><a class="el" href="group__prng.html#ga2bf72b3c18d7517609219bbf7e6af270">X(enum_id, c_type, prefix, format_string)</a></code> </p>
+<p>X‑macro enumerating all primitive types supported by the PRNG. </p>
+<p>The macro expands to a list of <code><a class="el" href="group__prng.html#ga2bf72b3c18d7517609219bbf7e6af270">X(id, c_type, prefix, format)</a></code> entries used to generate the <code>prng_type_t</code> enum, the function‑pointer typedefs, and any formatting utilities. </p>
 
 </div>
 </div>
@@ -252,7 +285,7 @@ Functions</h2></td></tr>
         <tr>
           <td></td>
           <td>)</td>
-          <td></td><td>&#160;&#160;&#160;typedef type (*prng_##prefix##_f)(size_t *seed);</td>
+          <td></td><td>&#160;&#160;&#160;typedef type (*prng_##prefix##_f)(<a class="el" href="group__prng.html#gabdc1716457db6d3f79b0a9cbd0431395">prng_seed_t</a>* seed);</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -292,7 +325,7 @@ Functions</h2></td></tr>
         <tr>
           <td></td>
           <td>)</td>
-          <td></td><td>&#160;&#160;&#160;typedef type (*prng_range_##prefix##_f)(size_t *seed, type min, type max);</td>
+          <td></td><td>&#160;&#160;&#160;typedef type (*prng_range_##prefix##_f)(<a class="el" href="group__prng.html#gabdc1716457db6d3f79b0a9cbd0431395">prng_seed_t</a>* seed, type min, type max);</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -300,218 +333,187 @@ Functions</h2></td></tr>
 </div>
 </div>
 <h2 class="groupheader">Typedef Documentation</h2>
-<a id="ga0b88358fe6001c0006cc8856ce3e1d00" name="ga0b88358fe6001c0006cc8856ce3e1d00"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga0b88358fe6001c0006cc8856ce3e1d00">&#9670;&#160;</a></span>type_t</h2>
+<a id="ga2ee5372dff0f6c627a26ec4727469b22" name="ga2ee5372dff0f6c627a26ec4727469b22"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga2ee5372dff0f6c627a26ec4727469b22">&#9670;&#160;</a></span>prng_b_f</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">typedef enum <a class="el" href="group__prng.html#gadee610a3c7375031538811d29f6a4124">type_t</a> <a class="el" href="group__prng.html#gadee610a3c7375031538811d29f6a4124">type_t</a></td>
+          <td class="memname">typedef bool(* prng_b_f) (<a class="el" href="group__prng.html#gabdc1716457db6d3f79b0a9cbd0431395">prng_seed_t</a> *seed)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p>Supported primitive value types across genes and PRNG helpers. </p>
+</div>
+</div>
+<a id="ga16ed4c60024590904949c0cc852f0d22" name="ga16ed4c60024590904949c0cc852f0d22"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga16ed4c60024590904949c0cc852f0d22">&#9670;&#160;</a></span>prng_d_f</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">typedef double(* prng_d_f) (<a class="el" href="group__prng.html#gabdc1716457db6d3f79b0a9cbd0431395">prng_seed_t</a> *seed)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ga569533ec03a3df3bead8654377bb670e" name="ga569533ec03a3df3bead8654377bb670e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga569533ec03a3df3bead8654377bb670e">&#9670;&#160;</a></span>prng_i64_f</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">typedef int64_t(* prng_i64_f) (<a class="el" href="group__prng.html#gabdc1716457db6d3f79b0a9cbd0431395">prng_seed_t</a> *seed)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="gac51bf545f870c7044934073ab919226e" name="gac51bf545f870c7044934073ab919226e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gac51bf545f870c7044934073ab919226e">&#9670;&#160;</a></span>prng_range_b_f</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">typedef bool(* prng_range_b_f) (<a class="el" href="group__prng.html#gabdc1716457db6d3f79b0a9cbd0431395">prng_seed_t</a> *seed, bool min, bool max)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ga99a97c7d6e9c2f3286ed7fcc1b44c2ba" name="ga99a97c7d6e9c2f3286ed7fcc1b44c2ba"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga99a97c7d6e9c2f3286ed7fcc1b44c2ba">&#9670;&#160;</a></span>prng_range_d_f</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">typedef double(* prng_range_d_f) (<a class="el" href="group__prng.html#gabdc1716457db6d3f79b0a9cbd0431395">prng_seed_t</a> *seed, double min, double max)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ga7bd8124c245fe6de71c47cf5e50fbfed" name="ga7bd8124c245fe6de71c47cf5e50fbfed"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga7bd8124c245fe6de71c47cf5e50fbfed">&#9670;&#160;</a></span>prng_range_i64_f</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">typedef int64_t(* prng_range_i64_f) (<a class="el" href="group__prng.html#gabdc1716457db6d3f79b0a9cbd0431395">prng_seed_t</a> *seed, int64_t min, int64_t max)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="gadeb9fcc23a61ace5c9ec2770c34499f0" name="gadeb9fcc23a61ace5c9ec2770c34499f0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gadeb9fcc23a61ace5c9ec2770c34499f0">&#9670;&#160;</a></span>prng_range_u64_f</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">typedef uint64_t(* prng_range_u64_f) (<a class="el" href="group__prng.html#gabdc1716457db6d3f79b0a9cbd0431395">prng_seed_t</a> *seed, uint64_t min, uint64_t max)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="gabdc1716457db6d3f79b0a9cbd0431395" name="gabdc1716457db6d3f79b0a9cbd0431395"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gabdc1716457db6d3f79b0a9cbd0431395">&#9670;&#160;</a></span>prng_seed_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">typedef size_t <a class="el" href="group__prng.html#gabdc1716457db6d3f79b0a9cbd0431395">prng_seed_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Opaque seed type for the PRNG. </p>
+<p>The seed is a <code>size_t</code> value that is mutated by each PRNG call. </p>
+
+</div>
+</div>
+<a id="ga1c1de70504c70b3c2b54945649707b92" name="ga1c1de70504c70b3c2b54945649707b92"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga1c1de70504c70b3c2b54945649707b92">&#9670;&#160;</a></span>prng_type_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">typedef enum <a class="el" href="group__prng.html#ga18bd5c32a9f783fe03b985efaf862d55">prng_type_t</a> <a class="el" href="group__prng.html#ga18bd5c32a9f783fe03b985efaf862d55">prng_type_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Enumeration of supported primitive value types. </p>
+
+</div>
+</div>
+<a id="ga2464263eddc7645b4f3f390bc3200a50" name="ga2464263eddc7645b4f3f390bc3200a50"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga2464263eddc7645b4f3f390bc3200a50">&#9670;&#160;</a></span>prng_u64_f</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">typedef uint64_t(* prng_u64_f) (<a class="el" href="group__prng.html#gabdc1716457db6d3f79b0a9cbd0431395">prng_seed_t</a> *seed)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
 
 </div>
 </div>
 <h2 class="groupheader">Enumeration Type Documentation</h2>
-<a id="gadee610a3c7375031538811d29f6a4124" name="gadee610a3c7375031538811d29f6a4124"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#gadee610a3c7375031538811d29f6a4124">&#9670;&#160;</a></span>type_t</h2>
+<a id="ga18bd5c32a9f783fe03b985efaf862d55" name="ga18bd5c32a9f783fe03b985efaf862d55"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga18bd5c32a9f783fe03b985efaf862d55">&#9670;&#160;</a></span>prng_type_t</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">enum <a class="el" href="group__prng.html#gadee610a3c7375031538811d29f6a4124">type_t</a></td>
+          <td class="memname">enum <a class="el" href="group__prng.html#ga18bd5c32a9f783fe03b985efaf862d55">prng_type_t</a></td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p>Supported primitive value types across genes and PRNG helpers. </p>
+<p>Enumeration of supported primitive value types. </p>
 <table class="fieldtable">
-<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggadee610a3c7375031538811d29f6a4124af03f11bf987d933c52a4438b206f6b99" name="ggadee610a3c7375031538811d29f6a4124af03f11bf987d933c52a4438b206f6b99"></a>TYPE_COUNT&#160;</td><td class="fielddoc"><p>Total number of supported primitive types. </p>
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga18bd5c32a9f783fe03b985efaf862d55a3e0f738756c5205d71c69d955603f46c" name="gga18bd5c32a9f783fe03b985efaf862d55a3e0f738756c5205d71c69d955603f46c"></a>TYPE_BOOL&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="gga18bd5c32a9f783fe03b985efaf862d55a4fcd4421533bb21c827865bdbac4fef9" name="gga18bd5c32a9f783fe03b985efaf862d55a4fcd4421533bb21c827865bdbac4fef9"></a>TYPE_INT&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="gga18bd5c32a9f783fe03b985efaf862d55aba807ad7d41a3ac08fd4a71e9e013192" name="gga18bd5c32a9f783fe03b985efaf862d55aba807ad7d41a3ac08fd4a71e9e013192"></a>TYPE_UINT&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="gga18bd5c32a9f783fe03b985efaf862d55a019d94f7c571e36215cc1a41e825de0c" name="gga18bd5c32a9f783fe03b985efaf862d55a019d94f7c571e36215cc1a41e825de0c"></a>TYPE_DOUBLE&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="gga18bd5c32a9f783fe03b985efaf862d55af03f11bf987d933c52a4438b206f6b99" name="gga18bd5c32a9f783fe03b985efaf862d55af03f11bf987d933c52a4438b206f6b99"></a>TYPE_COUNT&#160;</td><td class="fielddoc"><p>Total number of supported primitive types. </p>
 </td></tr>
 </table>
 
 </div>
 </div>
 <h2 class="groupheader">Function Documentation</h2>
-<a id="gaab3f96a65983082cb988c0d64e71834b" name="gaab3f96a65983082cb988c0d64e71834b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#gaab3f96a65983082cb988c0d64e71834b">&#9670;&#160;</a></span>prng_next_bool()</h2>
+<a id="gafd7a40601b33c8386f29e92fbedd03a0" name="gafd7a40601b33c8386f29e92fbedd03a0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gafd7a40601b33c8386f29e92fbedd03a0">&#9670;&#160;</a></span>prng_gaussian_range()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">bool prng_next_bool </td>
+          <td class="memname">double prng_gaussian_range </td>
           <td>(</td>
-          <td class="paramtype">size_t *&#160;</td>
-          <td class="paramname"><em>seed</em></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Generates a pseudo-random boolean value (<code>false</code> or <code>true</code>). </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramdir">[in,out]</td><td class="paramname">seed</td><td>Pointer to the mutable PRNG state. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>Generated boolean value.</dd></dl>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramdir">[in,out]</td><td class="paramname">seed</td><td>Pointer to the mutable PRNG state. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>Least significant bit of <code>prng_split_mix_64(seed)</code> cast to <code>bool</code>. </dd></dl>
-<div class="dynheader">
-Here is the call graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="group__prng_gaab3f96a65983082cb988c0d64e71834b_cgraph.svg" width="323" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="group__prng_gaab3f96a65983082cb988c0d64e71834b_icgraph.svg" width="307" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
-
-</div>
-</div>
-<a id="gaae0769f5a5618a212c217a1065ceb000" name="gaae0769f5a5618a212c217a1065ceb000"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#gaae0769f5a5618a212c217a1065ceb000">&#9670;&#160;</a></span>prng_next_double()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">double prng_next_double </td>
-          <td>(</td>
-          <td class="paramtype">size_t *&#160;</td>
-          <td class="paramname"><em>seed</em></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Generates a normalized pseudo-random <code>double</code> in <code>[0.0, 1.0]</code>. </p>
-<p>Generates a pseudo-random floating-point number normalized in <code>[0.0, 1.0]</code>.</p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramdir">[in,out]</td><td class="paramname">seed</td><td>Pointer to the mutable PRNG state. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>Generated <code>double</code> value.</dd></dl>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramdir">[in,out]</td><td class="paramname">seed</td><td>Pointer to the mutable PRNG state. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>Normalized <code>double</code> value obtained by dividing SplitMix64 output by <code>UINT64_MAX</code>. </dd></dl>
-<div class="dynheader">
-Here is the call graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="group__prng_gaae0769f5a5618a212c217a1065ceb000_cgraph.svg" width="339" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
-
-</div>
-</div>
-<a id="ga1fbb7824e5076a97c66214b88e7d292b" name="ga1fbb7824e5076a97c66214b88e7d292b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga1fbb7824e5076a97c66214b88e7d292b">&#9670;&#160;</a></span>prng_next_int64()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">int64_t prng_next_int64 </td>
-          <td>(</td>
-          <td class="paramtype">size_t *&#160;</td>
-          <td class="paramname"><em>seed</em></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Generates a pseudo-random signed 64-bit integer. </p>
-<p>Generates a pseudo-random 64-bit signed integer across the full <code>int64_t</code> range.</p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramdir">[in,out]</td><td class="paramname">seed</td><td>Pointer to the mutable PRNG state. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>Generated <code>int64_t</code> value.</dd></dl>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramdir">[in,out]</td><td class="paramname">seed</td><td>Pointer to the mutable PRNG state. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>Pseudo-random <code>int64_t</code> value derived from <code>prng_split_mix_64(seed)</code>. </dd></dl>
-<div class="dynheader">
-Here is the call graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="group__prng_ga1fbb7824e5076a97c66214b88e7d292b_cgraph.svg" width="327" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
-
-</div>
-</div>
-<a id="gaa919fdbcf8f5ace17aa3362b140fe672" name="gaa919fdbcf8f5ace17aa3362b140fe672"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#gaa919fdbcf8f5ace17aa3362b140fe672">&#9670;&#160;</a></span>prng_next_uint64()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">uint64_t prng_next_uint64 </td>
-          <td>(</td>
-          <td class="paramtype">size_t *&#160;</td>
-          <td class="paramname"><em>seed</em></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Generates a pseudo-random unsigned 64-bit integer. </p>
-<p>Generates a pseudo-random 64-bit unsigned integer across the full <code>uint64_t</code> range.</p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramdir">[in,out]</td><td class="paramname">seed</td><td>Pointer to the mutable PRNG state. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>Generated <code>uint64_t</code> value.</dd></dl>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramdir">[in,out]</td><td class="paramname">seed</td><td>Pointer to the mutable PRNG state. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>Pseudo-random <code>uint64_t</code> value from <code>prng_split_mix_64(seed)</code>. </dd></dl>
-<div class="dynheader">
-Here is the call graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="group__prng_gaa919fdbcf8f5ace17aa3362b140fe672_cgraph.svg" width="335" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
-
-</div>
-</div>
-<a id="ga3b25c62be7b7e1138a7051011b4228c8" name="ga3b25c62be7b7e1138a7051011b4228c8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga3b25c62be7b7e1138a7051011b4228c8">&#9670;&#160;</a></span>prng_range_double()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">double prng_range_double </td>
-          <td>(</td>
-          <td class="paramtype">size_t *&#160;</td>
+          <td class="paramtype"><a class="el" href="group__prng.html#gabdc1716457db6d3f79b0a9cbd0431395">prng_seed_t</a> *&#160;</td>
           <td class="paramname"><em>seed</em>, </td>
         </tr>
         <tr>
@@ -534,50 +536,286 @@ Here is the call graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p>Generates a <code>double</code> bounded between <code>min</code> and <code>max</code>. </p>
-<p>Generates a bounded pseudo-random <code>double</code> value in <code>[min, max]</code>.</p>
+<p>Generate a Gaussian random number constrained to <code>[min, max]</code>. </p>
+<p>The function computes a mean at the centre of the interval and a standard deviation equal to a quarter of the interval width, then draws from a normal distribution clipped to two sigma.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramdir">[in,out]</td><td class="paramname">seed</td><td>Pointer to the mutable PRNG state. </td></tr>
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">seed</td><td>PRNG seed. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">min</td><td>Lower bound of the target range. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">max</td><td>Upper bound of the target range. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Random <code>double</code> inside the specified interval. </dd></dl>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="group__prng_gafd7a40601b33c8386f29e92fbedd03a0_cgraph.svg" width="100%" height="300"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+</div>
+
+</div>
+</div>
+<a id="gad44cf281949db3c8aebfa5b8c1e00505" name="gad44cf281949db3c8aebfa5b8c1e00505"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gad44cf281949db3c8aebfa5b8c1e00505">&#9670;&#160;</a></span>prng_next_b()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool prng_next_b </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group__prng.html#gabdc1716457db6d3f79b0a9cbd0431395">prng_seed_t</a> *&#160;</td>
+          <td class="paramname"><em>seed</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Generate a pseudo‑random boolean value. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">seed</td><td>PRNG seed. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><code>true</code> or <code>false</code> derived from the least‑significant bit. </dd></dl>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" frameborder="0" src="group__prng_gad44cf281949db3c8aebfa5b8c1e00505_cgraph.svg" width="303" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" frameborder="0" src="group__prng_gad44cf281949db3c8aebfa5b8c1e00505_icgraph.svg" width="267" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+
+</div>
+</div>
+<a id="ga525c7fd3398f32a3b87c1f6c0e0e437f" name="ga525c7fd3398f32a3b87c1f6c0e0e437f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga525c7fd3398f32a3b87c1f6c0e0e437f">&#9670;&#160;</a></span>prng_next_d()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">double prng_next_d </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group__prng.html#gabdc1716457db6d3f79b0a9cbd0431395">prng_seed_t</a> *&#160;</td>
+          <td class="paramname"><em>seed</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Generate a pseudo‑random double in the closed interval <code>[0.0, 1.0]</code>. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">seed</td><td>PRNG seed. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Normalised <code>double</code> value. </dd></dl>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" frameborder="0" src="group__prng_ga525c7fd3398f32a3b87c1f6c0e0e437f_cgraph.svg" width="303" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+
+</div>
+</div>
+<a id="gab3087539cf0e6eb9cebaac3abfa57268" name="gab3087539cf0e6eb9cebaac3abfa57268"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gab3087539cf0e6eb9cebaac3abfa57268">&#9670;&#160;</a></span>prng_next_gaussian_std()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">double prng_next_gaussian_std </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group__prng.html#gabdc1716457db6d3f79b0a9cbd0431395">prng_seed_t</a> *&#160;</td>
+          <td class="paramname"><em>seed</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Generate a standard normal (<code>N(0,1)</code>) random variable using the Box‑Muller transform. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">seed</td><td>PRNG seed. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Normally distributed <code>double</code> with mean 0 and variance 1. </dd></dl>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" frameborder="0" src="group__prng_gab3087539cf0e6eb9cebaac3abfa57268_cgraph.svg" width="538" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" frameborder="0" src="group__prng_gab3087539cf0e6eb9cebaac3abfa57268_icgraph.svg" width="616" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+
+</div>
+</div>
+<a id="ga195000842b83190db36fdd767d6eebad" name="ga195000842b83190db36fdd767d6eebad"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga195000842b83190db36fdd767d6eebad">&#9670;&#160;</a></span>prng_next_i64()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int64_t prng_next_i64 </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group__prng.html#gabdc1716457db6d3f79b0a9cbd0431395">prng_seed_t</a> *&#160;</td>
+          <td class="paramname"><em>seed</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Generate a pseudo‑random signed 64‑bit integer. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">seed</td><td>PRNG seed. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Random <code>int64_t</code> value. </dd></dl>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" frameborder="0" src="group__prng_ga195000842b83190db36fdd767d6eebad_cgraph.svg" width="315" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+
+</div>
+</div>
+<a id="ga1ea5f9fae4e511c3ac1de7d0569afdea" name="ga1ea5f9fae4e511c3ac1de7d0569afdea"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga1ea5f9fae4e511c3ac1de7d0569afdea">&#9670;&#160;</a></span>prng_next_u64()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint64_t prng_next_u64 </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group__prng.html#gabdc1716457db6d3f79b0a9cbd0431395">prng_seed_t</a> *&#160;</td>
+          <td class="paramname"><em>seed</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Generate a pseudo‑random unsigned 64‑bit integer. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">seed</td><td>PRNG seed. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Random <code>uint64_t</code> value. </dd></dl>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" frameborder="0" src="group__prng_ga1ea5f9fae4e511c3ac1de7d0569afdea_cgraph.svg" width="319" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+
+</div>
+</div>
+<a id="ga8304605929115cf769fa2df95a249345" name="ga8304605929115cf769fa2df95a249345"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga8304605929115cf769fa2df95a249345">&#9670;&#160;</a></span>prng_random_seed()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group__prng.html#gabdc1716457db6d3f79b0a9cbd0431395">prng_seed_t</a> prng_random_seed </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Create a reasonably unpredictable seed based on time, PID and stack address. </p>
+<dl class="section return"><dt>Returns</dt><dd>A <code>prng_seed_t</code> suitable for initialising the PRNG. </dd></dl>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" frameborder="0" src="group__prng_ga8304605929115cf769fa2df95a249345_icgraph.svg" width="635" height="599"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+
+</div>
+</div>
+<a id="gaa9f7df602ad9b787561bbf6c4ffcb156" name="gaa9f7df602ad9b787561bbf6c4ffcb156"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaa9f7df602ad9b787561bbf6c4ffcb156">&#9670;&#160;</a></span>prng_range_d()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">double prng_range_d </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group__prng.html#gabdc1716457db6d3f79b0a9cbd0431395">prng_seed_t</a> *&#160;</td>
+          <td class="paramname"><em>seed</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double&#160;</td>
+          <td class="paramname"><em>min</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double&#160;</td>
+          <td class="paramname"><em>max</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Generate a double bounded to <code>[min, max]</code>. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">seed</td><td>PRNG seed. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">min</td><td>Lower bound. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">max</td><td>Upper bound. </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>Bounded <code>double</code> value.</dd></dl>
-<p>Swaps <code>min</code> and <code>max</code> automatically if <code>min &gt; max</code>, then scales a normalized <code>[0.0, 1.0]</code> sample into <code>[min, max]</code>.</p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramdir">[in,out]</td><td class="paramname">seed</td><td>Pointer to the mutable PRNG state. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">min</td><td>Lower bound of the target range. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">max</td><td>Upper bound of the target range. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>Pseudo-random <code>double</code> value within <code>[min, max]</code>. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>Random <code>double</code> within the inclusive interval. </dd></dl>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="group__prng_ga3b25c62be7b7e1138a7051011b4228c8_cgraph.svg" width="347" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="group__prng_gaa9f7df602ad9b787561bbf6c4ffcb156_cgraph.svg" width="311" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="group__prng_ga3b25c62be7b7e1138a7051011b4228c8_icgraph.svg" width="450" height="86"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="group__prng_gaa9f7df602ad9b787561bbf6c4ffcb156_icgraph.svg" width="100%" height="475"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
 </div>
 
 </div>
 </div>
-<a id="gaae6cffccec04f482898c57842187d350" name="gaae6cffccec04f482898c57842187d350"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#gaae6cffccec04f482898c57842187d350">&#9670;&#160;</a></span>prng_range_int64()</h2>
+<a id="gabb9f062ae7c274ec94659f182ac286e6" name="gabb9f062ae7c274ec94659f182ac286e6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gabb9f062ae7c274ec94659f182ac286e6">&#9670;&#160;</a></span>prng_range_i64()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">int64_t prng_range_int64 </td>
+          <td class="memname">int64_t prng_range_i64 </td>
           <td>(</td>
-          <td class="paramtype">size_t *&#160;</td>
+          <td class="paramtype"><a class="el" href="group__prng.html#gabdc1716457db6d3f79b0a9cbd0431395">prng_seed_t</a> *&#160;</td>
           <td class="paramname"><em>seed</em>, </td>
         </tr>
         <tr>
@@ -600,50 +838,40 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p>Generates a signed 64-bit integer bounded between <code>min</code> and <code>max</code> (inclusive). </p>
-<p>Generates a bounded pseudo-random 64-bit signed integer in <code>[min, max]</code>.</p>
+<p>Generate a signed 64‑bit integer bounded to <code>[min, max]</code> (inclusive). </p>
+<p>The function automatically swaps <code>min</code> and <code>max</code> if they are provided in the wrong order. If the computed span overflows, the raw 64‑bit value is returned.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramdir">[in,out]</td><td class="paramname">seed</td><td>Pointer to the mutable PRNG state. </td></tr>
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">seed</td><td>PRNG seed. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">min</td><td>Lower bound (inclusive). </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">max</td><td>Upper bound (inclusive). </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>Bounded <code>int64_t</code> value.</dd></dl>
-<p>Swaps <code>min</code> and <code>max</code> automatically if <code>min &gt; max</code>. Returns <code>min</code> if the computed span overflows or is non-positive.</p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramdir">[in,out]</td><td class="paramname">seed</td><td>Pointer to the mutable PRNG state. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">min</td><td>Lower bound of the target range. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">max</td><td>Upper bound of the target range. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>Pseudo-random <code>int64_t</code> value within <code>[min, max]</code>. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>Random <code>int64_t</code> within the requested range. </dd></dl>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="group__prng_gaae6cffccec04f482898c57842187d350_cgraph.svg" width="335" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="group__prng_gabb9f062ae7c274ec94659f182ac286e6_cgraph.svg" width="323" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="group__prng_gaae6cffccec04f482898c57842187d350_icgraph.svg" width="324" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="group__prng_gabb9f062ae7c274ec94659f182ac286e6_icgraph.svg" width="299" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>
 </div>
-<a id="ga10454f7fee70664ea4274ea4ab1400c3" name="ga10454f7fee70664ea4274ea4ab1400c3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga10454f7fee70664ea4274ea4ab1400c3">&#9670;&#160;</a></span>prng_range_uint64()</h2>
+<a id="ga00e2644b14c5c092440a45164a634ad7" name="ga00e2644b14c5c092440a45164a634ad7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga00e2644b14c5c092440a45164a634ad7">&#9670;&#160;</a></span>prng_range_u64()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">uint64_t prng_range_uint64 </td>
+          <td class="memname">uint64_t prng_range_u64 </td>
           <td>(</td>
-          <td class="paramtype">size_t *&#160;</td>
+          <td class="paramtype"><a class="el" href="group__prng.html#gabdc1716457db6d3f79b0a9cbd0431395">prng_seed_t</a> *&#160;</td>
           <td class="paramname"><em>seed</em>, </td>
         </tr>
         <tr>
@@ -666,42 +894,31 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p>Generates an unsigned 64-bit integer bounded between <code>min</code> and <code>max</code> (inclusive). </p>
-<p>Generates a bounded pseudo-random 64-bit unsigned integer in <code>[min, max]</code>.</p>
+<p>Generate an unsigned 64‑bit integer bounded to <code>[min, max]</code> (inclusive). </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramdir">[in,out]</td><td class="paramname">seed</td><td>Pointer to the mutable PRNG state. </td></tr>
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">seed</td><td>PRNG seed. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">min</td><td>Lower bound (inclusive). </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">max</td><td>Upper bound (inclusive). </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>Bounded <code>uint64_t</code> value.</dd></dl>
-<p>Swaps <code>min</code> and <code>max</code> automatically if <code>min &gt; max</code>. When <code>max - min + 1</code> wraps to <code>0</code> (full 64-bit span), returns the raw 64-bit value directly.</p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramdir">[in,out]</td><td class="paramname">seed</td><td>Pointer to the mutable PRNG state. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">min</td><td>Lower bound of the target range. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">max</td><td>Upper bound of the target range. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>Pseudo-random <code>uint64_t</code> value within <code>[min, max]</code>. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>Random <code>uint64_t</code> within the requested range. </dd></dl>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="group__prng_ga10454f7fee70664ea4274ea4ab1400c3_cgraph.svg" width="343" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="group__prng_ga00e2644b14c5c092440a45164a634ad7_cgraph.svg" width="327" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="group__prng_ga10454f7fee70664ea4274ea4ab1400c3_icgraph.svg" width="482" height="280"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="group__prng_ga00e2644b14c5c092440a45164a634ad7_icgraph.svg" width="615" height="450"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>
 </div>
-<a id="ga22b059679f78766e30cc6a0df79132ce" name="ga22b059679f78766e30cc6a0df79132ce"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga22b059679f78766e30cc6a0df79132ce">&#9670;&#160;</a></span>prng_split_mix_64()</h2>
+<a id="ga99a219cf3909598d822151226e0e2d3c" name="ga99a219cf3909598d822151226e0e2d3c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga99a219cf3909598d822151226e0e2d3c">&#9670;&#160;</a></span>prng_split_mix_64()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -709,33 +926,25 @@ Here is the caller graph for this function:</div>
         <tr>
           <td class="memname">uint64_t prng_split_mix_64 </td>
           <td>(</td>
-          <td class="paramtype">size_t *&#160;</td>
+          <td class="paramtype"><a class="el" href="group__prng.html#gabdc1716457db6d3f79b0a9cbd0431395">prng_seed_t</a> *&#160;</td>
           <td class="paramname"><em>seed</em></td><td>)</td>
           <td></td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p>Advances the seed state and extracts a raw 64-bit value using SplitMix64. </p>
-<p>Advances the seed state using the SplitMix64 algorithm and returns a 64-bit pseudo-random value.</p>
+<p>Advances the PRNG state using SplitMix64 and returns a raw 64‑bit value. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramdir">[in,out]</td><td class="paramname">seed</td><td>Pointer to the mutable PRNG state. </td></tr>
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">seed</td><td>Pointer to the mutable PRNG seed. If <code>NULL</code>, the function returns <code>UINT64_MAX</code>. </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>64-bit pseudo-random value, or <code>UINT64_MAX</code> if <code>seed</code> is <code>NULL</code>.</dd></dl>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramdir">[in,out]</td><td class="paramname">seed</td><td>Pointer to the mutable PRNG state. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>A scrambled 64-bit unsigned integer, or <code>UINT64_MAX</code> if <code>seed</code> is <code>NULL</code>. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>A 64‑bit pseudo‑random number. </dd></dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="group__prng_ga22b059679f78766e30cc6a0df79132ce_icgraph.svg" width="100%" height="600"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="group__prng_ga99a219cf3909598d822151226e0e2d3c_icgraph.svg" width="100%" height="600"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
 </div>
 
 </div>

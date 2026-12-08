@@ -73,32 +73,44 @@ $(function() {
   <div class="summary">
 <a href="#pub-attribs">Public Attributes</a> &#124;
 <a href="structga__mutation__ctx__t-members.html">List of all members</a>  </div>
-  <div class="headertitle"><div class="title">ga_mutation_ctx_t Struct Reference<div class="ingroups"><a class="el" href="group__ga__engine.html">Core GA Engine</a></div></div></div>
+  <div class="headertitle"><div class="title">ga_mutation_ctx_t Struct Reference<div class="ingroups"><a class="el" href="group__ga__mutation.html">Mutation Operators</a></div></div></div>
 </div><!--header-->
 <div class="contents">
 
 <p>Execution context passed to mutation callbacks.  
  <a href="structga__mutation__ctx__t.html#details">More...</a></p>
 
-<p><code>#include &lt;<a class="el" href="ga__engine_8h_source.html">ga_engine.h</a>&gt;</code></p>
-<div class="dynheader">
-Collaboration diagram for ga_mutation_ctx_t:</div>
-<div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="structga__mutation__ctx__t__coll__graph.svg" width="154" height="124"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-<center><span class="legend">[<a href="graph_legend.html">legend</a>]</span></center></div>
+<p><code>#include &lt;<a class="el" href="ga__mutation_8h_source.html">ga_mutation.h</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
-<tr class="memitem:ad6cec134473433213b513cf08df19605" id="r_ad6cec134473433213b513cf08df19605"><td class="memItemLeft" align="right" valign="top">prng_range_d_f&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structga__mutation__ctx__t.html#ad6cec134473433213b513cf08df19605">prng_double</a></td></tr>
+<tr class="memitem:ad6cec134473433213b513cf08df19605" id="r_ad6cec134473433213b513cf08df19605"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__prng.html#ga99a97c7d6e9c2f3286ed7fcc1b44c2ba">prng_range_d_f</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structga__mutation__ctx__t.html#ad6cec134473433213b513cf08df19605">prng_double</a></td></tr>
 <tr class="separator:ad6cec134473433213b513cf08df19605"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a8b59dd98e730c88a0cb9fe503a20f500" id="r_a8b59dd98e730c88a0cb9fe503a20f500"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structprng__env__t.html">prng_env_t</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structga__mutation__ctx__t.html#a8b59dd98e730c88a0cb9fe503a20f500">prng_env</a></td></tr>
-<tr class="separator:a8b59dd98e730c88a0cb9fe503a20f500"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac097d2eac0b2c1e5962bb057dad039d1" id="r_ac097d2eac0b2c1e5962bb057dad039d1"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__gene.html#ga132cdfb898affc079ba1bd6473dbb14b">prng_dispatcher_f</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structga__mutation__ctx__t.html#ac097d2eac0b2c1e5962bb057dad039d1">dispatcher</a></td></tr>
+<tr class="separator:ac097d2eac0b2c1e5962bb057dad039d1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af0f3acc8f3dfe1d53465e2e1554c90e3" id="r_af0f3acc8f3dfe1d53465e2e1554c90e3"><td class="memItemLeft" align="right" valign="top">size_t *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structga__mutation__ctx__t.html#af0f3acc8f3dfe1d53465e2e1554c90e3">seed</a></td></tr>
+<tr class="separator:af0f3acc8f3dfe1d53465e2e1554c90e3"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a9c3aac5131c4521ba673f59f433e9502" id="r_a9c3aac5131c4521ba673f59f433e9502"><td class="memItemLeft" align="right" valign="top">void *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structga__mutation__ctx__t.html#a9c3aac5131c4521ba673f59f433e9502">user_data</a></td></tr>
 <tr class="separator:a9c3aac5131c4521ba673f59f433e9502"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Execution context passed to mutation callbacks. </p>
 </div><h2 class="groupheader">Member Data Documentation</h2>
+<a id="ac097d2eac0b2c1e5962bb057dad039d1" name="ac097d2eac0b2c1e5962bb057dad039d1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac097d2eac0b2c1e5962bb057dad039d1">&#9670;&#160;</a></span>dispatcher</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group__gene.html#ga132cdfb898affc079ba1bd6473dbb14b">prng_dispatcher_f</a> ga_mutation_ctx_t::dispatcher</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Gene PRNG dispatcher (defaults to <a class="el" href="group__gene.html#ga9717d9d3808712d8ff34310d4e5bd713" title="Resolves the default PRNG gene generator for a given gene type.">prng_dispatch_default</a>). </p>
+
+</div>
+</div>
 <a id="ad6cec134473433213b513cf08df19605" name="ad6cec134473433213b513cf08df19605"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ad6cec134473433213b513cf08df19605">&#9670;&#160;</a></span>prng_double</h2>
 
@@ -106,26 +118,26 @@ Public Attributes</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">prng_range_d_f ga_mutation_ctx_t::prng_double</td>
+          <td class="memname"><a class="el" href="group__prng.html#ga99a97c7d6e9c2f3286ed7fcc1b44c2ba">prng_range_d_f</a> ga_mutation_ctx_t::prng_double</td>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Bounded double PRNG function pointer. </p>
+<p>Bounded double PRNG function pointer (defaults to <a class="el" href="group__prng.html#gaa9f7df602ad9b787561bbf6c4ffcb156" title="Generate a double bounded to [min, max].">prng_range_d</a>). </p>
 
 </div>
 </div>
-<a id="a8b59dd98e730c88a0cb9fe503a20f500" name="a8b59dd98e730c88a0cb9fe503a20f500"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8b59dd98e730c88a0cb9fe503a20f500">&#9670;&#160;</a></span>prng_env</h2>
+<a id="af0f3acc8f3dfe1d53465e2e1554c90e3" name="af0f3acc8f3dfe1d53465e2e1554c90e3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af0f3acc8f3dfe1d53465e2e1554c90e3">&#9670;&#160;</a></span>seed</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="structprng__env__t.html">prng_env_t</a>* ga_mutation_ctx_t::prng_env</td>
+          <td class="memname">size_t* ga_mutation_ctx_t::seed</td>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>PRNG seed and dispatcher environment for mutation. </p>
+<p>Pointer to the mutation PRNG seed state. </p>
 
 </div>
 </div>
@@ -145,7 +157,7 @@ Public Attributes</h2></td></tr>
 </div>
 </div>
 <hr/>The documentation for this struct was generated from the following file:<ul>
-<li>include/<a class="el" href="ga__engine_8h_source.html">ga_engine.h</a></li>
+<li>include/<a class="el" href="ga__mutation_8h_source.html">ga_mutation.h</a></li>
 </ul>
 </div><!-- contents -->
 <!-- start footer part -->

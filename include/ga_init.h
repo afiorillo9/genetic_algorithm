@@ -66,7 +66,7 @@
  * ga_init_ctx_t ctx = {
  *     .user_data    = NULL,
  *     .seed_ptr     = &seed,
- *     .prng_range   = prng_range_uint64,
+ *     .prng_range   = prng_range_u64,
  *     .dispatcher   = prng_dispatch_default
  * };
  * ga_status_t rc = init_random(chromosome, &ch_config, &ctx);
@@ -95,14 +95,14 @@ typedef struct ga_init_ctx_t {
   void *user_data;
 
   /** @brief Pointer to the PRNG state/seed.
-   *  @details If `NULL`, a temporary seed derived from `rand()` is used
-   *           (non-reproducible). Share this pointer across initializers to
-   *           obtain reproducible population seeding. */
+   *  @details If `NULL`, a temporary seed derived from ::prng_random_seed()
+   *           is used (non-reproducible). Share this pointer across initializers
+   *           to obtain reproducible population seeding. */
   ga_seed_t *seed_ptr;
 
   /** @brief Bounded range PRNG function used to sample permutation indices.
-   *  @details Signature matches ::prng_range_u_f. If `NULL`,
-   *           ::prng_range_uint64 is used.
+   *  @details Signature matches ::prng_range_u64_f. If `NULL`,
+   *           ::prng_range_u64 is used.
    *  @note Only consulted by ::init_permutation; ::init_random uses the
    *        ::prng_dispatcher_f field via ::gene_init. */
   prng_range_u64_f prng_range;
@@ -125,7 +125,7 @@ typedef struct ga_init_ctx_t {
  * The function chooses the PRNG configuration in the following precedence
  * order (highest first):
  * 1. Fields of the supplied ::ga_init_ctx_t (`dispatcher`, `seed_ptr`).
- * 2. Built-in defaults (::prng_dispatch_default and a `rand()`-derived
+ * 2. Built-in defaults (::prng_dispatch_default and a ::prng_random_seed()-derived
  *    local seed).
  *
  * ### Complexity
@@ -144,8 +144,8 @@ typedef struct ga_init_ctx_t {
  * @retval ::GA_ERR_NULL_POINTER if `chromosome` or `ch_config` is `NULL`.
  *
  * @warning When `user_data` is `NULL` or its `seed_ptr` is `NULL`, a
- *          non-reproducible `rand()`-derived seed is used. Supply an explicit
- *          `seed_ptr` in production runs for determinism.
+ *          non-reproducible ::prng_random_seed()-derived seed is used. Supply an
+ *          explicit `seed_ptr` in production runs for determinism.
  * @see init_permutation, ga_init_ctx_t
  */
 ga_status_t init_random(gene_t *chromosome, ch_config_t *ch_config,
@@ -161,7 +161,7 @@ ga_status_t init_random(gene_t *chromosome, ch_config_t *ch_config,
  *    integer value `i` into `chromosome[i]` using ::i_to_gene with the
  *    per-locus type `ch_config->specs[i].type`.
  * 2. **Shuffle phase.** Applies the Fisher–Yates shuffle in-place using the
- *    range PRNG (::prng_range_u_f) and ::gene_swap. The shuffle iterates
+ *    range PRNG (::prng_range_u64_f) and ::gene_swap. The shuffle iterates
  *    `i` from `0` to `length - 2` and swaps `chromosome[i]` with
  *    `chromosome[j]` where `j = U[i, length - 1]`.
  *
@@ -192,7 +192,7 @@ ga_status_t init_random(gene_t *chromosome, ch_config_t *ch_config,
  * @warning The produced chromosome is a permutation of *generated* values,
  *          not necessarily of `[0, length)` in storage type; downstream
  *          permutation operators (e.g. `ga_crossover_permutation`) assume
- *          `.val_u` uniqueness and require all loci to encode distinct
+ *          `.val_u64` uniqueness and require all loci to encode distinct
  *          integers.
  * @see init_random, i_to_gene, ga_init_ctx_t
  */
@@ -202,22 +202,22 @@ ga_status_t init_permutation(gene_t *chromosome, ch_config_t *ch_config,
 /**
  * @brief Converts an integer value to a ::gene_t using a runtime type tag.
  *
- * @details Polymorphic constructor that packs an `int` into a ::gene_t by
+ * @details Polymorphic constructor that packs an `int64_t` into a ::gene_t by
  * writing the corresponding union member. For `TYPE_BOOL`, only the lowest
  * bit of `val` is retained (`val & 1`). For unknown type tags, the union's
- * `val_u` field is zeroed and a zero-valued gene is returned.
+ * `val_u64` field is zeroed and a zero-valued gene is returned.
  *
  * This helper is exported (non-`static`) so that user code and external
  * modules can construct genes consistently with the GA engine's type rules.
  *
  * ### Type mapping
- * | `type`        | Union member written | Truncation |
- * |---------------|----------------------|------------|
- * | `TYPE_BOOL`   | `val_b`              | `val & 1`  |
- * | `TYPE_INT`    | `val_i`              | `(int)`    |
- * | `TYPE_UINT`   | `val_u`              | `(uint64_t)` |
- * | `TYPE_DOUBLE` | `val_d`              | `(double)` |
- * | *(default)*   | `val_u = 0`          | n/a        |
+ * | `type`        | Union member written | Cast / Truncation |
+ * |---------------|----------------------|-------------------|
+ * | `TYPE_BOOL`   | `val_b`              | `val & 1`         |
+ * | `TYPE_INT`    | `val_i64`            | `int64_t`         |
+ * | `TYPE_UINT`   | `val_u64`            | `(uint64_t)`      |
+ * | `TYPE_DOUBLE` | `val_d`              | `(double)`        |
+ * | *(default)*   | `val_u64 = 0`        | n/a               |
  *
  * @param[in] type Runtime type tag identifying the target union member.
  * @param[in] val  Integer value to convert.

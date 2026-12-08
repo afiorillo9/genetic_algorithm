@@ -39,35 +39,7 @@
 #include "gene.h"
 #include "prng.h"
 
-/**
- * @brief Initializes a chromosome with uniformly random alleles.
- *
- * @details Implementation of ::init_random. Resolves the PRNG configuration
- * from the optional ::ga_init_ctx_t (preferring caller-supplied `dispatcher`
- * and `seed_ptr` over the defaults), then iterates over each locus and calls
- * ::gene_init to draw a value from the per-locus specification.
- *
- * ### PRNG resolution
- * - `dispatcher` ← `ctx->dispatcher` if non-`NULL`, else
- *   ::prng_dispatch_default.
- * - `seed_ptr`   ← `ctx->seed_ptr`   if non-`NULL`, else address of a local
- *   seed derived from `prng_random_seed()`.
- *
- * ### Complexity
- * - Time:  `O(length · cost_of_gene_init)`
- * - Space: `O(1)`.
- *
- * @param[out] chromosome Pointer to the chromosome buffer to populate.
- * @param[in]  ch_config  Pointer to the chromosome configuration metadata.
- * @param[in]  user_data  Pointer to a ::ga_init_ctx_t (may be `NULL`).
- *
- * @return ::GA_OK on success.
- * @retval ::GA_ERR_NULL_POINTER if `chromosome` or `ch_config` is `NULL`.
- *
- * @warning No validation is performed on `ch_config->specs`; the caller must
- *          ensure it references at least `length` valid specification entries.
- * @see init_permutation
- */
+/* Initializes a chromosome with uniformly random alleles. */
 ga_status_t init_random(gene_t *chromosome, ch_config_t *ch_config,
                         void *user_data) {
   if (chromosome == NULL || ch_config == NULL) {
@@ -87,22 +59,7 @@ ga_status_t init_random(gene_t *chromosome, ch_config_t *ch_config,
   return GA_OK;
 }
 
-/**
- * @brief Converts an integer value to a ::gene_t using a runtime type tag.
- *
- * @details Implementation of ::i_to_gene. Uses a `switch` over the ::type_t
- * enum to select the correct union member. The returned ::gene_t is
- * zero-initialized first, guaranteeing no partially-assigned fields escape.
- *
- * @param[in] type Runtime type tag.
- * @param[in] val  Integer value to convert.
- *
- * @return A fully-initialized ::gene_t populated according to `type`. For
- *         unknown type tags, `val_u` is left at `0` and a zero gene is
- *         returned.
- *
- * @note Lossy for `TYPE_BOOL` (`val & 1`).
- */
+/* Converts an integer value to a gene_t using a runtime type tag. */
 gene_t i_to_gene(gene_type_t type, int64_t val) {
   gene_t ret = {0};
   switch (type) {
@@ -124,44 +81,7 @@ gene_t i_to_gene(gene_type_t type, int64_t val) {
   return ret;
 }
 
-/**
- * @brief Initializes a chromosome as a random permutation of `[0, length)`.
- *
- * @details Implementation of ::init_permutation using an in-place
- * Fisher–Yates shuffle:
- *
- * 1. **Fill phase.** For each locus `i`, writes the allele encoding integer
- *    `i` using ::i_to_gene with the per-locus type
- *    `ch_config->specs[i].type`.
- * 2. **Shuffle phase.** Iterates `i` from `0` to `length - 2`, drawing
- *    `index = U[i, length - 1]` from the range PRNG and swapping
- *    `chromosome[i]` with `chromosome[index]` via ::gene_swap when
- *    `index != i`.
- *
- * ### PRNG resolution
- * - `prng_range` ← `ctx->prng_range` if non-`NULL`, else
- *   ::prng_range_uint64.
- * - `seed_ptr`  ← `ctx->seed_ptr`   if non-`NULL`, else address of a local
- *   seed derived from `prng_random_seed()`.
- *
- * ### Complexity
- * - Time:  `O(length)` expected.
- * - Space: `O(1)`.
- *
- * @param[out] chromosome Pointer to the chromosome buffer to populate.
- * @param[in]  ch_config  Pointer to the chromosome configuration metadata.
- * @param[in]  user_data  Pointer to a ::ga_init_ctx_t (may be `NULL`).
- *
- * @return ::GA_OK on success.
- * @retval ::GA_ERR_NULL_POINTER if `chromosome`, `ch_config`, or
- *         `ch_config->specs` is `NULL`.
- * @retval ::GA_ERR_INVALID_PARAM if `ch_config->length < 1`.
- *
- * @warning All loci must encode distinct integer values for the result to be
- *          a true permutation; mixing `TYPE_BOOL` with other types collapses
- *          indices and breaks permutation semantics.
- * @see init_random, i_to_gene
- */
+/* Initializes a chromosome as a random permutation of [0, length). */
 ga_status_t init_permutation(gene_t *chromosome, ch_config_t *ch_config,
                              void *user_data) {
   if (chromosome == NULL || ch_config == NULL || ch_config->specs == NULL) {

@@ -75,6 +75,8 @@ $(function() {
 </div><!-- top -->
 <div class="header">
   <div class="summary">
+<a href="#nested-classes">Classes</a> &#124;
+<a href="#typedef-members">Typedefs</a> &#124;
 <a href="#func-members">Functions</a>  </div>
   <div class="headertitle"><div class="title">ga_crossover.h File Reference</div></div>
 </div><!--header-->
@@ -82,48 +84,68 @@ $(function() {
 
 <p>Public interface declarations for Genetic Algorithm (GA) crossover operators.  
 <a href="#details">More...</a></p>
-<div class="textblock"><code>#include &quot;<a class="el" href="gene_8h_source.html">gene.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="chromosome_8h_source.html">chromosome.h</a>&quot;</code><br />
+<div class="textblock"><code>#include &quot;<a class="el" href="chromosome_8h_source.html">chromosome.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="ga__engine_8h_source.html">ga_engine.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="ga__error_8h_source.html">ga_error.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="gene_8h_source.html">gene.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="prng_8h_source.html">prng.h</a>&quot;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for ga_crossover.h:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="ga__crossover_8h__incl.svg" width="434" height="330"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="ga__crossover_8h__incl.svg" width="602" height="403"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div><div class="textblock"><div class="dynheader">
 This graph shows which files directly or indirectly include this file:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="ga__crossover_8h__dep__incl.svg" width="312" height="110"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="ga__crossover_8h__dep__incl.svg" width="299" height="110"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div>
 <p><a href="ga__crossover_8h_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+Classes</h2></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structga__crossover__ctx__t.html">ga_crossover_ctx_t</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Execution context passed to crossover callbacks.  <a href="structga__crossover__ctx__t.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="typedef-members" name="typedef-members"></a>
+Typedefs</h2></td></tr>
+<tr class="memitem:ga7542a9b1e38711c409891db059ebda0b" id="r_ga7542a9b1e38711c409891db059ebda0b"><td class="memItemLeft" align="right" valign="top">typedef struct <a class="el" href="structga__crossover__ctx__t.html">ga_crossover_ctx_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__crossover.html#ga7542a9b1e38711c409891db059ebda0b">ga_crossover_ctx_t</a></td></tr>
+<tr class="separator:ga7542a9b1e38711c409891db059ebda0b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:gae9a4b3c05cbc2631f451bee1d6299328" id="r_gae9a4b3c05cbc2631f451bee1d6299328"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__crossover.html#gae9a4b3c05cbc2631f451bee1d6299328">ga_crossover_single_point</a> (<a class="el" href="uniongene__t.html">gene_t</a> *parent_a, <a class="el" href="uniongene__t.html">gene_t</a> *parent_b, <a class="el" href="uniongene__t.html">gene_t</a> *child_a, <a class="el" href="uniongene__t.html">gene_t</a> *child_b, <a class="el" href="structch__config__t.html">ch_config_t</a> *ch_config, void *user_data)</td></tr>
-<tr class="memdesc:gae9a4b3c05cbc2631f451bee1d6299328"><td class="mdescLeft">&#160;</td><td class="mdescRight">Performs a standard single-point crossover at the midpoint of the chromosome.  <br /></td></tr>
+<tr class="memdesc:gae9a4b3c05cbc2631f451bee1d6299328"><td class="mdescLeft">&#160;</td><td class="mdescRight">Performs a deterministic single-point crossover at the chromosome midpoint.  <br /></td></tr>
 <tr class="separator:gae9a4b3c05cbc2631f451bee1d6299328"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:gadbe111b8aa9dc7b9f5e87feb3cdef1a1" id="r_gadbe111b8aa9dc7b9f5e87feb3cdef1a1"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__crossover.html#gadbe111b8aa9dc7b9f5e87feb3cdef1a1">ga_crossover_single_point_uniform_random</a> (<a class="el" href="uniongene__t.html">gene_t</a> *parent_a, <a class="el" href="uniongene__t.html">gene_t</a> *parent_b, <a class="el" href="uniongene__t.html">gene_t</a> *child_a, <a class="el" href="uniongene__t.html">gene_t</a> *child_b, <a class="el" href="structch__config__t.html">ch_config_t</a> *ch_config, void *user_data)</td></tr>
 <tr class="memdesc:gadbe111b8aa9dc7b9f5e87feb3cdef1a1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Performs a single-point crossover at a uniformly random split index.  <br /></td></tr>
 <tr class="separator:gadbe111b8aa9dc7b9f5e87feb3cdef1a1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga970a1ee0a3d148919759fc11aa855091" id="r_ga970a1ee0a3d148919759fc11aa855091"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__crossover.html#ga970a1ee0a3d148919759fc11aa855091">ga_crossover_double_point</a> (<a class="el" href="uniongene__t.html">gene_t</a> *parent_a, <a class="el" href="uniongene__t.html">gene_t</a> *parent_b, <a class="el" href="uniongene__t.html">gene_t</a> *child_a, <a class="el" href="uniongene__t.html">gene_t</a> *child_b, <a class="el" href="structch__config__t.html">ch_config_t</a> *ch_config, void *user_data)</td></tr>
-<tr class="memdesc:ga970a1ee0a3d148919759fc11aa855091"><td class="mdescLeft">&#160;</td><td class="mdescRight">Performs a double-point crossover between two random split points.  <br /></td></tr>
+<tr class="memdesc:ga970a1ee0a3d148919759fc11aa855091"><td class="mdescLeft">&#160;</td><td class="mdescRight">Performs a deterministic double-point crossover.  <br /></td></tr>
 <tr class="separator:ga970a1ee0a3d148919759fc11aa855091"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:gaee33f9d177f47bb3b67c7e0faa369eba" id="r_gaee33f9d177f47bb3b67c7e0faa369eba"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__crossover.html#gaee33f9d177f47bb3b67c7e0faa369eba">ga_crossover_triple_point</a> (<a class="el" href="uniongene__t.html">gene_t</a> *parent_a, <a class="el" href="uniongene__t.html">gene_t</a> *parent_b, <a class="el" href="uniongene__t.html">gene_t</a> *child_a, <a class="el" href="uniongene__t.html">gene_t</a> *child_b, <a class="el" href="structch__config__t.html">ch_config_t</a> *ch_config, void *user_data)</td></tr>
-<tr class="memdesc:gaee33f9d177f47bb3b67c7e0faa369eba"><td class="mdescLeft">&#160;</td><td class="mdescRight">Performs a triple-point crossover across three split points.  <br /></td></tr>
+<tr class="memdesc:gaee33f9d177f47bb3b67c7e0faa369eba"><td class="mdescLeft">&#160;</td><td class="mdescRight">Performs a deterministic triple-point crossover.  <br /></td></tr>
 <tr class="separator:gaee33f9d177f47bb3b67c7e0faa369eba"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga4808cdc979764250be2a0d347fe8cc18" id="r_ga4808cdc979764250be2a0d347fe8cc18"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__crossover.html#ga4808cdc979764250be2a0d347fe8cc18">ga_crossover_permutation</a> (<a class="el" href="uniongene__t.html">gene_t</a> *parent_a, <a class="el" href="uniongene__t.html">gene_t</a> *parent_b, <a class="el" href="uniongene__t.html">gene_t</a> *child_a, <a class="el" href="uniongene__t.html">gene_t</a> *child_b, <a class="el" href="structch__config__t.html">ch_config_t</a> *ch_config, void *user_data)</td></tr>
+<tr class="memdesc:ga4808cdc979764250be2a0d347fe8cc18"><td class="mdescLeft">&#160;</td><td class="mdescRight">Performs permutation-preserving Order Crossover (OX1).  <br /></td></tr>
+<tr class="separator:ga4808cdc979764250be2a0d347fe8cc18"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Public interface declarations for Genetic Algorithm (GA) crossover operators. </p>
-<p>Declares the function prototypes and configuration constants for standard recombination strategies, including single-point (midpoint and uniform-random), double-point, and triple-point crossover methods. These operators manipulate contiguous genomic buffers safely within the evolution pipeline.</p>
+<p>Declares the function prototypes and configuration constants for standard recombination strategies, including single-point (midpoint and uniform-random), double-point, triple-point, and permutation-preserving (OX1) crossover methods. These operators manipulate contiguous genomic buffers safely within the evolution pipeline.</p>
 <p>&mdash; COPYRIGHT &amp; LICENSE &mdash; </p><dl class="section author"><dt>Author</dt><dd>Angelo Fiorillo <a href="#" onclick="location.href='mai'+'lto:'+'ang'+'el'+'ofi'+'or'+'ill'+'o@'+'hot'+'ma'+'il.'+'co'+'m'; return false;">angel<span class="obfuscator">.nosp@m.</span>ofio<span class="obfuscator">.nosp@m.</span>rillo<span class="obfuscator">.nosp@m.</span>@hot<span class="obfuscator">.nosp@m.</span>mail.<span class="obfuscator">.nosp@m.</span>com</a> </dd></dl>
-<dl class="section copyright"><dt>Copyright</dt><dd>2026 Angelo Fiorillo @license GPLv3</dd></dl>
+<dl class="section copyright"><dt>Copyright</dt><dd>2026 Angelo Fiorillo </dd></dl>
+<dl class="section user"><dt>License:</dt><dd>GPLv3</dd></dl>
 <p>&mdash; HISTORY &mdash; </p><dl class="section version"><dt>Version</dt><dd>0.2.0 </dd></dl>
-<dl class="section date"><dt>Date</dt><dd>2026-11-08 @last_modified 2026-11-11 @last_modifier Angelo Fiorillo</dd></dl>
+<dl class="section date"><dt>Date</dt><dd>2026-11-08 </dd></dl>
+<dl class="section user"><dt>Last Modified:</dt><dd>2026-11-26 </dd></dl>
+<dl class="section user"><dt>Last Modifier:</dt><dd>Angelo Fiorillo</dd></dl>
 <p>&mdash; MAIN FEATURES &mdash;</p><ul>
 <li>Standardized polymorphic signatures for all genetic crossover routines.</li>
 <li>Preset structural operators (single, double, and triple-point crossover).</li>
 <li>Stochastic variant support (uniform random single-point crossover).</li>
+<li>Order Crossover (OX1) for permutation-encoded chromosomes.</li>
 <li>Safe, decoupled headers designed for modular engine orchestration.</li>
 </ul>
 <dl class="section note"><dt>Note</dt><dd>Ensure the parent and child gene buffers are properly allocated before invoking these operators. </dd></dl>

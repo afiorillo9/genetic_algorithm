@@ -75,6 +75,8 @@ $(function() {
 </div><!-- top -->
 <div class="header">
   <div class="summary">
+<a href="#nested-classes">Classes</a> &#124;
+<a href="#typedef-members">Typedefs</a> &#124;
 <a href="#func-members">Functions</a>  </div>
   <div class="headertitle"><div class="title">ga_mutation.h File Reference</div></div>
 </div><!--header-->
@@ -82,98 +84,51 @@ $(function() {
 
 <p>Public interface declarations for Genetic Algorithm (GA) mutation operators.  
 <a href="#details">More...</a></p>
-<div class="textblock"><code>#include &quot;<a class="el" href="ga__engine_8h_source.html">ga_engine.h</a>&quot;</code><br />
+<div class="textblock"><code>#include &quot;<a class="el" href="chromosome_8h_source.html">chromosome.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="ga__engine_8h_source.html">ga_engine.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="ga__error_8h_source.html">ga_error.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="gene_8h_source.html">gene.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="prng_8h_source.html">prng.h</a>&quot;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for ga_mutation.h:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="ga__mutation_8h__incl.svg" width="470" height="403"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="ga__mutation_8h__incl.svg" width="602" height="403"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div><div class="textblock"><div class="dynheader">
 This graph shows which files directly or indirectly include this file:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="ga__mutation_8h__dep__incl.svg" width="310" height="110"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="ga__mutation_8h__dep__incl.svg" width="178" height="110"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div>
 <p><a href="ga__mutation_8h_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+Classes</h2></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structga__mutation__ctx__t.html">ga_mutation_ctx_t</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Execution context passed to mutation callbacks.  <a href="structga__mutation__ctx__t.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="typedef-members" name="typedef-members"></a>
+Typedefs</h2></td></tr>
+<tr class="memitem:ga2fd0e2e9066e66474c2203a7a657cf2a" id="r_ga2fd0e2e9066e66474c2203a7a657cf2a"><td class="memItemLeft" align="right" valign="top">typedef struct <a class="el" href="structga__mutation__ctx__t.html">ga_mutation_ctx_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__mutation.html#ga2fd0e2e9066e66474c2203a7a657cf2a">ga_mutation_ctx_t</a></td></tr>
+<tr class="separator:ga2fd0e2e9066e66474c2203a7a657cf2a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a7c37dea195c6bd66a81e1bc9499dc2f3" id="r_a7c37dea195c6bd66a81e1bc9499dc2f3"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="ga__mutation_8h.html#a7c37dea195c6bd66a81e1bc9499dc2f3">ga_mutation_urr</a> (<a class="el" href="uniongene__t.html">gene_t</a> *ch, <a class="el" href="structch__config__t.html">ch_config_t</a> *<a class="el" href="ga__program_8c.html#a1fd852fa08ce96eeaffee3ca5044d0f0">config</a>, <a class="el" href="group__ga__engine.html#gab3c7fcbaba8683ae417652c5e1a05ed0">ga_rate_t</a> mutation_rate, void *user_data)</td></tr>
-<tr class="memdesc:a7c37dea195c6bd66a81e1bc9499dc2f3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Performs Uniform Random Resetting (URR) mutation on a chromosome.  <br /></td></tr>
-<tr class="separator:a7c37dea195c6bd66a81e1bc9499dc2f3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gac62d239f6f514320304f67e7abb1488f" id="r_gac62d239f6f514320304f67e7abb1488f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__mutation.html#gac62d239f6f514320304f67e7abb1488f">ga_mutation_urr</a> (<a class="el" href="uniongene__t.html">gene_t</a> *ch, <a class="el" href="structch__config__t.html">ch_config_t</a> *config, <a class="el" href="group__ga__engine.html#gab3c7fcbaba8683ae417652c5e1a05ed0">ga_rate_t</a> mutation_rate, size_t *mutation_count, void *user_data)</td></tr>
+<tr class="memdesc:gac62d239f6f514320304f67e7abb1488f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Performs Uniform Random Resetting (URR) mutation on a chromosome.  <br /></td></tr>
+<tr class="separator:gac62d239f6f514320304f67e7abb1488f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga9bdfbd491f5191cddce9ecbbdc638424" id="r_ga9bdfbd491f5191cddce9ecbbdc638424"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__mutation.html#ga9bdfbd491f5191cddce9ecbbdc638424">ga_mutation_permutation</a> (<a class="el" href="uniongene__t.html">gene_t</a> *ch, <a class="el" href="structch__config__t.html">ch_config_t</a> *config, <a class="el" href="group__ga__engine.html#gab3c7fcbaba8683ae417652c5e1a05ed0">ga_rate_t</a> mutation_rate, size_t *mutation_count, void *user_data)</td></tr>
+<tr class="memdesc:ga9bdfbd491f5191cddce9ecbbdc638424"><td class="mdescLeft">&#160;</td><td class="mdescRight">Performs swap-based permutation mutation on a chromosome.  <br /></td></tr>
+<tr class="separator:ga9bdfbd491f5191cddce9ecbbdc638424"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga1dcabd5b5e813ea73b6f00fbb34d002e" id="r_ga1dcabd5b5e813ea73b6f00fbb34d002e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__ga__error.html#gab84bc631a5ab2dbaf927deefeef2e648">ga_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__ga__mutation.html#ga1dcabd5b5e813ea73b6f00fbb34d002e">ga_mutation_inversion</a> (<a class="el" href="uniongene__t.html">gene_t</a> *ch, <a class="el" href="structch__config__t.html">ch_config_t</a> *config, <a class="el" href="group__ga__engine.html#gab3c7fcbaba8683ae417652c5e1a05ed0">ga_rate_t</a> mutation_rate, size_t *mutation_count, void *user_data)</td></tr>
+<tr class="memdesc:ga1dcabd5b5e813ea73b6f00fbb34d002e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Performs chromosome-level inversion mutation on a permutation.  <br /></td></tr>
+<tr class="separator:ga1dcabd5b5e813ea73b6f00fbb34d002e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Public interface declarations for Genetic Algorithm (GA) mutation operators. </p>
-<p>Declares mutation operators such as Uniform Random Resetting (URR), which stochastically alters chromosome alleles within their defined boundary constraints based on a given mutation probability rate.</p>
-<p>&mdash; COPYRIGHT &amp; LICENSE &mdash; </p><dl class="section author"><dt>Author</dt><dd>Angelo Fiorillo <a href="#" onclick="location.href='mai'+'lto:'+'ang'+'el'+'ofi'+'or'+'ill'+'o@'+'hot'+'ma'+'il.'+'co'+'m'; return false;">angel<span class="obfuscator">.nosp@m.</span>ofio<span class="obfuscator">.nosp@m.</span>rillo<span class="obfuscator">.nosp@m.</span>@hot<span class="obfuscator">.nosp@m.</span>mail.<span class="obfuscator">.nosp@m.</span>com</a> </dd></dl>
-<dl class="section copyright"><dt>Copyright</dt><dd>2026 Angelo Fiorillo @license GPLv3</dd></dl>
-<p>&mdash; HISTORY &mdash; </p><dl class="section version"><dt>Version</dt><dd>0.2.0 </dd></dl>
-<dl class="section date"><dt>Date</dt><dd>2026-11-08 @last_modified 2026-11-11 @last_modifier Angelo Fiorillo</dd></dl>
-<p>&mdash; MAIN FEATURES &mdash;</p><ul>
-<li>Standardized polymorphic signatures matching engine mutation requirements (<code>ga_mutation_f</code>).</li>
-<li>Uniform Random Resetting (URR) strategy for stochastic allele perturbation.</li>
-<li>Decoupled operator design leveraging the engine's internal PRNG environment.</li>
-</ul>
-<dl class="section note"><dt>Note</dt><dd>Ensure the chromosome gene buffer and configuration specs are fully initialized before invoking mutation routines. </dd></dl>
-</div><h2 class="groupheader">Function Documentation</h2>
-<a id="a7c37dea195c6bd66a81e1bc9499dc2f3" name="a7c37dea195c6bd66a81e1bc9499dc2f3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7c37dea195c6bd66a81e1bc9499dc2f3">&#9670;&#160;</a></span>ga_mutation_urr()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">size_t ga_mutation_urr </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="uniongene__t.html">gene_t</a> *&#160;</td>
-          <td class="paramname"><em>ch</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype"><a class="el" href="structch__config__t.html">ch_config_t</a> *&#160;</td>
-          <td class="paramname"><em>config</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype"><a class="el" href="group__ga__engine.html#gab3c7fcbaba8683ae417652c5e1a05ed0">ga_rate_t</a>&#160;</td>
-          <td class="paramname"><em>mutation_rate</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">void *&#160;</td>
-          <td class="paramname"><em>user_data</em>&#160;</td>
-        </tr>
-        <tr>
-          <td></td>
-          <td>)</td>
-          <td></td><td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Performs Uniform Random Resetting (URR) mutation on a chromosome. </p>
-<p>Iterates through each gene in the chromosome, evaluating the mutation rate against a pseudo-random probability draw. If triggered, the gene is re-initialized within its configured boundaries using the PRNG environment from the user context. </p><dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">ch</td><td>Pointer to the chromosome gene buffer to mutate. </td></tr>
-    <tr><td class="paramname">config</td><td>Pointer to the chromosome configuration metadata and boundaries. </td></tr>
-    <tr><td class="paramname">mutation_rate</td><td>Probability rate of mutation per locus (range [0.0, 1.0]). </td></tr>
-    <tr><td class="paramname">user_data</td><td>Pointer to user-defined context (typically contains the mutation PRNG environment). </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>The total number of gene mutations performed. </dd></dl>
-<div class="dynheader">
-Here is the call graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="ga__mutation_8h_a7c37dea195c6bd66a81e1bc9499dc2f3_cgraph.svg" width="282" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
-
-</div>
-</div>
-</div><!-- contents -->
+<p>Declares mutation operators such as Uniform Random Resetting (URR), which stochastically alters chromosome alleles within their defined boundary constraints based on a given mutation probability rate. </p>
+</div></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
 Generated by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8

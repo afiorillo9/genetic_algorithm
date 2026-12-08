@@ -1,55 +1,44 @@
 /**
- * @file prng.dox
- * @brief Doxygen documentation wrapper for the PRNG subsystem.
+ * @page prng_module PRNG Subsystem (`prng`)
+ * @brief Architectural guide, SplitMix64 state advancement, bounded ranges, and
+ *        Gaussian sampling for `prng.h`, `prng_internal.h`, and `prng.c`.
  *
- * This file contains additional documentation for the PRNG interface defined in
- * `include/prng.h`. It does not modify the original header; instead it employs the
- * Doxygen `@include` directive to pull in the header’s source code and augments it
- * with module‑level description, usage examples and API reference.
+ * @section prng_overview Overview
+ * The Genetic Algorithm engine uses a **SplitMix64** pseudo-random number
+ * generator. The PRNG is stateful: a mutable `prng_seed_t` (`size_t`) pointer
+ * is passed to each call, advancing the state and returning a deterministic
+ * value.
  *
- * @defgroup prng_documentation PRNG Documentation
- * @ingroup prng
- * @brief Comprehensive overview of the PRNG API.
- * @{
- */
-
-/** @page prng_overview PRNG Subsystem Overview
+ * The public API in `prng.h` is organized into:
+ * - **Core state transition:** `prng_split_mix_64` and `prng_random_seed`.
+ * - **Raw primitive generators:** `prng_next_b`, `prng_next_i64`,
+ *   `prng_next_u64`, and `prng_next_d` (normalized to `[0.0, 1.0]`).
+ * - **Bounded range generators:** `prng_range_i64`, `prng_range_u64`, and
+ *   `prng_range_d` (inclusive `[min, max]`, auto-swapping inverted bounds).
+ * - **Gaussian helpers:** `prng_next_gaussian_std` (Box-Muller `N(0, 1)`),
+ *   `prng_gaussian_range` (centered two-sigma sampling in `[min, max]`), and
+ *   the internal `prng_gaussian_2sigma` helper exposed via
+ *   `internals/prng_internal.h`.
  *
- * The Genetic Algorithm engine uses a *SplitMix64* pseudo‑random number
- * generator.  The PRNG is stateful – a mutable seed (`prng_seed_t`) is passed to
- * each function, which advances the internal state and returns a random value.
- *
- * The public API is split into three groups:
- *   - **Raw primitive generators** – return an unbounded random value of a given
- *     type (`bool`, `int64_t`, `uint64_t`, `double`).
- *   - **Bounded range generators** – return a value constrained to a user‑
- *     supplied interval.
- *   - **Gaussian helpers** – provide normal‑distributed values, either standard
- *     (`N(0,1)`) or clipped to a specific range.
- *
- * @section prng_usage Example usage
- * ```c
+ * @section prng_usage Example Usage
+ * @code{.c}
  * #include "prng.h"
  *
  * prng_seed_t seed = prng_random_seed();
  *
  * // Raw primitives
- * bool  b   = prng_next_b(&seed);
- * int64_t i = prng_next_i64(&seed);
+ * bool     b = prng_next_b(&seed);
+ * int64_t  i = prng_next_i64(&seed);
  * uint64_t u = prng_next_u64(&seed);
- * double d = prng_next_d(&seed);
+ * double   d = prng_next_d(&seed);
  *
  * // Bounded ranges
- * int64_t i_r = prng_range_i64(&seed, -10, 10);
+ * int64_t  i_r = prng_range_i64(&seed, -10, 10);
  * uint64_t u_r = prng_range_u64(&seed, 0, 100);
- * double  d_r = prng_range_d(&seed, 0.0, 1.0);
+ * double   d_r = prng_range_d(&seed, 0.0, 1.0);
  *
  * // Gaussian
- * double g = prng_next_gaussian_std(&seed);
+ * double g         = prng_next_gaussian_std(&seed);
  * double g_clipped = prng_gaussian_range(&seed, -2.0, 2.0);
- * ```
+ * @endcode
  */
-
-/** @} */
-
-/** @include "../include/prng.h" */

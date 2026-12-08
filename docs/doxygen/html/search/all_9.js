@@ -1,11 +1,9 @@
 var searchData=
 [
-  ['main_0',['main',['../ga__program_8c.html#a840291bc02cba5474a4cb46a9b9566fe',1,'ga_program.c']]],
-  ['max_1',['max',['../structga__history__t.html#a095dda6ff21beb2e92b2a313f4c4ad08',1,'ga_history_t::max'],['../structgene__specs__t.html#a1b601bea10a1b2e0457f5e166d43145a',1,'gene_specs_t::max']]],
-  ['mean_2',['mean',['../structga__history__t.html#a3b3318380d8e1ce1f1705581dfc2ac42',1,'ga_history_t']]],
-  ['methods_3',['methods',['../structga__t.html#a4b323c6bcd59e42facc375a86f851de1',1,'ga_t::methods'],['../ga__program_8c.html#a9d9dfd114349573f2eec3620be9d7fb9',1,'methods:&#160;ga_program.c']]],
-  ['min_4',['min',['../structga__history__t.html#a4d0a5b8e2187130a7bab03b9eb25c452',1,'ga_history_t::min'],['../structgene__specs__t.html#ac634541b65162a7ea2f75a5b21e412ef',1,'gene_specs_t::min']]],
-  ['mutation_5',['mutation',['../structga__methods__t.html#a96521122a3153fb7c3cd70fca35ae546',1,'ga_methods_t']]],
-  ['mutation_5fcount_6',['mutation_count',['../structga__history__t.html#a2546467fc5c4a9ecf8ff5ce6e2365066',1,'ga_history_t']]],
-  ['mutation_5frate_7',['mutation_rate',['../structga__params__t.html#ae15649b9077b73b9133d5ff2316f8b8c',1,'ga_params_t']]]
+  ['basic_20propagation_0',['4.1 Basic propagation',['../ga_error_page.html#ga_error_usage_basic',1,'']]],
+  ['best_5ffitness_5findex_1',['best_fitness_index',['../structga__history__t.html#a779984de92b3d768ccd77f94a3278f08',1,'ga_history_t']]],
+  ['block_2',['block',['../structga__population__t.html#a8dbc6a1a5a8897453854d2d5c018b7c3',1,'ga_population_t::block'],['../structga__history__t.html#a57d2cefd1f992070e4322fc9d2abf0d2',1,'ga_history_t::block']]],
+  ['box_20coverage_3',['box coverage',['../ga_error_page.html#ga_error_wb',1,'5.2 White-box coverage'],['../ga_survivor_selection_page.html#ga_survivor_testing_wb',1,'6.2 White-box coverage']]],
+  ['buffering_4',['Memory Layout &amp; Double Buffering',['../ga_engine_module.html#ga_engine_memory',1,'']]],
+  ['building_20a_20diagnostic_20report_5',['4.3 Building a diagnostic report',['../ga_error_page.html#ga_error_usage_table',1,'']]]
 ];

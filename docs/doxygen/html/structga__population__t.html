@@ -91,6 +91,8 @@ Collaboration diagram for ga_population_t:</div>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a99b2f7b9779e137558c104797b8741f9" id="r_a99b2f7b9779e137558c104797b8741f9"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structga__population__t.html#a99b2f7b9779e137558c104797b8741f9">size</a></td></tr>
 <tr class="separator:a99b2f7b9779e137558c104797b8741f9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8dbc6a1a5a8897453854d2d5c018b7c3" id="r_a8dbc6a1a5a8897453854d2d5c018b7c3"><td class="memItemLeft" align="right" valign="top">void *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structga__population__t.html#a8dbc6a1a5a8897453854d2d5c018b7c3">block</a></td></tr>
+<tr class="separator:a8dbc6a1a5a8897453854d2d5c018b7c3"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad5f4c7fae7d98b93653538aee9139a8d" id="r_ad5f4c7fae7d98b93653538aee9139a8d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="uniongene__t.html">gene_t</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structga__population__t.html#ad5f4c7fae7d98b93653538aee9139a8d">chromosomes</a></td></tr>
 <tr class="separator:ad5f4c7fae7d98b93653538aee9139a8d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae80a425e9410c782681d6771d936dc86" id="r_ae80a425e9410c782681d6771d936dc86"><td class="memItemLeft" align="right" valign="top"><a class="el" href="uniongene__t.html">gene_t</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structga__population__t.html#ae80a425e9410c782681d6771d936dc86">new_gen</a></td></tr>
@@ -103,6 +105,21 @@ Public Attributes</h2></td></tr>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Active and next-generation chromosome and fitness buffers. </p>
 </div><h2 class="groupheader">Member Data Documentation</h2>
+<a id="a8dbc6a1a5a8897453854d2d5c018b7c3" name="a8dbc6a1a5a8897453854d2d5c018b7c3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8dbc6a1a5a8897453854d2d5c018b7c3">&#9670;&#160;</a></span>block</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void* ga_population_t::block</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Single contiguous heap arena backing chromosomes, <code>new_gen</code>, and fitness arrays. </p>
+
+</div>
+</div>
 <a id="ad5f4c7fae7d98b93653538aee9139a8d" name="ad5f4c7fae7d98b93653538aee9139a8d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ad5f4c7fae7d98b93653538aee9139a8d">&#9670;&#160;</a></span>chromosomes</h2>
 

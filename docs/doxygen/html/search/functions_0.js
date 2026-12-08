@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['_5fga_5fcrossover_5fk_5fpoint_0',['_ga_crossover_k_point',['../group__ga__crossover.html#ga4e4200c503d2c53072909d619b630364',1,'ga_crossover.c']]],
-  ['_5fga_5fcrossover_5fsingle_5fpoint_1',['_ga_crossover_single_point',['../group__ga__crossover.html#gae8ad8078d3ebfc25b0bfee7398501aba',1,'ga_crossover.c']]],
-  ['_5fga_5fparent_5fselection_5ftournament_5fk_2',['_ga_parent_selection_tournament_k',['../ga__parent__selection_8c.html#aac81eb0e1aa8dd53c7f9bc3cf77a824d',1,'ga_parent_selection.c']]]
+  ['ch_5fsizeof_0',['ch_sizeof',['../group__chromosome.html#ga9ba421e7a0a4c5a9b0a07d5d817faddb',1,'ch_sizeof(const ch_config_t *ch_config):&#160;ga_engine.c'],['../group__chromosome.html#ga9ba421e7a0a4c5a9b0a07d5d817faddb',1,'ch_sizeof(const ch_config_t *ch_config):&#160;ga_engine.c']]],
+  ['crossover_5fk_5fpoint_1',['crossover_k_point',['../ga__crossover__internal_8h.html#a3f2b4f4bf4b5a7d8a2f43ba8eb68c9f6',1,'crossover_k_point(gene_t *parent_a, gene_t *parent_b, gene_t *child_a, gene_t *child_b, ch_config_t *ch_config, const size_t *points, size_t points_size):&#160;ga_crossover.c'],['../ga__crossover_8c.html#a3f2b4f4bf4b5a7d8a2f43ba8eb68c9f6',1,'crossover_k_point(gene_t *parent_a, gene_t *parent_b, gene_t *child_a, gene_t *child_b, ch_config_t *ch_config, const size_t *points, size_t points_size):&#160;ga_crossover.c']]],
+  ['crossover_5fsingle_5fpoint_2',['crossover_single_point',['../ga__crossover__internal_8h.html#a3ebe561732231202838f009c429454fa',1,'crossover_single_point(gene_t *parent_a, gene_t *parent_b, gene_t *child_a, gene_t *child_b, ch_config_t *ch_config, size_t point):&#160;ga_crossover.c'],['../ga__crossover_8c.html#a3ebe561732231202838f009c429454fa',1,'crossover_single_point(gene_t *parent_a, gene_t *parent_b, gene_t *child_a, gene_t *child_b, ch_config_t *ch_config, size_t point):&#160;ga_crossover.c']]]
 ];

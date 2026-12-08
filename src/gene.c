@@ -9,10 +9,7 @@
  *          type-aware equality comparison (`gene_is_equal`), swapping
  *          (`gene_swap`), and formatted output (`gene_print`).
  *
- * @defgroup gene Polymorphic Genes
- * @brief Gene generation, dispatch resolution, conversion, equality comparison,
- * swapping, and formatting.
- * @{
+ * @ingroup gene
  *
  * --- COPYRIGHT & LICENSE ---
  * @author Angelo Fiorillo <angelofiorillo@hotmail.com>
@@ -45,16 +42,7 @@
 
 #include "prng.h"
 
-/**
- * @brief Generates a boolean gene value within `[min.val_b, max.val_b]`.
- * @details Uses `prng_next_b` when `min.val_b != max.val_b`; otherwise
- *          assigns `min.val_b` directly.
- *
- * @param[in,out] seed Pointer to the mutable PRNG state.
- * @param[out]    out  Output gene receiving the generated boolean value.
- * @param[in]     min  Lower bound gene specification.
- * @param[in]     max  Upper bound gene specification.
- */
+/* Generates a boolean gene value within [min.val_b, max.val_b]. */
 void gene_prng_b(size_t *seed, gene_t *out, gene_t min, gene_t max) {
   if (min.val_b == max.val_b) {
     out->val_b = min.val_b;
@@ -63,50 +51,22 @@ void gene_prng_b(size_t *seed, gene_t *out, gene_t min, gene_t max) {
   out->val_b = prng_next_b(seed);
 }
 
-/**
- * @brief Generates a signed 64-bit integer gene value within `[min.val_i64,
- * max.val_i64]`.
- * @param[in,out] seed Pointer to the mutable PRNG state.
- * @param[out]    out  Output gene receiving the generated integer value.
- * @param[in]     min  Lower bound gene specification.
- * @param[in]     max  Upper bound gene specification.
- */
+/* Generates a signed 64-bit integer gene value within [min.val_i64, max.val_i64]. */
 void gene_prng_i64(size_t *seed, gene_t *out, gene_t min, gene_t max) {
   out->val_i64 = prng_range_i64(seed, min.val_i64, max.val_i64);
 }
 
-/**
- * @brief Generates an unsigned 64-bit integer gene value within `[min.val_u64,
- * max.val_u64]`.
- * @param[in,out] seed Pointer to the mutable PRNG state.
- * @param[out]    out  Output gene receiving the generated unsigned integer
- *                     value.
- * @param[in]     min  Lower bound gene specification.
- * @param[in]     max  Upper bound gene specification.
- */
+/* Generates an unsigned 64-bit integer gene value within [min.val_u64, max.val_u64]. */
 void gene_prng_u64(size_t *seed, gene_t *out, gene_t min, gene_t max) {
   out->val_u64 = prng_range_u64(seed, min.val_u64, max.val_u64);
 }
 
-/**
- * @brief Generates a floating-point (`double`) gene value within `[min.val_d,
- * max.val_d]`.
- * @param[in,out] seed Pointer to the mutable PRNG state.
- * @param[out]    out  Output gene receiving the generated `double` value.
- * @param[in]     min  Lower bound gene specification.
- * @param[in]     max  Upper bound gene specification.
- */
+/* Generates a floating-point (double) gene value within [min.val_d, max.val_d]. */
 void gene_prng_d(size_t *seed, gene_t *out, gene_t min, gene_t max) {
   out->val_d = prng_range_d(seed, min.val_d, max.val_d);
 }
 
-/**
- * @brief Resolves the default PRNG gene generator function for a given gene
- * type.
- * @param[in] type Gene type identifier (`gene_type_t`).
- * @return Generator callback pointer if `type` matches an entry in
- *         `PRNG_TYPE_DEFINITION_PARAM`, or `NULL` otherwise.
- */
+/* Resolves the default PRNG gene generator function for a given gene type. */
 prng_gene_f prng_dispatch_default(gene_type_t type) {
   switch (type) {
 #define X(id, t, prefix, fmt) \
@@ -119,18 +79,7 @@ prng_gene_f prng_dispatch_default(gene_type_t type) {
   }
 }
 
-/**
- * @brief Initializes a single gene according to its specification and
- * dispatcher callback.
- * @param[in,out] seed            Pointer to the mutable PRNG state.
- * @param[in]     specs           Pointer to gene specification (`type`, `min`,
- *                                `max`, `step`).
- * @param[in]     prng_dispatcher Dispatcher function resolving a generator for
- *                                `specs->type`.
- * @param[out]    out             Pointer to the gene to initialize.
- * @return `0` on success, or `1` if any pointer argument is `NULL` or no
- *         generator is resolved for `specs->type`.
- */
+/* Initializes a single gene according to its specification and dispatcher callback. */
 int gene_init(size_t *seed, gene_specs_t *specs,
               prng_dispatcher_f prng_dispatcher, gene_t *out) {
   if (seed == NULL || specs == NULL || prng_dispatcher == NULL || out == NULL) {
@@ -144,16 +93,7 @@ int gene_init(size_t *seed, gene_specs_t *specs,
   return 0;
 }
 
-/**
- * @brief Prints a single gene value to `stdout` using its type-specific format
- * specifier.
- * @details Prints `?` if `specs` is `NULL` or `specs->type` does not match a
- *          known type.
- *
- * @param[in] gene  Gene value union to print.
- * @param[in] specs Pointer to gene specification providing the active union
- *                  member type.
- */
+/* Prints a single gene value to stdout using its type-specific format specifier. */
 void gene_print(const gene_t gene, const gene_specs_t *specs) {
   if (specs == NULL) {
     printf("?");
@@ -173,12 +113,7 @@ void gene_print(const gene_t gene, const gene_specs_t *specs) {
   }
 }
 
-/**
- * @brief Converts a gene value of the given type to `double`.
- * @param[in] gene Gene value union to convert.
- * @param[in] type Active type tag of `gene`.
- * @return Converted `double` value, or `0.0` if `type` is unrecognized.
- */
+/* Converts a gene value of the given type to double. */
 double gene_to_double(gene_t gene, gene_type_t type) {
   switch (type) {
 #define X(id, type, prefix, format) \
@@ -264,16 +199,7 @@ static inline bool gene_d_is_equal(gene_t a, gene_specs_t *specs_a, gene_t b,
   return values_equal && specs_equal;
 }
 
-/**
- * @brief Compares two genes and their specifications for equality according to
- * their type.
- * @param[in] a       First gene value.
- * @param[in] specs_a Specification of the first gene.
- * @param[in] b       Second gene value.
- * @param[in] specs_b Specification of the second gene.
- * @return `true` if both specifications are non-`NULL`, share the same `type`,
- *         and match in value and specification fields; `false` otherwise.
- */
+/* Compares two genes and their specifications for equality according to their type. */
 bool gene_is_equal(gene_t a, gene_specs_t *specs_a, gene_t b,
                    gene_specs_t *specs_b) {
   if (specs_a == NULL || specs_b == NULL || specs_a->type != specs_b->type) {
@@ -290,14 +216,9 @@ bool gene_is_equal(gene_t a, gene_specs_t *specs_a, gene_t b,
   }
 }
 
-/**
- * @brief Swaps two `gene_t` values in place.
- * @param[in,out] a Pointer to the first gene value (must be non-`NULL`).
- * @param[in,out] b Pointer to the second gene value (must be non-`NULL`).
- */
+/* Swaps two gene_t values in place. */
 void gene_swap(gene_t *a, gene_t *b) {
   gene_t tmp = *a;
   *a = *b;
   *b = tmp;
 }
-/** @} */

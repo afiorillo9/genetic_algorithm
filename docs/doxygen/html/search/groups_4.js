@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['operators_0',['Crossover Operators',['../group__ga__crossover.html',1,'']]]
+  ['handling_0',['Error Handling',['../group__ga__error.html',1,'']]]
 ];

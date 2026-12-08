@@ -76,92 +76,198 @@ $(function() {
 <div class="header">
   <div class="summary">
 <a href="#define-members">Macros</a> &#124;
-<a href="#func-members">Functions</a> &#124;
-<a href="#var-members">Variables</a>  </div>
-  <div class="headertitle"><div class="title">gene.c File Reference</div></div>
+<a href="#func-members">Functions</a>  </div>
+  <div class="headertitle"><div class="title">gene.c File Reference<div class="ingroups"><a class="el" href="group__gene.html">Polymorphic Genes</a></div></div></div>
 </div><!--header-->
 <div class="contents">
 
-<p>Implementation of polymorphic gene generation, conversion, comparison, and formatting functions.  
+<p>Implementation of polymorphic gene generation, conversion, comparison, swapping, and formatting functions.  
 <a href="#details">More...</a></p>
-<div class="textblock"><code>#include &lt;stdio.h&gt;</code><br />
+<div class="textblock"><code>#include &quot;<a class="el" href="gene_8h_source.html">gene.h</a>&quot;</code><br />
+<code>#include &lt;math.h&gt;</code><br />
 <code>#include &lt;stdbool.h&gt;</code><br />
 <code>#include &lt;stdint.h&gt;</code><br />
-<code>#include &lt;math.h&gt;</code><br />
-<code>#include &quot;<a class="el" href="gene_8h_source.html">gene.h</a>&quot;</code><br />
+<code>#include &lt;stdio.h&gt;</code><br />
 <code>#include &quot;<a class="el" href="prng_8h_source.html">prng.h</a>&quot;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for gene.c:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="gene_8c__incl.svg" width="512" height="256"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="gene_8c__incl.svg" width="446" height="256"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="define-members" name="define-members"></a>
 Macros</h2></td></tr>
+<tr class="memitem:ad47f6586f3a1b3536f60f2c6dcfd00c6" id="r_ad47f6586f3a1b3536f60f2c6dcfd00c6"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="gene_8c.html#ad47f6586f3a1b3536f60f2c6dcfd00c6">X</a>(id,  t,  prefix,  fmt)</td></tr>
+<tr class="separator:ad47f6586f3a1b3536f60f2c6dcfd00c6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2bf72b3c18d7517609219bbf7e6af270" id="r_a2bf72b3c18d7517609219bbf7e6af270"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="gene_8c.html#a2bf72b3c18d7517609219bbf7e6af270">X</a>(id,  type,  prefix,  format)</td></tr>
 <tr class="separator:a2bf72b3c18d7517609219bbf7e6af270"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2bf72b3c18d7517609219bbf7e6af270" id="r_a2bf72b3c18d7517609219bbf7e6af270"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="gene_8c.html#a2bf72b3c18d7517609219bbf7e6af270">X</a>(id,  type,  prefix,  format)</td></tr>
 <tr class="separator:a2bf72b3c18d7517609219bbf7e6af270"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ga9a027a394da63b2642fd8027fcc2f9af" id="r_ga9a027a394da63b2642fd8027fcc2f9af"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__gene.html#ga9a027a394da63b2642fd8027fcc2f9af">_gene_x_is_equal</a>(prefix, a,  specs_a,  b,  specs_b)</td></tr>
-<tr class="memdesc:ga9a027a394da63b2642fd8027fcc2f9af"><td class="mdescLeft">&#160;</td><td class="mdescRight">Helper macro comparing value and <code>min</code>/<code>max</code>/<code>step</code> bounds for exact-equality gene types.  <br /></td></tr>
-<tr class="separator:ga9a027a394da63b2642fd8027fcc2f9af"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a2bf72b3c18d7517609219bbf7e6af270" id="r_a2bf72b3c18d7517609219bbf7e6af270"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="gene_8c.html#a2bf72b3c18d7517609219bbf7e6af270">X</a>(id,  type,  prefix,  format)&#160;&#160;&#160;case id: return gene_##prefix##_is_equal(a, specs_a, b, specs_b);</td></tr>
+<tr class="memitem:af247128a073cb9d40b04314006eda801" id="r_af247128a073cb9d40b04314006eda801"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="gene_8c.html#af247128a073cb9d40b04314006eda801">GENE_X_IS_EQUAL</a>(prefix,  aa,  specs_a,  bb,  specs_b)</td></tr>
+<tr class="memdesc:af247128a073cb9d40b04314006eda801"><td class="mdescLeft">&#160;</td><td class="mdescRight">Helper macro comparing value and <code>min</code>/<code>max</code>/<code>step</code> fields for exact-equality gene types.  <br /></td></tr>
+<tr class="separator:af247128a073cb9d40b04314006eda801"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2bf72b3c18d7517609219bbf7e6af270" id="r_a2bf72b3c18d7517609219bbf7e6af270"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="gene_8c.html#a2bf72b3c18d7517609219bbf7e6af270">X</a>(id,  type,  prefix,  format)</td></tr>
 <tr class="separator:a2bf72b3c18d7517609219bbf7e6af270"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:ga86ce07e6f9395f95b56b3d082724b6ab" id="r_ga86ce07e6f9395f95b56b3d082724b6ab"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__gene.html#ga86ce07e6f9395f95b56b3d082724b6ab">gene_prng_bool</a> (size_t *seed, <a class="el" href="uniongene__t.html">gene_t</a> *out, <a class="el" href="uniongene__t.html">gene_t</a> min, <a class="el" href="uniongene__t.html">gene_t</a> max)</td></tr>
-<tr class="memdesc:ga86ce07e6f9395f95b56b3d082724b6ab"><td class="mdescLeft">&#160;</td><td class="mdescRight">Generates a boolean gene value within <code>[min.val_b, max.val_b]</code>.  <br /></td></tr>
-<tr class="separator:ga86ce07e6f9395f95b56b3d082724b6ab"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ga537015a498c1b0d6b321c07c61f5771d" id="r_ga537015a498c1b0d6b321c07c61f5771d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__gene.html#ga537015a498c1b0d6b321c07c61f5771d">gene_prng_int64</a> (size_t *seed, <a class="el" href="uniongene__t.html">gene_t</a> *out, <a class="el" href="uniongene__t.html">gene_t</a> min, <a class="el" href="uniongene__t.html">gene_t</a> max)</td></tr>
-<tr class="memdesc:ga537015a498c1b0d6b321c07c61f5771d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Generates a signed 64-bit integer gene value within <code>[min.val_i, max.val_i]</code>.  <br /></td></tr>
-<tr class="separator:ga537015a498c1b0d6b321c07c61f5771d"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:gadc75caf44edf75b7136b38d3b500d68c" id="r_gadc75caf44edf75b7136b38d3b500d68c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__gene.html#gadc75caf44edf75b7136b38d3b500d68c">gene_prng_uint64</a> (size_t *seed, <a class="el" href="uniongene__t.html">gene_t</a> *out, <a class="el" href="uniongene__t.html">gene_t</a> min, <a class="el" href="uniongene__t.html">gene_t</a> max)</td></tr>
-<tr class="memdesc:gadc75caf44edf75b7136b38d3b500d68c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Generates an unsigned 64-bit integer gene value within <code>[min.val_u, max.val_u]</code>.  <br /></td></tr>
-<tr class="separator:gadc75caf44edf75b7136b38d3b500d68c"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:gab057d68b484320bd90f2abdd9566f0f6" id="r_gab057d68b484320bd90f2abdd9566f0f6"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__gene.html#gab057d68b484320bd90f2abdd9566f0f6">gene_prng_double</a> (size_t *seed, <a class="el" href="uniongene__t.html">gene_t</a> *out, <a class="el" href="uniongene__t.html">gene_t</a> min, <a class="el" href="uniongene__t.html">gene_t</a> max)</td></tr>
-<tr class="memdesc:gab057d68b484320bd90f2abdd9566f0f6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Generates a floating-point (<code>double</code>) gene value within <code>[min.val_d, max.val_d]</code>.  <br /></td></tr>
-<tr class="separator:gab057d68b484320bd90f2abdd9566f0f6"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ga61fefdb79c06e810020b2423e2aff6f4" id="r_ga61fefdb79c06e810020b2423e2aff6f4"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__gene.html#ga32507026912dafca34e2945858aecac4">prng_gene_f</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__gene.html#ga61fefdb79c06e810020b2423e2aff6f4">prng_dispatch_default</a> (<a class="el" href="group__prng.html#gadee610a3c7375031538811d29f6a4124">type_t</a> type)</td></tr>
-<tr class="memdesc:ga61fefdb79c06e810020b2423e2aff6f4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Resolves the default PRNG gene generator for a given gene type.  <br /></td></tr>
-<tr class="separator:ga61fefdb79c06e810020b2423e2aff6f4"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:gae220dd8f730d21cee8ce59fb8ce9a53a" id="r_gae220dd8f730d21cee8ce59fb8ce9a53a"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__gene.html#gae220dd8f730d21cee8ce59fb8ce9a53a">gene_init</a> (size_t *seed, <a class="el" href="structgene__specs__t.html">gene_specs_t</a> *specs, <a class="el" href="group__gene.html#gaf840d3312b6d7e0edb1bdb8550753fa1">prng_dispatcher_f</a> prng_dispatcher, <a class="el" href="uniongene__t.html">gene_t</a> *out)</td></tr>
+<tr class="memitem:ga3ccde4bb35ed9df04d5348777c38f582" id="r_ga3ccde4bb35ed9df04d5348777c38f582"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__gene.html#ga3ccde4bb35ed9df04d5348777c38f582">gene_prng_b</a> (size_t *seed, <a class="el" href="uniongene__t.html">gene_t</a> *out, <a class="el" href="uniongene__t.html">gene_t</a> min, <a class="el" href="uniongene__t.html">gene_t</a> max)</td></tr>
+<tr class="memdesc:ga3ccde4bb35ed9df04d5348777c38f582"><td class="mdescLeft">&#160;</td><td class="mdescRight">Generates a boolean gene value within <code>[min.val_b, max.val_b]</code>.  <br /></td></tr>
+<tr class="separator:ga3ccde4bb35ed9df04d5348777c38f582"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gac6cf0cdebfa19deed3986ef7c054942d" id="r_gac6cf0cdebfa19deed3986ef7c054942d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__gene.html#gac6cf0cdebfa19deed3986ef7c054942d">gene_prng_i64</a> (size_t *seed, <a class="el" href="uniongene__t.html">gene_t</a> *out, <a class="el" href="uniongene__t.html">gene_t</a> min, <a class="el" href="uniongene__t.html">gene_t</a> max)</td></tr>
+<tr class="memdesc:gac6cf0cdebfa19deed3986ef7c054942d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Generates a signed 64-bit integer gene value within <code>[min.val_i64, max.val_i64]</code>.  <br /></td></tr>
+<tr class="separator:gac6cf0cdebfa19deed3986ef7c054942d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gae05af0a6d38698f7aa551105ac70f37f" id="r_gae05af0a6d38698f7aa551105ac70f37f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__gene.html#gae05af0a6d38698f7aa551105ac70f37f">gene_prng_u64</a> (size_t *seed, <a class="el" href="uniongene__t.html">gene_t</a> *out, <a class="el" href="uniongene__t.html">gene_t</a> min, <a class="el" href="uniongene__t.html">gene_t</a> max)</td></tr>
+<tr class="memdesc:gae05af0a6d38698f7aa551105ac70f37f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Generates an unsigned 64-bit integer gene value within <code>[min.val_u64, max.val_u64]</code>.  <br /></td></tr>
+<tr class="separator:gae05af0a6d38698f7aa551105ac70f37f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gaed3ddbe6bfb90a24f72cadef43101e4d" id="r_gaed3ddbe6bfb90a24f72cadef43101e4d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__gene.html#gaed3ddbe6bfb90a24f72cadef43101e4d">gene_prng_d</a> (size_t *seed, <a class="el" href="uniongene__t.html">gene_t</a> *out, <a class="el" href="uniongene__t.html">gene_t</a> min, <a class="el" href="uniongene__t.html">gene_t</a> max)</td></tr>
+<tr class="memdesc:gaed3ddbe6bfb90a24f72cadef43101e4d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Generates a floating-point (<code>double</code>) gene value within <code>[min.val_d, max.val_d]</code>.  <br /></td></tr>
+<tr class="separator:gaed3ddbe6bfb90a24f72cadef43101e4d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga9717d9d3808712d8ff34310d4e5bd713" id="r_ga9717d9d3808712d8ff34310d4e5bd713"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__gene.html#ga32507026912dafca34e2945858aecac4">prng_gene_f</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__gene.html#ga9717d9d3808712d8ff34310d4e5bd713">prng_dispatch_default</a> (<a class="el" href="group__prng.html#ga18bd5c32a9f783fe03b985efaf862d55">gene_type_t</a> type)</td></tr>
+<tr class="memdesc:ga9717d9d3808712d8ff34310d4e5bd713"><td class="mdescLeft">&#160;</td><td class="mdescRight">Resolves the default PRNG gene generator for a given gene type.  <br /></td></tr>
+<tr class="separator:ga9717d9d3808712d8ff34310d4e5bd713"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gae220dd8f730d21cee8ce59fb8ce9a53a" id="r_gae220dd8f730d21cee8ce59fb8ce9a53a"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__gene.html#gae220dd8f730d21cee8ce59fb8ce9a53a">gene_init</a> (size_t *seed, <a class="el" href="structgene__specs__t.html">gene_specs_t</a> *specs, <a class="el" href="group__gene.html#ga132cdfb898affc079ba1bd6473dbb14b">prng_dispatcher_f</a> prng_dispatcher, <a class="el" href="uniongene__t.html">gene_t</a> *out)</td></tr>
 <tr class="memdesc:gae220dd8f730d21cee8ce59fb8ce9a53a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initializes a gene allele within its boundaries using <code>prng_dispatcher</code>.  <br /></td></tr>
 <tr class="separator:gae220dd8f730d21cee8ce59fb8ce9a53a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:gaf78e26c19fdcd452db0648485a4eba83" id="r_gaf78e26c19fdcd452db0648485a4eba83"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__gene.html#gaf78e26c19fdcd452db0648485a4eba83">gene_print</a> (const <a class="el" href="uniongene__t.html">gene_t</a> gene, const <a class="el" href="structgene__specs__t.html">gene_specs_t</a> *specs)</td></tr>
 <tr class="memdesc:gaf78e26c19fdcd452db0648485a4eba83"><td class="mdescLeft">&#160;</td><td class="mdescRight">Prints a gene value to <code>stdout</code> using the format specifier for <code>specs-&gt;type</code>.  <br /></td></tr>
 <tr class="separator:gaf78e26c19fdcd452db0648485a4eba83"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:gace68f857c3238f22b6f2f5ff5e1fd1a1" id="r_gace68f857c3238f22b6f2f5ff5e1fd1a1"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__gene.html#gace68f857c3238f22b6f2f5ff5e1fd1a1">gene_to_double</a> (<a class="el" href="uniongene__t.html">gene_t</a> gene, <a class="el" href="group__prng.html#gadee610a3c7375031538811d29f6a4124">type_t</a> type)</td></tr>
-<tr class="memdesc:gace68f857c3238f22b6f2f5ff5e1fd1a1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Converts a gene allele value of the specified <code>type</code> to <code>double</code>.  <br /></td></tr>
-<tr class="separator:gace68f857c3238f22b6f2f5ff5e1fd1a1"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ga7cf7b6e4d02f99e7fd88c76cf75046df" id="r_ga7cf7b6e4d02f99e7fd88c76cf75046df"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__gene.html#ga7cf7b6e4d02f99e7fd88c76cf75046df">gene_b_is_equal</a> (<a class="el" href="uniongene__t.html">gene_t</a> _a, <a class="el" href="structgene__specs__t.html">gene_specs_t</a> *specs_a, <a class="el" href="uniongene__t.html">gene_t</a> _b, <a class="el" href="structgene__specs__t.html">gene_specs_t</a> *specs_b)</td></tr>
-<tr class="memdesc:ga7cf7b6e4d02f99e7fd88c76cf75046df"><td class="mdescLeft">&#160;</td><td class="mdescRight">Checks equality of two boolean genes and their <code>min</code>/<code>max</code>/<code>step</code> specifications.  <br /></td></tr>
-<tr class="separator:ga7cf7b6e4d02f99e7fd88c76cf75046df"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ga804233e90a3029cd9fde56984d2882c0" id="r_ga804233e90a3029cd9fde56984d2882c0"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__gene.html#ga804233e90a3029cd9fde56984d2882c0">gene_u_is_equal</a> (<a class="el" href="uniongene__t.html">gene_t</a> a, <a class="el" href="structgene__specs__t.html">gene_specs_t</a> *specs_a, <a class="el" href="uniongene__t.html">gene_t</a> b, <a class="el" href="structgene__specs__t.html">gene_specs_t</a> *specs_b)</td></tr>
-<tr class="memdesc:ga804233e90a3029cd9fde56984d2882c0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Checks equality of two unsigned 64-bit integer genes and their specifications.  <br /></td></tr>
-<tr class="separator:ga804233e90a3029cd9fde56984d2882c0"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ga43d7147d0b0185d9c634f781149980f3" id="r_ga43d7147d0b0185d9c634f781149980f3"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__gene.html#ga43d7147d0b0185d9c634f781149980f3">gene_i_is_equal</a> (<a class="el" href="uniongene__t.html">gene_t</a> a, <a class="el" href="structgene__specs__t.html">gene_specs_t</a> *specs_a, <a class="el" href="uniongene__t.html">gene_t</a> b, <a class="el" href="structgene__specs__t.html">gene_specs_t</a> *specs_b)</td></tr>
-<tr class="memdesc:ga43d7147d0b0185d9c634f781149980f3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Checks equality of two signed 64-bit integer genes and their specifications.  <br /></td></tr>
-<tr class="separator:ga43d7147d0b0185d9c634f781149980f3"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ga0b9564a4f0bfb2d6d15cbcc08d38320f" id="r_ga0b9564a4f0bfb2d6d15cbcc08d38320f"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__gene.html#ga0b9564a4f0bfb2d6d15cbcc08d38320f">gene_d_is_equal</a> (<a class="el" href="uniongene__t.html">gene_t</a> a, <a class="el" href="structgene__specs__t.html">gene_specs_t</a> *specs_a, <a class="el" href="uniongene__t.html">gene_t</a> b, <a class="el" href="structgene__specs__t.html">gene_specs_t</a> *specs_b)</td></tr>
-<tr class="memdesc:ga0b9564a4f0bfb2d6d15cbcc08d38320f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Checks equality of two <code>double</code> genes and their specifications within <code>GENE_EPSILON</code>.  <br /></td></tr>
-<tr class="separator:ga0b9564a4f0bfb2d6d15cbcc08d38320f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga8335228508fa43acdc8d7bf5e1524fcb" id="r_ga8335228508fa43acdc8d7bf5e1524fcb"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__gene.html#ga8335228508fa43acdc8d7bf5e1524fcb">gene_to_double</a> (<a class="el" href="uniongene__t.html">gene_t</a> gene, <a class="el" href="group__prng.html#ga18bd5c32a9f783fe03b985efaf862d55">gene_type_t</a> type)</td></tr>
+<tr class="memdesc:ga8335228508fa43acdc8d7bf5e1524fcb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Converts a gene allele value of the specified <code>type</code> to <code>double</code>.  <br /></td></tr>
+<tr class="separator:ga8335228508fa43acdc8d7bf5e1524fcb"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a43d0ef7d042c5e242b4b135e4ac1ac41" id="r_a43d0ef7d042c5e242b4b135e4ac1ac41"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="gene_8c.html#a43d0ef7d042c5e242b4b135e4ac1ac41">gene_b_is_equal</a> (<a class="el" href="uniongene__t.html">gene_t</a> aa, <a class="el" href="structgene__specs__t.html">gene_specs_t</a> *specs_a, <a class="el" href="uniongene__t.html">gene_t</a> bb, <a class="el" href="structgene__specs__t.html">gene_specs_t</a> *specs_b)</td></tr>
+<tr class="memdesc:a43d0ef7d042c5e242b4b135e4ac1ac41"><td class="mdescLeft">&#160;</td><td class="mdescRight">Checks equality of two boolean genes and their <code>min</code>/<code>max</code>/<code>step</code> specifications.  <br /></td></tr>
+<tr class="separator:a43d0ef7d042c5e242b4b135e4ac1ac41"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0ec9c0c6998bf45abf010ef23ed1df71" id="r_a0ec9c0c6998bf45abf010ef23ed1df71"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="gene_8c.html#a0ec9c0c6998bf45abf010ef23ed1df71">gene_u64_is_equal</a> (<a class="el" href="uniongene__t.html">gene_t</a> a, <a class="el" href="structgene__specs__t.html">gene_specs_t</a> *specs_a, <a class="el" href="uniongene__t.html">gene_t</a> b, <a class="el" href="structgene__specs__t.html">gene_specs_t</a> *specs_b)</td></tr>
+<tr class="memdesc:a0ec9c0c6998bf45abf010ef23ed1df71"><td class="mdescLeft">&#160;</td><td class="mdescRight">Checks equality of two unsigned 64-bit integer genes and their specifications.  <br /></td></tr>
+<tr class="separator:a0ec9c0c6998bf45abf010ef23ed1df71"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7a7d6bbdf12489cd883df336d2d86657" id="r_a7a7d6bbdf12489cd883df336d2d86657"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="gene_8c.html#a7a7d6bbdf12489cd883df336d2d86657">gene_i64_is_equal</a> (<a class="el" href="uniongene__t.html">gene_t</a> a, <a class="el" href="structgene__specs__t.html">gene_specs_t</a> *specs_a, <a class="el" href="uniongene__t.html">gene_t</a> b, <a class="el" href="structgene__specs__t.html">gene_specs_t</a> *specs_b)</td></tr>
+<tr class="memdesc:a7a7d6bbdf12489cd883df336d2d86657"><td class="mdescLeft">&#160;</td><td class="mdescRight">Checks equality of two signed 64-bit integer genes and their specifications.  <br /></td></tr>
+<tr class="separator:a7a7d6bbdf12489cd883df336d2d86657"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a11f051c47ba31c58ba61c43862e4a15b" id="r_a11f051c47ba31c58ba61c43862e4a15b"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="gene_8c.html#a11f051c47ba31c58ba61c43862e4a15b">gene_d_is_equal</a> (<a class="el" href="uniongene__t.html">gene_t</a> a, <a class="el" href="structgene__specs__t.html">gene_specs_t</a> *specs_a, <a class="el" href="uniongene__t.html">gene_t</a> b, <a class="el" href="structgene__specs__t.html">gene_specs_t</a> *specs_b)</td></tr>
+<tr class="memdesc:a11f051c47ba31c58ba61c43862e4a15b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Checks equality of two <code>double</code> genes and their specifications within <code>GENE_EPSILON</code>.  <br /></td></tr>
+<tr class="separator:a11f051c47ba31c58ba61c43862e4a15b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:gaba35ff44f564e02637bdbdc6f46ae0b9" id="r_gaba35ff44f564e02637bdbdc6f46ae0b9"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__gene.html#gaba35ff44f564e02637bdbdc6f46ae0b9">gene_is_equal</a> (<a class="el" href="uniongene__t.html">gene_t</a> a, <a class="el" href="structgene__specs__t.html">gene_specs_t</a> *specs_a, <a class="el" href="uniongene__t.html">gene_t</a> b, <a class="el" href="structgene__specs__t.html">gene_specs_t</a> *specs_b)</td></tr>
 <tr class="memdesc:gaba35ff44f564e02637bdbdc6f46ae0b9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compares two gene alleles and their specifications for equality.  <br /></td></tr>
 <tr class="separator:gaba35ff44f564e02637bdbdc6f46ae0b9"><td class="memSeparator" colspan="2">&#160;</td></tr>
-</table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="var-members" name="var-members"></a>
-Variables</h2></td></tr>
-<tr class="memitem:gac7335c33d275156c5bb110708c79b1a5" id="r_gac7335c33d275156c5bb110708c79b1a5"><td class="memItemLeft" align="right" valign="top">static const <a class="el" href="group__gene.html#ga32507026912dafca34e2945858aecac4">prng_gene_f</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__gene.html#gac7335c33d275156c5bb110708c79b1a5">PRNG_DISPATCH_TABLE</a> [<a class="el" href="group__prng.html#ggadee610a3c7375031538811d29f6a4124af03f11bf987d933c52a4438b206f6b99">TYPE_COUNT</a>]</td></tr>
-<tr class="memdesc:gac7335c33d275156c5bb110708c79b1a5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Default lookup table mapping each <code>type_t</code> enum value to its gene generator callback.  <br /></td></tr>
-<tr class="separator:gac7335c33d275156c5bb110708c79b1a5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gac93a54d0e17be7389d3b4ec862e184c9" id="r_gac93a54d0e17be7389d3b4ec862e184c9"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__gene.html#gac93a54d0e17be7389d3b4ec862e184c9">gene_swap</a> (<a class="el" href="uniongene__t.html">gene_t</a> *a, <a class="el" href="uniongene__t.html">gene_t</a> *b)</td></tr>
+<tr class="memdesc:gac93a54d0e17be7389d3b4ec862e184c9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Swaps two <code><a class="el" href="uniongene__t.html" title="Polymorphic container union holding a single gene allele value.">gene_t</a></code> values in place.  <br /></td></tr>
+<tr class="separator:gac93a54d0e17be7389d3b4ec862e184c9"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Implementation of polymorphic gene generation, conversion, comparison, and formatting functions. </p>
-<p>Provides concrete implementations for type-specific PRNG wrapper functions (boolean, signed integer, unsigned integer, and double) utilizing the PRNG subsystem primitives, default dispatcher resolution, safe gene initialization, numeric conversion, type-aware equality checks with epsilon tolerance for doubles, and formatted output routines. </p>
+<div class="textblock"><p>Implementation of polymorphic gene generation, conversion, comparison, swapping, and formatting functions. </p>
+<p>Provides implementations for type-specific PRNG wrapper functions (<code>gene_prng_b</code>, <code>gene_prng_i64</code>, <code>gene_prng_u64</code>, <code>gene_prng_d</code>), default generator dispatch (<code>prng_dispatch_default</code>), gene initialization (<code>gene_init</code>), numeric conversion (<code>gene_to_double</code>), type-aware equality comparison (<code>gene_is_equal</code>), swapping (<code>gene_swap</code>), and formatted output (<code>gene_print</code>).</p>
+<p>&mdash; COPYRIGHT &amp; LICENSE &mdash; </p><dl class="section author"><dt>Author</dt><dd>Angelo Fiorillo <a href="#" onclick="location.href='mai'+'lto:'+'ang'+'el'+'ofi'+'or'+'ill'+'o@'+'hot'+'ma'+'il.'+'co'+'m'; return false;">angel<span class="obfuscator">.nosp@m.</span>ofio<span class="obfuscator">.nosp@m.</span>rillo<span class="obfuscator">.nosp@m.</span>@hot<span class="obfuscator">.nosp@m.</span>mail.<span class="obfuscator">.nosp@m.</span>com</a> </dd></dl>
+<dl class="section copyright"><dt>Copyright</dt><dd>2026 Angelo Fiorillo </dd></dl>
+<dl class="section user"><dt>License:</dt><dd>GPLv3</dd></dl>
+<p>&mdash; HISTORY &mdash; </p><dl class="section version"><dt>Version</dt><dd>0.2.1 </dd></dl>
+<dl class="section date"><dt>Date</dt><dd>2026-11-08 </dd></dl>
+<dl class="section user"><dt>Last Modified:</dt><dd>2026-11-30 </dd></dl>
+<dl class="section user"><dt>Last Modifier:</dt><dd>Angelo Fiorillo</dd></dl>
+<p>&mdash; MAIN FEATURES &mdash;</p><ul>
+<li>Type-specific PRNG wrappers delegating to the PRNG subsystem.</li>
+<li>Default generator dispatch via <code>PRNG_TYPE_DEFINITION_PARAM</code>.</li>
+<li>Gene initialization (<code>gene_init</code>) with null-pointer and dispatch checks.</li>
+<li>Type-generic conversion (<code>gene_to_double</code>), equality (<code>gene_is_equal</code>), swapping (<code>gene_swap</code>), and formatting (<code>gene_print</code>) via X-macros.</li>
+</ul>
+<dl class="section note"><dt>Note</dt><dd>PRNG state advancement is handled by the underlying PRNG functions called by each wrapper. </dd></dl>
 </div><h2 class="groupheader">Macro Definition Documentation</h2>
+<a id="af247128a073cb9d40b04314006eda801" name="af247128a073cb9d40b04314006eda801"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af247128a073cb9d40b04314006eda801">&#9670;&#160;</a></span>GENE_X_IS_EQUAL</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define GENE_X_IS_EQUAL</td>
+          <td>(</td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">prefix, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">aa, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">specs_a, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">bb, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">specs_b&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<b>Value:</b><div class="fragment"><div class="line">  ((aa).val_##prefix == (bb).val_##prefix &amp;&amp;                         \</div>
+<div class="line">   ((specs_a)-&gt;min.val_##prefix == (specs_b)-&gt;min.val_##prefix) &amp;&amp; \</div>
+<div class="line">   ((specs_a)-&gt;max.val_##prefix == (specs_b)-&gt;max.val_##prefix) &amp;&amp; \</div>
+<div class="line">   ((specs_a)-&gt;step.val_##prefix == (specs_b)-&gt;step.val_##prefix))</div>
+</div><!-- fragment -->
+<p>Helper macro comparing value and <code>min</code>/<code>max</code>/<code>step</code> fields for exact-equality gene types. </p>
+
+</div>
+</div>
+<a id="ad47f6586f3a1b3536f60f2c6dcfd00c6" name="ad47f6586f3a1b3536f60f2c6dcfd00c6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad47f6586f3a1b3536f60f2c6dcfd00c6">&#9670;&#160;</a></span>X <span class="overload">[1/4]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define X</td>
+          <td>(</td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">id, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">t, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">prefix, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">fmt&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<b>Value:</b><div class="fragment"><div class="line">  <span class="keywordflow">case</span> id:                    \</div>
+<div class="line">    <span class="keywordflow">return</span> gene_prng_##prefix;</div>
+</div><!-- fragment -->
+</div>
+</div>
 <a id="a2bf72b3c18d7517609219bbf7e6af270" name="a2bf72b3c18d7517609219bbf7e6af270"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2bf72b3c18d7517609219bbf7e6af270">&#9670;&#160;</a></span>X <span class="overload">[1/3]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a2bf72b3c18d7517609219bbf7e6af270">&#9670;&#160;</a></span>X <span class="overload">[2/4]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -197,14 +303,14 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<b>Value:</b><div class="fragment"><div class="line">        <span class="keywordflow">case</span> id:                            \</div>
-<div class="line">            printf(format, gene.val_##prefix); \</div>
-<div class="line">            <span class="keywordflow">break</span>;</div>
+<b>Value:</b><div class="fragment"><div class="line">  <span class="keywordflow">case</span> id:                             \</div>
+<div class="line">    printf(format, gene.val_##prefix); \</div>
+<div class="line">    <span class="keywordflow">break</span>;</div>
 </div><!-- fragment -->
 </div>
 </div>
 <a id="a2bf72b3c18d7517609219bbf7e6af270" name="a2bf72b3c18d7517609219bbf7e6af270"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2bf72b3c18d7517609219bbf7e6af270">&#9670;&#160;</a></span>X <span class="overload">[2/3]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a2bf72b3c18d7517609219bbf7e6af270">&#9670;&#160;</a></span>X <span class="overload">[3/4]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -240,13 +346,13 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<b>Value:</b><div class="fragment"><div class="line">        <span class="keywordflow">case</span> id:                            \</div>
-<div class="line">            return (<span class="keywordtype">double</span>)gene.val_##prefix;</div>
+<b>Value:</b><div class="fragment"><div class="line">  <span class="keywordflow">case</span> id:                          \</div>
+<div class="line">    return (<span class="keywordtype">double</span>)gene.val_##prefix;</div>
 </div><!-- fragment -->
 </div>
 </div>
 <a id="a2bf72b3c18d7517609219bbf7e6af270" name="a2bf72b3c18d7517609219bbf7e6af270"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2bf72b3c18d7517609219bbf7e6af270">&#9670;&#160;</a></span>X <span class="overload">[3/3]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a2bf72b3c18d7517609219bbf7e6af270">&#9670;&#160;</a></span>X <span class="overload">[4/4]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -278,10 +384,245 @@ Variables</h2></td></tr>
         <tr>
           <td></td>
           <td>)</td>
-          <td></td><td>&#160;&#160;&#160;case id: return gene_##prefix##_is_equal(a, specs_a, b, specs_b);</td>
+          <td></td><td></td>
         </tr>
       </table>
 </div><div class="memdoc">
+<b>Value:</b><div class="fragment"><div class="line">  <span class="keywordflow">case</span> id:                          \</div>
+<div class="line">    <span class="keywordflow">return</span> gene_##prefix##_is_equal(a, specs_a, b, specs_b);</div>
+</div><!-- fragment -->
+</div>
+</div>
+<h2 class="groupheader">Function Documentation</h2>
+<a id="a43d0ef7d042c5e242b4b135e4ac1ac41" name="a43d0ef7d042c5e242b4b135e4ac1ac41"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a43d0ef7d042c5e242b4b135e4ac1ac41">&#9670;&#160;</a></span>gene_b_is_equal()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool gene_b_is_equal </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="uniongene__t.html">gene_t</a>&#160;</td>
+          <td class="paramname"><em>aa</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structgene__specs__t.html">gene_specs_t</a> *&#160;</td>
+          <td class="paramname"><em>specs_a</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="uniongene__t.html">gene_t</a>&#160;</td>
+          <td class="paramname"><em>bb</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structgene__specs__t.html">gene_specs_t</a> *&#160;</td>
+          <td class="paramname"><em>specs_b</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Checks equality of two boolean genes and their <code>min</code>/<code>max</code>/<code>step</code> specifications. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">aa</td><td>First boolean gene. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">specs_a</td><td>Specification of the first gene (must be non-<code>NULL</code>). </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">bb</td><td>Second boolean gene. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">specs_b</td><td>Specification of the second gene (must be non-<code>NULL</code>). </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><code>true</code> if value and specification fields match, <code>false</code> otherwise. </dd></dl>
+
+</div>
+</div>
+<a id="a11f051c47ba31c58ba61c43862e4a15b" name="a11f051c47ba31c58ba61c43862e4a15b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a11f051c47ba31c58ba61c43862e4a15b">&#9670;&#160;</a></span>gene_d_is_equal()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static bool gene_d_is_equal </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="uniongene__t.html">gene_t</a>&#160;</td>
+          <td class="paramname"><em>a</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structgene__specs__t.html">gene_specs_t</a> *&#160;</td>
+          <td class="paramname"><em>specs_a</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="uniongene__t.html">gene_t</a>&#160;</td>
+          <td class="paramname"><em>b</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structgene__specs__t.html">gene_specs_t</a> *&#160;</td>
+          <td class="paramname"><em>specs_b</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Checks equality of two <code>double</code> genes and their specifications within <code>GENE_EPSILON</code>. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">a</td><td>First double gene. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">specs_a</td><td>Specification of the first gene (must be non-<code>NULL</code>). </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">b</td><td>Second double gene. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">specs_b</td><td>Specification of the second gene (must be non-<code>NULL</code>). </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><code>true</code> if value and <code>min</code>/<code>max</code>/<code>step</code> differences are at most <code>GENE_EPSILON</code>, <code>false</code> otherwise. </dd></dl>
+
+</div>
+</div>
+<a id="a7a7d6bbdf12489cd883df336d2d86657" name="a7a7d6bbdf12489cd883df336d2d86657"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7a7d6bbdf12489cd883df336d2d86657">&#9670;&#160;</a></span>gene_i64_is_equal()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static bool gene_i64_is_equal </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="uniongene__t.html">gene_t</a>&#160;</td>
+          <td class="paramname"><em>a</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structgene__specs__t.html">gene_specs_t</a> *&#160;</td>
+          <td class="paramname"><em>specs_a</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="uniongene__t.html">gene_t</a>&#160;</td>
+          <td class="paramname"><em>b</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structgene__specs__t.html">gene_specs_t</a> *&#160;</td>
+          <td class="paramname"><em>specs_b</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Checks equality of two signed 64-bit integer genes and their specifications. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">a</td><td>First signed integer gene. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">specs_a</td><td>Specification of the first gene (must be non-<code>NULL</code>). </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">b</td><td>Second signed integer gene. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">specs_b</td><td>Specification of the second gene (must be non-<code>NULL</code>). </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><code>true</code> if value and specification fields match, <code>false</code> otherwise. </dd></dl>
+
+</div>
+</div>
+<a id="a0ec9c0c6998bf45abf010ef23ed1df71" name="a0ec9c0c6998bf45abf010ef23ed1df71"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0ec9c0c6998bf45abf010ef23ed1df71">&#9670;&#160;</a></span>gene_u64_is_equal()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static bool gene_u64_is_equal </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="uniongene__t.html">gene_t</a>&#160;</td>
+          <td class="paramname"><em>a</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structgene__specs__t.html">gene_specs_t</a> *&#160;</td>
+          <td class="paramname"><em>specs_a</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="uniongene__t.html">gene_t</a>&#160;</td>
+          <td class="paramname"><em>b</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structgene__specs__t.html">gene_specs_t</a> *&#160;</td>
+          <td class="paramname"><em>specs_b</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Checks equality of two unsigned 64-bit integer genes and their specifications. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">a</td><td>First unsigned gene. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">specs_a</td><td>Specification of the first gene (must be non-<code>NULL</code>). </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">b</td><td>Second unsigned gene. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">specs_b</td><td>Specification of the second gene (must be non-<code>NULL</code>). </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><code>true</code> if value and specification fields match, <code>false</code> otherwise. </dd></dl>
 
 </div>
 </div>

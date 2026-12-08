@@ -79,6 +79,10 @@ bool ga_rate_is_valid(ga_rate_t rate);
 gene_t *ga_get_chromosome(gene_t *pop, size_t pop_size, size_t ch_length,
                           size_t index);
 
+/**
+ * @typedef ga_init_f
+ * @brief Callback initializing a single chromosome's genes.
+ */
 typedef ga_status_t (*ga_init_f)(gene_t *chromosome, ch_config_t *ch_config,
                                  void *user_data);
 
@@ -131,7 +135,7 @@ typedef ga_status_t (*ga_survivor_selection_f)(
  * engine.
  */
 typedef struct ga_methods_t {
-  ga_init_f init;
+  ga_init_f init;           /**< Chromosome initialization callback. */
   ga_fitness_f fitness;     /**< Fitness evaluation callback. */
   ga_crossover_f crossover; /**< Crossover recombination callback. */
   ga_mutation_f mutation;   /**< Mutation operator callback. */
@@ -161,7 +165,7 @@ typedef struct ga_params_t {
  */
 typedef struct ga_population_t {
   size_t size; /**< Number of individuals in the population. */
-  void *block;
+  void *block; /**< Single contiguous heap arena backing chromosomes, `new_gen`, and fitness arrays. */
   gene_t *chromosomes; /**< Contiguous buffer of current generation chromosomes
                           (`size * length` genes). */
   gene_t *new_gen; /**< Temporary buffer holding generated offspring (`size *
@@ -172,6 +176,7 @@ typedef struct ga_population_t {
                                  elements). */
 } ga_population_t;
 
+/** @brief Number of parallel metric series stored in ::ga_history_t (`max`, `min`, `mean`, `std_dev`). */
 #define GA_HISTORY_METRICS_COUNT 4U
 
 /**
@@ -185,7 +190,7 @@ typedef struct ga_history_t {
                                 generations. */
   size_t best_fitness_index; /**< Index of best individual in the current/last
                                 evaluated generation. */
-  double *block;
+  double *block;   /**< Contiguous heap buffer partitioned into the four metric series. */
   double *max;     /**< Per-generation maximum fitness values. */
   double *min;     /**< Per-generation minimum fitness values. */
   double *mean;    /**< Per-generation mean fitness values. */
@@ -207,12 +212,16 @@ typedef struct ga_seed_pool_t {
   ga_seed_t *seeds; /**< Heap-allocated array of PRNG seeds. */
 } ga_seed_pool_t;
 
+/**
+ * @struct ga_operator_ctx_t
+ * @brief Aggregate table of per-operator context pointers for a GA run.
+ */
 typedef struct ga_operator_ctx_t {
-  void *fitnss_ctx;
-  void *parent_selection_ctx;
-  void *crossover_ctx;
-  void *mutation_ctx;
-  void *survivor_selection_ctx;
+  void *fitnss_ctx;              /**< Optional context for fitness evaluation. */
+  void *parent_selection_ctx;    /**< Optional context for parent selection. */
+  void *crossover_ctx;           /**< Optional context for crossover. */
+  void *mutation_ctx;            /**< Optional context for mutation. */
+  void *survivor_selection_ctx;  /**< Optional context for survivor selection. */
 } ga_operator_ctx_t;
 
 /**
@@ -220,8 +229,8 @@ typedef struct ga_operator_ctx_t {
  * @brief Execution context wrapper for `ga_run` callers.
  */
 typedef struct ga_run_ctx_t {
-  ga_operator_ctx_t *operator_ctx;
-  void *user_data; /**< Optional caller-supplied context pointer. */
+  ga_operator_ctx_t *operator_ctx; /**< Optional table of per-operator execution contexts. */
+  void *user_data;                 /**< Optional caller-supplied context pointer. */
 } ga_run_ctx_t;
 
 /**
@@ -232,7 +241,7 @@ typedef enum ga_seed_type_t {
   GA_SEED_PARENT_SELECTION, /**< Seed index for parent selection. */
   GA_SEED_CROSSOVER,        /**< Seed index for crossover operators. */
   GA_SEED_MUTATION,         /**< Seed index for mutation operators. */
-  GA_SEED_SURVIVOR_SELECTION,
+  GA_SEED_SURVIVOR_SELECTION, /**< Seed index for survivor selection operators. */
   GA_SEED_RUN,  /**< Seed index for run-level orchestration. */
   GA_SEED_COUNT /**< Total number of predefined seed slots. */
 } ga_seed_type_t;
@@ -256,13 +265,35 @@ typedef struct ga_t {
  */
 typedef ga_status_t (*ga_step_f)(ga_t *ga, void *user_data);
 
+/**
+ * @struct ga_pipeline_t
+ * @brief A single pipeline stage pairing a step callback with its stage context.
+ */
 typedef struct ga_pipeline_t {
-  ga_step_f exec;
-  void *ctx;
+  ga_step_f exec; /**< Pipeline stage callback to execute. */
+  void *ctx;      /**< Context pointer passed as `user_data` to `exec`. */
 } ga_pipeline_t;
 
 /**
  * @brief Allocates and initializes a new GA engine instance.
+ * @details Validates arguments, allocates a `ga_t` handle, deep-copies
+ * operator callbacks (`methods`), parameters (`params`), chromosome layout
+ * (`ch_config`), and seed pool (`seed_pool`), and allocates the contiguous
+ * double-buffered population arena. Rolls back all partial allocations via
+ * ::ga_destroy and sets `*ga_out = NULL` on failure.
+ *
+ * @param[in]  population_size Number of individuals in the population (`> 0`).
+ * @param[in]  methods         Pointer to operator callback table.
+ * @param[in]  ch_config       Pointer to chromosome layout and gene specs.
+ * @param[in]  params          Pointer to algorithm rates (`[0.0, 1.0]`).
+ * @param[in]  seed_pool       Pointer to PRNG seed pool (`capacity > 0`).
+ * @param[out] ga_out          Receives the newly allocated ::ga_t handle.
+ * @return ::GA_OK on success.
+ * @retval ::GA_ERR_NULL_POINTER if any required pointer argument is `NULL`.
+ * @retval ::GA_ERR_INVALID_PARAM if sizes/capacities are `0` or rates are out of `[0.0, 1.0]`.
+ * @retval ::GA_ERR_ALLOCATION_FAILED if heap allocation fails.
+ * @retval ::GA_ERR_OVERFLOW if population buffer size computation overflows `SIZE_MAX`.
+ * @see ga_destroy, ga_init, ga_run
  */
 ga_status_t ga_create(size_t population_size, const ga_methods_t *methods,
                       const ch_config_t *ch_config, const ga_params_t *params,
@@ -270,65 +301,124 @@ ga_status_t ga_create(size_t population_size, const ga_methods_t *methods,
 
 /**
  * @brief Releases all memory owned by a `ga_t` instance.
+ * @param[in,out] ga Engine handle to destroy (safe if `NULL`).
  */
 void ga_destroy(ga_t *ga);
 
 /**
  * @brief Prints formatted engine configuration and latest generation fitness
  * statistics to `stdout`.
+ * @param[in] ga Read-only pointer to the GA engine instance.
  */
 void ga_info(const ga_t *ga);
 
 /**
- * @brief Initializes all chromosomes in the population using `prng_dispatcher`
- * and `seed`.
+ * @brief Initializes all chromosomes in the population and evaluates initial
+ * fitness.
+ * @details Invokes `methods.init` on each individual with `user_data` (a
+ * ::ga_init_ctx_t pointer) and then calls ::ga_fitness with
+ * `((ga_init_ctx_t *)user_data)->user_data`.
+ * @param[in,out] ga        GA engine instance.
+ * @param[in]     user_data Pointer to ::ga_init_ctx_t (must be non-`NULL`).
+ * @return ::GA_OK on success, ::GA_ERR_NULL_POINTER if `ga` or `methods.init`
+ *         is `NULL`, or any error returned by `methods.init` or ::ga_fitness.
  */
 ga_status_t ga_init(ga_t *ga, void *user_data);
 
 /**
- * @brief Evaluates fitness across all individuals in the current population.
+ * @brief Evaluates fitness across all individuals in the current population and
+ * updates `history.best_fitness_index`.
+ * @param[in,out] ga        GA engine instance.
+ * @param[in]     user_data Optional problem-specific context forwarded to `methods.fitness`.
+ * @return ::GA_OK on success.
+ * @retval ::GA_ERR_NULL_POINTER if `ga`, `methods.fitness`, or a chromosome pointer is `NULL`.
  */
 ga_status_t ga_fitness(ga_t *ga, void *user_data);
 
 /**
  * @brief Selects parent indices into `params.parent_selection_indices`.
+ * @details Invokes `methods.parent_selection` and updates
+ * `ga->params.parent_selection_size` with the selected count.
+ * @param[in,out] ga        GA engine instance.
+ * @param[in]     user_data Optional context forwarded to `methods.parent_selection`.
+ * @return ::GA_OK on success, ::GA_ERR_NULL_POINTER if required pointers are `NULL`,
+ *         ::GA_ERR_INVALID_PARAM if `parent_selection_size < 2`, or the status
+ *         returned by `methods.parent_selection`.
  */
 ga_status_t ga_parent_selection(ga_t *ga, void *user_data);
 
 /**
- * @brief Generates offspring into `pop.new_gen` and evaluates
- * `pop.new_fitness_scores`.
+ * @brief Generates offspring pairs into `pop.new_gen` via `methods.crossover`.
+ * @details Pairs consecutive selected parent indices `(i, i + 1)` from
+ * `params.parent_selection_indices` and writes offspring into the pre-allocated
+ * `pop.new_gen` buffer.
+ * @param[in,out] ga        GA engine instance.
+ * @param[in]     user_data Optional context forwarded to `methods.crossover`.
+ * @return ::GA_OK on success.
+ * @retval ::GA_ERR_NULL_POINTER if `ga`, `parent_selection_indices`,
+ *         `methods.crossover`, or `methods.fitness` is `NULL`, or if
+ *         `parent_selection_size == 0`.
  */
 ga_status_t ga_crossover(ga_t *ga, void *user_data);
 
 /**
- * @brief Applies mutation to offspring in `pop.new_gen` and updates
+ * @brief Applies mutation to offspring in `pop.new_gen` and accumulates
  * `history.mutation_count`.
+ * @param[in,out] ga        GA engine instance.
+ * @param[in]     user_data Optional context forwarded to `methods.mutation`.
+ * @return ::GA_OK on success.
+ * @retval ::GA_ERR_NULL_POINTER if `ga` or `methods.mutation` is `NULL`.
+ * @retval ::GA_ERR_INVALID_PARAM if `parent_selection_size == 0`, `new_gen` is
+ *         `NULL`, or `mutation_rate` is outside `[0.0, 1.0]`.
  */
 ga_status_t ga_mutation(ga_t *ga, void *user_data);
 
 /**
  * @brief Runs survivor selection and swaps `new_gen` / `new_fitness_scores`
- * into the active population.
+ * into the active population in O(1).
+ * @param[in,out] ga        GA engine instance.
+ * @param[in]     user_data Optional context forwarded to `methods.survivor_selection`.
+ * @return ::GA_OK on success, ::GA_ERR_NULL_POINTER, ::GA_ERR_INVALID_PARAM,
+ *         or the status returned by `methods.survivor_selection`.
  */
 ga_status_t ga_survivor_selection(ga_t *ga, void *user_data);
 
 /**
- * @brief Computes and appends summary fitness statistics for the current
- * generation to `history`.
+ * @brief Computes and appends summary fitness statistics (`mean`, `std_dev`,
+ * `min`, `max`, and `best_fitness_index`) for the current generation to `history`.
+ * @param[in,out] ga        GA engine instance with pre-allocated history capacity.
+ * @param[in]     user_data Unused.
+ * @return ::GA_OK on success.
+ * @retval ::GA_ERR_NULL_POINTER if `ga`, `fitness_scores`, or history metric
+ *         arrays are `NULL`.
+ * @retval ::GA_ERR_INVALID_PARAM if `pop.size == 0`.
+ * @retval ::GA_ERR_OUT_OF_BOUNDS if `history.count >= history.capacity`.
  */
 ga_status_t ga_update_history(ga_t *ga, void *user_data);
 
 /**
  * @brief Executes `pipeline` (or `GA_PIPELINE_DEFAULT` if `NULL`) for
  * `generations` iterations.
+ * @details Grows history storage by `generations`, executes each stage in
+ * `pipeline` (or the 5-step `GA_PIPELINE_DEFAULT`), and appends generation
+ * statistics via ::ga_update_history.
+ * @param[in,out] ga            Initialized GA engine instance.
+ * @param[in]     pipeline      Array of `pipeline_size` ::ga_pipeline_t steps,
+ *                              or `NULL` to use `GA_PIPELINE_DEFAULT`.
+ * @param[in]     pipeline_size Number of steps in `pipeline` (ignored when
+ *                              `pipeline` is `NULL`).
+ * @param[in]     generations   Number of generations to execute.
+ * @param[in]     user_data     Context pointer forwarded to ::ga_update_history.
+ * @return ::GA_OK on success, or the first non-`GA_OK` status encountered.
+ * @see ga_create, GA_PIPELINE_DEFAULT, ga_update_history
  */
 ga_status_t ga_run(ga_t *ga, const ga_pipeline_t *pipeline,
                    size_t pipeline_size, size_t generations, void *user_data);
 
 /**
- * @brief Default `NULL`-terminated sequence of pipeline steps run each
- * generation.
+ * @brief Default 5-stage pipeline executed per generation by ::ga_run when
+ * `pipeline` is `NULL` (`parent_selection` → `crossover` → `mutation` →
+ * `survivor_selection` → `fitness`).
  */
 extern const ga_pipeline_t GA_PIPELINE_DEFAULT[];
 
