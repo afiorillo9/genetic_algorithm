@@ -1,33 +1,17 @@
 /**
  * @file genetic_programming.c
- * @brief
- *
- * @details
- *
- *
- * --- COPYRIGHT & LICENSE ---
- * @author Angelo Fiorillo <angelofiorillo@hotmail.com>
- * @copyright 2026 Angelo Fiorillo
- * @license GPLv3
- *
- * --- HISTORY ---
- * @version 0.2.0
- * @date 26-12-05
- * @last_modified 26-12-07
- * @last_modifier Angelo Fiorillo
- *
- * --- MAIN FEATURES ---
- *
- * @note
- */
-/**
- * @file genetic_programming.c
  * @brief Linear Genetic Programming (LGP) symbolic regression example.
  *
  * --- COPYRIGHT & LICENSE ---
  * @author Angelo Fiorillo <angelofiorillo@hotmail.com>
  * @copyright 2026 Angelo Fiorillo
  * @license GPLv3
+ * 
+ *  * --- HISTORY ---
+ * @version 0.2.0
+ * @date 26-12-05
+ * @last_modified 26-12-08
+ * @last_modifier Angelo Fiorillo
  */
 
 #include <float.h>
@@ -131,9 +115,6 @@ void gp_print_register(const gp_register_t* reg) {
 }
 
 double gp_noise_fn(double min, double max, size_t* seed) {
-    //(void)min;
-    //(void)max;
-    // if (seed != NULL) (*seed)++;
     return prng_range_d(seed, min, max);
 }
 
@@ -205,9 +186,7 @@ static const char* gp_op_names[GP_OP_COUNT] = {
 #undef X
 };
 
-/**
- * @brief
- */
+
 void gp_print_best_chromosome(const gene_t* chromosome,
                               const ch_config_t* ch_config) {
     if (chromosome == NULL || ch_config == NULL) return;
@@ -314,9 +293,7 @@ void gp_print_best_chromosome(const gene_t* chromosome,
     }
 }
 
-/**
- * @brief
- */
+
 ga_status_t gp_export_comparison(const char* filename, const ga_t* ga,
                                  size_t generations, const gene_t* chromosome,
                                  const ch_config_t* ch_config,
@@ -332,7 +309,6 @@ ga_status_t gp_export_comparison(const char* filename, const ga_t* ga,
         return GA_ERR_INVALID_PARAM;
     }
 
-    /* 1. Calcolo metriche (RMSE, MAE) */
     double sse = 0.0;
     double sae = 0.0;
     size_t n = (problem->num_samples > 1) ? problem->num_samples : 2;
@@ -354,7 +330,6 @@ ga_status_t gp_export_comparison(const char* filename, const ga_t* ga,
     double rmse = sqrt(sse / (double)n);
     double mae = sae / (double)n;
 
-    /* 2. Ricostruzione simbolica della formula f(x) */
     char* expr[GP_REG_COUNT] = {0};
     expr[GP_IV_START] = malloc(2);
     if (expr[GP_IV_START]) strcpy(expr[GP_IV_START], "x");
@@ -433,8 +408,6 @@ ga_status_t gp_export_comparison(const char* filename, const ga_t* ga,
                           ? ga->pop.fitness_scores[best_idx]
                           : 0.0;
 
-    /* 3. Scrittura metadati di riproducibilità (righe '#' ignorate da gnuplot)
-     */
     fprintf(
         fp,
         "# "
@@ -506,7 +479,6 @@ ga_status_t gp_export_comparison(const char* filename, const ga_t* ga,
         free(expr[r]);
     }
 
-    /* 4. Scrittura dati numerici puliti */
     for (size_t i = 0; i < n; i++) {
         double x = problem->x_min + step * (double)i;
         double y_target = problem->target_fn(x);
@@ -600,7 +572,7 @@ static gp_register_t gp_global_reg = {
 
 static size_t gp_global_seed = 123456;
 #define GP_POPULATION_SIZE 5000
-#define GP_GENERATION 500
+#define GP_GENERATION 1000
 #define GP_SAMPLES 150
 
 static gp_problem_t gp_problem = {.target_fn = gp_target_fn,
