@@ -569,7 +569,7 @@ This project is licensed under the **GNU General Public License v3.0**. See [`LI
 
 Resources consulted during development, listed to identify the material used rather than to imply a broader literature review.
 
-- **[1] GeeksforGeeks**, "Genetic Algorithms," Feb. 10, 2026. [Online]. Available: https://geeksforgeeks.org. Core GA workflow, selection, crossover and mutation operators.
+- **[1] GeeksforGeeks**, "Genetic Algorithms," Feb. 10, 2026. [Online]. Available: https://www.geeksforgeeks.org/dsa/genetic-algorithms/. Core GA workflow, selection, crossover and mutation operators.
 - **[2] Wikipedia contributors**, "Genetic algorithm," *Wikipedia, The Free Encyclopedia*. [Online]. Available: https://en.wikipedia.org/wiki/Genetic_algorithm. Genetic algorithm concepts and chromosome encoding.
 - **[3] Wikipedia contributors**, "Tournament selection," *Wikipedia, The Free Encyclopedia*. [Online]. Available: https://en.wikipedia.org/wiki/Tournament_selection. k-tournament selection.
 - **[4] Wikipedia contributors**, "Crossover (evolutionary algorithm)," *Wikipedia, The Free Encyclopedia*. [Online]. Available: https://en.wikipedia.org/wiki/Crossover_(evolutionary_algorithm). Single-point, uniform and Order Crossover (OX1).
