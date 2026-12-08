@@ -208,11 +208,10 @@ Genes are declared through an X-Macro (`PRNG_TYPE_DEFINITION_PARAM`) and accesse
 | Macro | C type | Union field | `printf` format |
 |---|---|---|---|
 | `GENE_BOOL` | `bool` | `.val_b` | `%d` (after conversion to `int`) |
-| `GENE_INT(min, max)` | `int64_t` | `.val_i64` | `PRId64` |
-| `GENE_UINT(min, max)` | `uint64_t` | `.val_u64` | `PRIu64` |
+| `GENE_INT(min, max)` | `int64_t` | `.val_i64` | `%ld` |
+| `GENE_UINT(min, max)` | `uint64_t` | `.val_u64` | `%lu` |
 | `GENE_DOUBLE(min, max)` | `double` | `.val_d` | `%f` |
 
-For portable printing of 64-bit integers, include `<inttypes.h>` and use the `PRId64` and `PRIu64` macros.
 
 A heterogeneous chromosome with nine genes of mixed type (the one used in the HPO example):
 
