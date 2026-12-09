@@ -41,7 +41,7 @@
 #define GP_CONSTANTS 6
 #define GP_TMP_REGISTER 4
 #define GP_REG_COUNT (GP_INDEPENDENT_VARIABLES + GP_CONSTANTS + GP_TMP_REGISTER)
-#define GP_INSTRUCTIONS 15
+//#define GP_INSTRUCTIONS 15
 
 #define GP_IV_START (0)
 #define GP_IV_END (GP_IV_START)
@@ -561,7 +561,7 @@ static gene_specs_t ch_specs[] = {
 static ch_config_t config = {.length = sizeof(ch_specs) / sizeof(ch_specs[0]),
                              .specs = ch_specs};
 
-static ga_seed_t seeds[GA_SEED_COUNT] = {12345, 34567, 45678, 56789, 23456};
+static ga_seed_t seeds[GA_SEED_COUNT] = {97531, 34567, 45678, 56789, 23456};
 static ga_seed_pool_t seed_pool = {.capacity = GA_SEED_COUNT, .seeds = seeds};
 
 static gp_register_t gp_global_reg = {
@@ -570,13 +570,13 @@ static gp_register_t gp_global_reg = {
     .tmp_registers = GP_TMP_REGISTER,
     .value = {0.0}};
 
-static size_t gp_global_seed = 123456;
+static size_t gp_global_seed = 97531;
 #define GP_POPULATION_SIZE 5000
-#define GP_GENERATION 1000
+#define GP_GENERATION 5000
 #define GP_SAMPLES 150
 
 static gp_problem_t gp_problem = {.target_fn = gp_target_fn,
-                                  .noise_fn = gp_noise_fn,
+                                  .noise_fn = NULL,
                                   .x_min = 0.0,
                                   .x_max = 4.0 * M_PI,
                                   .reg = &gp_global_reg,
@@ -588,6 +588,22 @@ static ga_pipeline_t pipeline[] = {{ga_parent_selection, NULL},
                                    {ga_mutation, NULL},
                                    {ga_survivor_selection, NULL},
                                    {ga_fitness, &gp_problem}};
+
+//////////////////////////////////////////////////////////////////////////////////
+static int gp_export_history(const ga_t *ga, const char *path)
+{
+    FILE *f = fopen(path, "w");
+    if (f == NULL) return -1;
+
+    fprintf(f, "generation,max,min,mean,std_dev\n");
+    for (size_t g = 0; g < ga->history.count; ++g) {
+        fprintf(f, "%zu,%.8f,%.8f,%.8f,%.8f\n", g + 1,
+                ga->history.max[g], ga->history.min[g],
+                ga->history.mean[g], ga->history.std_dev[g]);
+    }
+    return fclose(f);
+}
+//////////////////////////////////////////////////////////////////////////////////
 
 int main(void) {
     ga_t* ga = NULL;
@@ -642,6 +658,7 @@ int main(void) {
     gp_export_comparison(path, ga, GP_GENERATION, best_chromosome, &config,
                          &gp_problem);
 
+    gp_export_history(ga, "examples/genetic_programming/output/gp_history.dat");
     ga_destroy(ga);
 
     return EXIT_SUCCESS;

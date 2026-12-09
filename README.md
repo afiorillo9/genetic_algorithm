@@ -466,31 +466,43 @@ The gene bounds make every individual a valid program: `opcode` is in `[0, 9]`, 
 
 Fitness is `1 / (1 + RMSE)`, computed over 150 equally spaced samples of `x` in `[0, 4π]`.
 
-![LGP symbolic regression: evolved curve and target function](examples/genetic_programming/output/gp_results_20261208_114104.png)
+![LGP symbolic regression: evolved curve and target function](examples/genetic_programming/output/gp_results_2000.png)
 
-![LGP symbolic regression: evolved curve and target function](examples/genetic_programming/output/gp_results_20261207_191338.png)
+![LGP symbolic regression: evolved curve and target function](examples/genetic_programming/output/gp_results.png)
 
-In the included run (population 5,000, 1,000 generations) the best individual reaches fitness `1.0000`, with RMSE and MAE both displayed as `0.000000` over the 150 sample points. These values reflect the precision of the printed output.
+In the included run (population 5,000, 5,000 generations) the best individual reaches fitness `0.95540966`, with RMSE `0.04667143` over the 150 sample points. These values reflect the precision of the printed output.
 
 #### Evolved expression
 
 The repository includes an algebraic analysis of the evolved program in [`spotlight.md`](examples/genetic_programming/output/spotlight.md). The reduced expression reported there is
 
-$$f_{\text{LGP}}(x) = 10.0004 \cdot \frac{\sin(x)}{\sqrt{\cos(e^{-7.8638}) \cdot e^x} + K \cdot \sqrt{\cos(e^{-7.8638}) \cdot e^x}}$$
 
-with
+$$
+f_{\text{LGP}}(x) = 10.0004 \cdot \frac{\sin(x)}{\sqrt{\cos(e^{-7.8638}) \cdot e^x} + K \cdot \sqrt{\cos(e^{-7.8638}) \cdot e^x}}
+$$
 
-$$K = \left(e^{-10.2311}\right)^{\left(\cos(e^{-7.8638})\right)^{7.8129}} \approx 3.603 \times 10^{-5}$$
+where
 
-The simplification follows three observations:
+$$
+K = \left(e^{-10.2311}\right)^{(\cos(e^{-7.8638}))^{7.8129}} \approx 3.603 \times 10^{-5}.
+$$
 
-1. $\cos(e^{-7.8638}) \approx \cos(0.00038) \approx 1$.
-2. The register bank contains no $-0.5$ constant. The program obtains the factor $e^{-0.5x}$ as $1/\sqrt{e^x}$, placing the square root in the denominator.
-3. The small term $K$ rescales the amplitude: $10.0004 / (1 + K) \approx 10.00004$. The constants are printed with four decimals, so the last digits of this figure are approximate.
+By applying algebraic simplification:
 
-Hence
+1. **Unit synthesis:** $\cos(e^{-7.8638}) \approx \cos(0.00038) \approx 1$, so the term under the radical reduces to $e^x$.
 
-$$f_{\text{LGP}}(x) \approx 10.00004 \cdot \sin(x) \cdot e^{-0.5x}$$
+2. **Fractional exponent identity:** Lacking the constant $-0.5$ in its initial register bank, the evolution discovered the identity
+   $$
+   \frac{1}{\sqrt{e^x}} = e^{-0.5x}
+   $$
+   and placed the radical in the denominator.
+
+3. **Self-calibrating amplitude:** The small additive term $K \approx 3.6 \times 10^{-5}$ in the denominator compensates for the numerator constant ($10.0004$), yielding:
+
+$$
+f_{\text{LGP}}(x) \approx \frac{10.0004}{1.000036} \cdot \sin(x) \cdot e^{-0.5x} \approx 10.00004 \cdot \sin(x) \cdot e^{-0.5x}
+$$
+
 
 ```bash
 make run-gp                                      # run LGP and export the .dat file

@@ -28,7 +28,7 @@ TARGET = $(BINDIR)/$(TARGET_NAME)
 CC = gcc
 
 # Base compile and sanitizer flags (with float/double support for Unity)
-CFLAGS = -Wall -Wextra -g -O1 -I$(INCDIR) -I$(UNITYDIR) -DUNITY_INCLUDE_FLOAT -DUNITY_INCLUDE_DOUBLE -fsanitize=address -fsanitize=undefined
+CFLAGS = -Wall -Wextra -g -O3 -I$(INCDIR) -I$(UNITYDIR) -DUNITY_INCLUDE_FLOAT -DUNITY_INCLUDE_DOUBLE -fsanitize=address -fsanitize=undefined
 LDFLAGS = -fsanitize=address -fsanitize=undefined -lm
 
 # Automatically find all .c files in src/
