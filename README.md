@@ -492,7 +492,7 @@ By applying algebraic simplification:
 1. **Unit synthesis:** $\cos(e^{-7.8638}) \approx \cos(0.00038) \approx 1$, so the term under the radical reduces to $e^x$.
 
 2. **Fractional exponent identity:** Lacking the constant $-0.5$ in its initial register bank, the evolution discovered the identity
-$ e^{-0.5x} = \frac{1}{\sqrt{e^x}} $ and placed the radical in the denominator.
+$$e^{-0.5x} = \frac{1}{\sqrt{e^x}}$$ and placed the radical in the denominator.
 
 3. **Self-calibrating amplitude:** The small additive term $K \approx 3.6 \times 10^{-5}$ in the denominator compensates for the numerator constant ($10.0004$), yielding:
 
