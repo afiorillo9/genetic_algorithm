@@ -493,9 +493,9 @@ By applying algebraic simplification:
 
 2. **Fractional exponent identity:** Lacking the constant $-0.5$ in its initial register bank, the evolution discovered the identity
 $$
-\frac{1}{\sqrt{e^x}} = e^{-0.5x}
+e^{-0.5x} = \frac{1}{\sqrt{e^x}}
 $$
-   and placed the radical in the denominator.
+and placed the radical in the denominator.
 
 3. **Self-calibrating amplitude:** The small additive term $K \approx 3.6 \times 10^{-5}$ in the denominator compensates for the numerator constant ($10.0004$), yielding:
 
