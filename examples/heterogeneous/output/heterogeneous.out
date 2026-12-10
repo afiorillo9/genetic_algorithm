@@ -1,0 +1,88 @@
+gcc -Wall -Wextra -g -O1 -Iinclude -Itests/unity/src -DUNITY_INCLUDE_FLOAT -DUNITY_INCLUDE_DOUBLE -fsanitize=address -fsanitize=undefined examples/heterogeneous/heterogeneous.c  obj/ga_crossover.o  obj/ga_engine.o  obj/ga_error.o  obj/ga_init.o  obj/ga_mutation.o  obj/ga_parent_selection.o  obj/ga_survivor_selection.o  obj/ga_utility.o  obj/gene.o  obj/prng.o -o bin/examples/heterogeneous -fsanitize=address -fsanitize=undefined -lm
+--- Running Heterogeneous example ---
+./bin/examples/heterogeneous
+
+========================================
+         GENETIC ALGORITHM INFO         
+========================================
+Current Generation   	: 180
+History Capacity     	: 180
+Population Size      	: 100
+Chromosome Length    	: 9
+Mutation Rate        	: 0.1000
+Parent Selection Size	: 40
+Total Mutations      	: 6526
+----------------------------------------
+FITNESS STATISTICS (Generation 180):
+  Mean Fitness       	: -958.8212
+  Std. Deviation     	: 3491.5053
+  Min Fitness        	: -14268.8301
+  Max Fitness        	: -1.0528
+  Best Fitness Val   : -1.0528 (at individual index 9)
+========================================
+
+=== HPO Heterogeneous (genes: 9 [BOOL/INT/UINT/DOUBLE]) ===
+--- Baseline no opt ---
+  [BOOL]   use_standardization : false
+  [BOOL]   use_momentum        : false
+  [INT]    lr_exponent         : -2
+  [UINT]   poly_degree         : 1
+  [UINT]   batch_size          : 16
+  [UINT]   epochs              : 40
+  [DOUBLE] lr_mantissa         : 0.5000 (eff. lr = 0.005)
+  [DOUBLE] l2_lambda           : 0.0000
+  [DOUBLE] momentum_beta       : 0.0000
+  -> Train MSE                 : 27.534431
+  -> Validation MSE            : 16.986947
+
+--- Phase 1 (Generations 1) ---
+  [BOOL]   use_standardization : true
+  [BOOL]   use_momentum        : false
+  [INT]    lr_exponent         : 0
+  [UINT]   poly_degree         : 1
+  [UINT]   batch_size          : 24
+  [UINT]   epochs              : 106
+  [DOUBLE] lr_mantissa         : 0.1384 (eff. lr = 0.138385)
+  [DOUBLE] l2_lambda           : 0.9697
+  [DOUBLE] momentum_beta       : 0.8692
+  -> Train MSE                 : 27.262603
+  -> Validation MSE            : 17.188443
+
+--- Phase 2 (Generations 20) ---
+  [BOOL]   use_standardization : true
+  [BOOL]   use_momentum        : true
+  [INT]    lr_exponent         : -1
+  [UINT]   poly_degree         : 6
+  [UINT]   batch_size          : 16
+  [UINT]   epochs              : 54
+  [DOUBLE] lr_mantissa         : 0.3891 (eff. lr = 0.0389139)
+  [DOUBLE] l2_lambda           : 0.4050
+  [DOUBLE] momentum_beta       : 0.3237
+  -> Train MSE                 : 7.763135
+  -> Validation MSE            : 4.889553
+
+--- Phase 3 (Generations 60) ---
+  [BOOL]   use_standardization : true
+  [BOOL]   use_momentum        : true
+  [INT]    lr_exponent         : -1
+  [UINT]   poly_degree         : 6
+  [UINT]   batch_size          : 16
+  [UINT]   epochs              : 78
+  [DOUBLE] lr_mantissa         : 0.8136 (eff. lr = 0.0813648)
+  [DOUBLE] l2_lambda           : 0.0709
+  [DOUBLE] momentum_beta       : 0.6933
+  -> Train MSE                 : 4.583540
+  -> Validation MSE            : 2.338046
+
+--- Phase 4 (Generations 180) ---
+  [BOOL]   use_standardization : true
+  [BOOL]   use_momentum        : true
+  [INT]    lr_exponent         : -1
+  [UINT]   poly_degree         : 5
+  [UINT]   batch_size          : 16
+  [UINT]   epochs              : 119
+  [DOUBLE] lr_mantissa         : 0.9375 (eff. lr = 0.0937517)
+  [DOUBLE] l2_lambda           : 0.0058
+  [DOUBLE] momentum_beta       : 0.8898
+  -> Train MSE                 : 2.944262
+  -> Validation MSE            : 0.817306

@@ -1,0 +1,68 @@
+gcc -Wall -Wextra -g -O1 -Iinclude -Itests/unity/src -DUNITY_INCLUDE_FLOAT -DUNITY_INCLUDE_DOUBLE -fsanitize=address -fsanitize=undefined examples/tsp/tsp.c  obj/ga_crossover.o  obj/ga_engine.o  obj/ga_error.o  obj/ga_init.o  obj/ga_mutation.o  obj/ga_parent_selection.o  obj/ga_survivor_selection.o  obj/ga_utility.o  obj/gene.o  obj/prng.o -o bin/examples/tsp -fsanitize=address -fsanitize=undefined -lm
+--- Running TSP example ---
+./bin/examples/tsp
+
+========================================
+         GENETIC ALGORITHM INFO         
+========================================
+Current Generation   	: 100
+History Capacity     	: 100
+Population Size      	: 200
+Chromosome Length    	: 11
+Mutation Rate        	: 0.2000
+Parent Selection Size	: 100
+Total Mutations      	: 1878
+----------------------------------------
+FITNESS STATISTICS (Generation 100):
+  Mean Fitness       	: -124.2600
+  Std. Deviation     	: 4.2015
+  Min Fitness        	: -147.0000
+  Max Fitness        	: -123.0000
+  Best Fitness Val   : -123.0000 (at individual index 0)
+========================================
+
+
+Rendered exports:
+  dot -Tpng tsp_solution_ga.dot -o tsp_solution_ga.png
+  dot -Tpng tsp_solution_bf.dot -o tsp_solution_bf.png
+  dot -Tpng tsp_solution.dot    -o tsp_solution.png
+
+=====================================================================
+           TSP  (GA vs BRUTE FORCE)
+=====================================================================
+  Cities         : 12
+  Chromosome len : 11 (permutation of cities 1..11, fixed 0)
+  Population     : 200 individuals
+  Generations    : 100
+
+---------------------------------------------------------------------
+  GA BEST INDIVIDUAL
+---------------------------------------------------------------------
+  Population index : 0
+  Tour     : 0 -> 1 -> 2 -> 3 -> 4 -> 5 -> 11 -> 8 -> 7 -> 10 -> 9 -> 6 -> 0
+  Total distance   : 123.0000
+  Fitness (raw)    : -123.0000  (= -distance)
+
+---------------------------------------------------------------------
+  BRUTE FORCE BEST (branch-and-bound, exhaustive)
+---------------------------------------------------------------------
+  Tour     : 0 -> 1 -> 2 -> 3 -> 4 -> 5 -> 7 -> 8 -> 11 -> 10 -> 9 -> 6 -> 0
+  Total distance   : 123.0000
+  Tours evaluated  : 5365
+
+---------------------------------------------------------------------
+  COMPARISON
+---------------------------------------------------------------------
+  GA distance      : 123.0000
+  BF distance      : 123.0000
+  GA gap vs BF     : +0.00 %
+  Same tour        : no
+
+---------------------------------------------------------------------
+  TIMING
+---------------------------------------------------------------------
+  GA total         :    26.9196 ms   (create + init + run + destroy)
+  GA run           :    25.8761 ms   (100 generations)
+  Brute force      :   323.0603 ms   (5365 tours)
+  Speedup (BF/GA)  :       12.5x
+=====================================================================

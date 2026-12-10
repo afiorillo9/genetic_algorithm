@@ -1,0 +1,96 @@
+gcc -Wall -Wextra -g -O1 -Iinclude -Itests/unity/src -DUNITY_INCLUDE_FLOAT -DUNITY_INCLUDE_DOUBLE -fsanitize=address -fsanitize=undefined examples/knapsack/knapsack.c  obj/ga_crossover.o  obj/ga_engine.o  obj/ga_error.o  obj/ga_init.o  obj/ga_mutation.o  obj/ga_parent_selection.o  obj/ga_survivor_selection.o  obj/ga_utility.o  obj/gene.o  obj/prng.o -o bin/examples/knapsack -fsanitize=address -fsanitize=undefined -lm
+--- Running Knapsack example ---
+./bin/examples/knapsack
+
+========================================
+         GENETIC ALGORITHM INFO         
+========================================
+Current Generation   	: 10
+History Capacity     	: 10
+Population Size      	: 500
+Chromosome Length    	: 24
+Mutation Rate        	: 0.0100
+Parent Selection Size	: 250
+Total Mutations      	: 595
+----------------------------------------
+FITNESS STATISTICS (Generation 10):
+  Mean Fitness       	: 42.8680
+  Std. Deviation     	: 9.2279
+  Min Fitness        	: -29.0000
+  Max Fitness        	: 50.0000
+  Best Fitness Val   : 50.0000 (at individual index 4)
+========================================
+
+
+=====================================================================
+           0/1 KNAPSACK  (GA vs BRUTE FORCE)
+=====================================================================
+  Items          : 24
+  Capacity       : 15.00
+  Penalty / unit : 10.00
+  Population     : 500 individuals
+  Generations    : 10
+
+---------------------------------------------------------------------
+  Item  Weight  Value
+---------------------------------------------------------------------
+     0    2.00   6.00
+     1    3.00  10.00
+     2    4.00  12.00
+     3    5.00  15.00
+     4    1.00   4.00
+     5    6.00  14.00
+     6    2.50   7.00
+     7    3.50   9.00
+     8    2.00   6.00
+     9    3.00  10.00
+    10    4.00  12.00
+    11    5.00  15.00
+    12    1.00   4.00
+    13    6.00  14.00
+    14    2.50   7.00
+    15    3.50   9.00
+    16    2.00   6.00
+    17    3.00  10.00
+    18    4.00  12.00
+    19    5.00  15.00
+    20    1.00   4.00
+    21    6.00  14.00
+    22    2.50   7.00
+    23    3.50   9.00
+
+---------------------------------------------------------------------
+  GA BEST INDIVIDUAL
+---------------------------------------------------------------------
+  Population index : 4
+  Chromosome       : 0001 0011 0001 0010 0000 0011  (0x131203)
+  Selected items   : 0 1 9 12 16 17 20
+  Total value      : 50.0000
+  Total weight     : 15.0000 / 15.00
+  Fitness (raw)    : 50.0000
+
+---------------------------------------------------------------------
+  BRUTE FORCE BEST (exhaustive, 2^24 states)
+---------------------------------------------------------------------
+  Chromosome       : 0000 0010 0001 0010 0001 0110  (0x021216)
+  Selected items   : 1 2 4 9 12 17
+  Total value      : 50.0000
+  Total weight     : 15.0000 / 15.00
+  States evaluated : 16777216
+
+---------------------------------------------------------------------
+  COMPARISON
+---------------------------------------------------------------------
+  GA value         : 50.0000
+  BF value         : 50.0000
+  GA / BF          : 100.00 %
+  Same solution    : no
+
+---------------------------------------------------------------------
+  TIMING
+---------------------------------------------------------------------
+  GA total         :    10.1757 ms   (create + init + run + destroy)
+  GA run           :     7.2637 ms   (10 generations)
+  Brute force      :  1107.3155 ms   (16777216 states)
+  Speedup (BF / GA):      152.4x
+=====================================================================

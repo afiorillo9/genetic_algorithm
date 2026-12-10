@@ -1,0 +1,61 @@
+--- Running Genetic Programming example ---
+./bin/examples/genetic_programming
+
+========================================
+         GENETIC ALGORITHM INFO         
+========================================
+Current Generation      : 5000
+History Capacity        : 5000
+Population Size         : 5000
+Chromosome Length       : 86
+Mutation Rate           : 0.0150
+Parent Selection Size   : 2500
+Total Mutations         : 16125098
+----------------------------------------
+FITNESS STATISTICS (Generation 5000):
+  Mean Fitness          : 0.7865
+  Std. Deviation        : 0.2855
+  Min Fitness           : 0.0000
+  Max Fitness           : 0.9554
+  Best Fitness Val   : 0.9554 (at individual index 3)
+========================================
+
+
+==================== BEST CHROMOSOME ====================
+Constants:
+  r[1] = -0.094919
+  r[2] = 3.966084
+  r[3] = 2.363055
+  r[4] = 11.972391
+  r[5] = 13.049706
+  r[6] = 5.431160
+
+Linear Program (20 instructions):
+  [00] r[8] = sub (r[0], r[1])
+  [01] r[9] = sqrt(r[0], r[3])
+  [02] r[8] = sin (r[8], r[3])
+  [03] r[7] = cos (r[5], r[7])
+  [04] r[7] = pow (r[9], r[7])
+  [05] r[9] = pow (r[3], r[8])
+  [06] r[8] = sin (r[2], r[5])
+  [07] r[10] = sin (r[7], r[3])
+  [08] r[9] = div (r[9], r[4])
+  [09] r[8] = sub (r[7], r[10])
+  [10] r[8] = pow (r[8], r[7])
+  [11] r[9] = mul (r[10], r[9])
+  [12] r[10] = cos (r[2], r[8])
+  [13] r[7] = sub (r[6], r[0])
+  [14] r[10] = log (r[0], r[8])
+  [15] r[7] = add (r[7], r[9])
+  [16] r[9] = sub (r[7], r[2])
+  [17] r[7] = mul (r[8], r[6])
+  [18] r[9] = cos (r[9], r[1])
+  [19] r[7] = div (r[9], r[8])
+
+Reconstructed Function:
+  f(x) = (cos((((5.4312 - x) + (sin(pow(sqrt(x), cos(13.0497))) * (pow(2.3631, sin((x - -0.0949))) / 11.9724))) - 3.9661)) / pow((pow(sqrt(x), cos(13.0497)) - sin(pow(sqrt(x), cos(13.0497)))), pow(sqrt(x), cos(13.0497))))
+=========================================================
+
+Comparison exported to 'examples/genetic_programming/output/gp_results_20261208_230954.dat' (150 samples)
+  -> Final RMSE: 0.046671
+  -> Final MAE : 0.032638 
